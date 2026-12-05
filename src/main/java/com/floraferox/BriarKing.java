@@ -327,7 +327,7 @@ public class BriarKing extends WildBoss {
         for (LivingEntity e : foes(level, getBoundingBox().inflate(0.4)))
             if (struck.add(e.getId()) && hit(level, e, Attack.MAIN, CHARGE_SHARE)) {
                 mark(e);
-                e.knockback(CHARGE_KNOCKBACK, -dir.x, -dir.z);
+                e.knockback(CHARGE_KNOCKBACK, -dir.x, -dir.z, damageSources().mobAttack(this), 0F);
                 e.hurtMarked = true;
             }
         List<BlockPos> wall = through(level);

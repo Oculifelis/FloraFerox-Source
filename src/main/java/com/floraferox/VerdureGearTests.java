@@ -33,6 +33,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
+import net.minecraft.world.entity.EntityTypes;
 
 /**
  * The 1.1 content (docs/DESIGN.md, section 7): splicing, the herbs' harvest and drops, the brews, the class bonuses and
@@ -126,23 +127,23 @@ final class VerdureGearTests {
         h.assertTrue(Math.abs(VerdureRules.classBonus(2, true) - (0.2F + 0.15F)) < 1e-5, "the bonuses add up (1.16: a set adds none)");
         ServerLevel level = h.getLevel();
         FakePlayer fp = player(h, new Vec3(0, 0, -3), 0F, 0F);
-        Pig plain = mob(h, EntityType.PIG, new Vec3(-2, 0, 0));
+        Pig plain = mob(h, EntityTypes.PIG, new Vec3(-2, 0, 0));
         plain.hurtServer(level, VerdureDamage.source(level, DamageClass.MAGIC, fp, fp), 2F);
         h.assertTrue(Math.abs(plain.getMaxHealth() - plain.getHealth() - 2F) < 0.01F, "no bonus: 2 damage, took " + (plain.getMaxHealth() - plain.getHealth()));
         fp.addEffect(new MobEffectInstance(VerdurePotions.DUSK_VEIL, 200, 1));
-        Pig cloaked = mob(h, EntityType.PIG, new Vec3(0, 0, 0));
+        Pig cloaked = mob(h, EntityTypes.PIG, new Vec3(0, 0, 0));
         cloaked.hurtServer(level, VerdureDamage.source(level, DamageClass.MAGIC, fp, fp), 2F);
         h.assertTrue(Math.abs(cloaked.getMaxHealth() - cloaked.getHealth() - 2.4F) < 0.01F, "Dusk Veil II: +20% magic, took " + (cloaked.getMaxHealth() - cloaked.getHealth()));
-        Pig ranged = mob(h, EntityType.PIG, new Vec3(2, 0, 0));
+        Pig ranged = mob(h, EntityTypes.PIG, new Vec3(2, 0, 0));
         ranged.hurtServer(level, VerdureDamage.source(level, DamageClass.RANGED, fp, fp), 2F);
         h.assertTrue(Math.abs(ranged.getMaxHealth() - ranged.getHealth() - 2F) < 0.01F, "Dusk Veil doesn't help ranged blows");
         fp.removeAllEffects();
         fp.getInventory().add(new ItemStack(VerdureItems.CHARMS.get(Kind.PULSE_GNAT).get()));
-        Pig charmed = mob(h, EntityType.PIG, new Vec3(4, 0, 0));
+        Pig charmed = mob(h, EntityTypes.PIG, new Vec3(4, 0, 0));
         charmed.hurtServer(level, VerdureDamage.source(level, DamageClass.RANGED, fp, fp), 2F);
         h.assertTrue(Math.abs(charmed.getMaxHealth() - charmed.getHealth() - 2.3F) < 0.01F, "the Heart Charm: +15% ranged, took " + (charmed.getMaxHealth() - charmed.getHealth()));
         fp.getInventory().clearContent();
-        Pig scorned = mob(h, EntityType.PIG, new Vec3(-4, 0, 0));
+        Pig scorned = mob(h, EntityTypes.PIG, new Vec3(-4, 0, 0));
         scorned.addEffect(new MobEffectInstance(VerdurePotions.MOONS_SPITE, 100, 0));
         scorned.hurtServer(level, VerdureDamage.source(level, DamageClass.MELEE, fp, fp), 2F);
         h.assertTrue(Math.abs(scorned.getMaxHealth() - scorned.getHealth() - 3F) < 0.01F, "Moon's Spite: the next blow x1.5, took " + (scorned.getMaxHealth() - scorned.getHealth()));
@@ -152,7 +153,7 @@ final class VerdureGearTests {
 
     static void setsAndFireproofing(GameTestHelper h) {
         ServerLevel level = h.getLevel();
-        Zombie z = mob(h, EntityType.ZOMBIE, new Vec3(0, 0, 0));
+        Zombie z = mob(h, EntityTypes.ZOMBIE, new Vec3(0, 0, 0));
         z.setItemSlot(EquipmentSlot.HEAD, new ItemStack(VerdureItems.HELMETS.get(Herb.PULSEFLARE).get()));
         z.setItemSlot(EquipmentSlot.CHEST, new ItemStack(VerdureItems.PLATINGS[2].get()));
         h.assertTrue(VerdureGear.set(z) == null, "no boots, no set");
@@ -244,7 +245,7 @@ final class VerdureGearTests {
         ServerLevel level = h.getLevel();
         FakePlayer fp = player(h, new Vec3(0, 0, 0), 0F, 0F);
         fp.getPersistentData().remove(FloraFerox.MODID + ":support_ready");
-        Zombie z = mob(h, EntityType.ZOMBIE, new Vec3(2, 0, 0));
+        Zombie z = mob(h, EntityTypes.ZOMBIE, new Vec3(2, 0, 0));
         fp.setHealth(10F);
         ItemStack dusk = new ItemStack(VerdureItems.WEAPONS.get(Herb.DUSKPETAL).get());
         fp.setItemInHand(InteractionHand.MAIN_HAND, dusk);
@@ -272,7 +273,7 @@ final class VerdureGearTests {
         ServerLevel level = h.getLevel();
         FakePlayer fp = player(h, new Vec3(0, 0, -3), 0F, 0F);
         for (String k : new String[] {"phoenix_ready", "aegis_ready", "hibernate_ready", "flash_ready"}) fp.getPersistentData().remove(FloraFerox.MODID + ":" + k);
-        Zombie z = mob(h, EntityType.ZOMBIE, new Vec3(0, 0, -1));
+        Zombie z = mob(h, EntityTypes.ZOMBIE, new Vec3(0, 0, -1));
         var hit = level.damageSources().mobAttack(z);
         // Rootbound
         fp.setShiftKeyDown(true);
@@ -359,7 +360,7 @@ final class VerdureGearTests {
                 double[] offs = t == 1 ? new double[] {0} : t == 2 ? new double[] {-30, 30} : new double[] {-40, 0, 40};
                 for (double off : offs) {
                     double r = Math.toRadians(off), d = t == 1 ? 4.2 : 3.5;
-                    Zombie z = mob(h, EntityType.ZOMBIE, new Vec3(-Math.sin(r) * d, 0, -4 + Math.cos(r) * d));
+                    Zombie z = mob(h, EntityTypes.ZOMBIE, new Vec3(-Math.sin(r) * d, 0, -4 + Math.cos(r) * d));
                     z.setNoGravity(true);
                     z.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, 1200, 0, false, false));
                     zombies.add(z);

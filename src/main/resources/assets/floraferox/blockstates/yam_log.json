@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "floraferox:block/yam_log_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "floraferox:block/yam_log"
+    },
+    "axis=z": {
+      "model": "floraferox:block/yam_log_horizontal",
+      "x": 90
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "entity": "floraferox:bloomback",
+  "name": {
+    "translate": "entity.floraferox.bloomback"
+  },
+  "color": "pink",
+  "overlay": "notched_10",
+  "darken": false,
+  "fog": true,
+  "visible": "arena",
+  "phases": [
+    {
+      "id": "enraged",
+      "below": 0.5,
+      "name": {
+        "translate": "boss.floraferox.bloomback.enraged"
+      },
+      "color": "red"
+    }
+  ],
+  "arena": {
+    "shape": "radius",
+    "radius": 24,
+    "height": 12,
+    "lock_in": false,
+    "leash": true,
+    "reset_when_empty": 600,
+    "health_per_extra_player": 0.5
+  },
+  "record": "both"
+}

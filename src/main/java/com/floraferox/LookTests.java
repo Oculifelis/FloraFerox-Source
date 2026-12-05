@@ -44,9 +44,9 @@ final class LookTests {
         return out;
     }
 
-    /** Each look has its texture, glow and model. Glowgill and Dripleaf Toad have base models only. */
+    /** Each look has its texture, glow and model. Glowgill, Dripleaf Toad, Coil Snail and the grotto bosses have base models only. */
     static void everyLookIsThere(GameTestHelper h) {
-        h.assertTrue(mobs().size() == 37, "expected 37 mobs, got " + mobs().size());
+        h.assertTrue(mobs().size() == 39, "expected 39 mobs, got " + mobs().size());
         for (String mob : mobs()) {
             Look[] looks = Looks.of(mob);
             h.assertTrue(looks[0].kind().equals("base"), mob + "'s first look is its base");
@@ -66,9 +66,14 @@ final class LookTests {
                     h.assertTrue(BuiltInRegistries.ITEM.containsKey(Identifier.parse(l.item())), mob + "/" + l.id() + "'s item " + l.item() + " exists");
                 }
             }
-            if (mob.equals("glowgill") || mob.equals("dripleaf_toad") || mob.equals("coil_snail")) {
+            if (mob.equals("glowgill") || mob.equals("dripleaf_toad") || GrottoModels.BOSSES.contains(mob)) {
                 h.assertTrue(looks.length == 1, mob + " has just its own base look");
-                h.assertTrue(VerdureModels.clips(mob) != null, mob + " has its own motion");
+                h.assertTrue(GrottoModels.clips(mob) != null, mob + " has its own motion");
+            } else if (mob.equals("coil_snail")) {
+                // its green body is the base; the first brown body is a common look on the same model, with no herb strains
+                h.assertTrue(looks.length == 2 && looks[1].id().equals("x_brown") && looks[1].kind().equals("common") && !looks[1].model(),
+                        "coil_snail has its base and the common x_brown look on its own model");
+                h.assertTrue(GrottoModels.clips(mob) != null, mob + " has its own motion");
             } else {
                 h.assertTrue(ember == 1 && rime == 1, mob + " should have one ember look and one rime look");
             }
@@ -102,6 +107,9 @@ final class LookTests {
         }
         h.assertTrue(rare > n * 0.008 && rare < n * 0.025, "rares roll about 1.5%: " + rare + " in " + n);
         h.assertTrue(base > n * 0.3 && common > n * 0.5, "the base and the commons share the rest: " + base + " and " + common);
+        int brown = 0;
+        for (int i = 0; i < 1000; i++) if (Looks.roll("coil_snail", level, at, r).equals("x_brown")) brown++;
+        h.assertTrue(brown > 200 && brown < 900, "Coil Snails roll their brown body as a common look: " + brown + " in 1000");
         Mob fresh = VerdureGameTests.spawn(h, VerdureEntities.ferox(Ferox.SNAP_DRAKE), new Vec3(2, 0, 2));
         h.assertTrue(!fresh.getData(Looks.LOOK).isEmpty(), "a mob joining the world rolls its look");
         fresh.discard();

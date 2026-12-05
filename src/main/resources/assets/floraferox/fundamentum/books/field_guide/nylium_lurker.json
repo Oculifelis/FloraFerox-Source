@@ -1,0 +1,43 @@
+{
+  "category": "mirecap",
+  "title": "Nylium Lurker",
+  "subtitle": "Mirecap family",
+  "entity": "floraferox:nylium_lurker",
+  "order": 20,
+  "facts": [
+    "Lunges forward and bites on contact.",
+    "Waits hidden for prey.",
+    "Takes full damage only from melee weapons."
+  ],
+  "health": 22,
+  "armor": 4,
+  "drops": [
+    {
+      "item": "minecraft:crimson_roots",
+      "chance": "50%"
+    },
+    {
+      "item": "floraferox:mirecap_token",
+      "chance": "50%"
+    },
+    {
+      "item": "floraferox:mirecap_seeds",
+      "chance": "30%"
+    }
+  ],
+  "stamps": [
+    {
+      "kind": "seen",
+      "label": "Seen"
+    },
+    {
+      "kind": "kill",
+      "label": "Beaten"
+    },
+    {
+      "kind": "kill",
+      "label": "Mastered",
+      "count": 10
+    }
+  ]
+}

@@ -73,7 +73,7 @@ public class WildMob extends Monster {
      * thing at a time (before, separate flags that a mixed profile could set together, lost on a reload).
      *
      * <pre>
-     * NONE -(hopper's blow lands / narwhal recovers / puff bursts)-> FLEE -(time up)-> NONE
+     * NONE -(hopper's blow lands / puff bursts)-> FLEE -(time up)-> NONE
      * NONE -(far prey, Root Grub)-> BURROW -(under its prey, prey gone, or too long: it erupts)-> NONE
      * NONE -(far prey in sight, Briar King)-> CHARGE -(time up, or a wall)-> NONE
      * NONE -(its leap, Thorn Matriarch)-> LEAP -(off the ground)-> AIRBORNE -(lands: the slam)-> NONE
@@ -247,7 +247,7 @@ public class WildMob extends Monster {
         }
     }
 
-    /** Whether it fights at all just now (a tamed narwhal never turns on anyone itself). */
+    /** Whether it fights at all just now. */
     protected boolean hunts() { return true; }
 
     /** A boss with a fight of its own (CrimsonBehemoth) runs it here instead of the tell and blow; whether it did. */
@@ -375,9 +375,6 @@ public class WildMob extends Monster {
         switch (profile) {
             case THORN_HOPPER -> {
                 if (recovering && bit) flee(HOP_AWAY_TICKS);                            // hit, then hop away
-            }
-            case RIFT_NARWHAL -> {
-                if (recovering) flee(NARWHAL_WHEEL_TICKS);                              // wheel round and charge again
             }
             case ROOT_GRUB -> burrow(level, t, d);
             // the four bosses fight their own way (CrimsonBehemoth, ThornMatriarch, BriarKing, CarrionBloom)
@@ -509,10 +506,6 @@ public class WildMob extends Monster {
                 t.push(0, TOSS_UP, 0);
                 t.hurtMarked = true;
             }
-            case RIFT_NARWHAL -> {                                                       // gored and flung aside
-                t.knockback(GORE_KNOCKBACK, getX() - t.getX(), getZ() - t.getZ());
-                t.hurtMarked = true;
-            }
             default -> { }
         }
     }
@@ -605,7 +598,6 @@ public class WildMob extends Monster {
             case BRIAR_KING, CRIMSON_BEHEMOTH -> SoundEvents.RAVAGER_ROAR;
             case CARRION_BLOOM -> SoundEvents.CAVE_VINES_BREAK;
             case VOID_JELLY -> SoundEvents.CHORUS_FLOWER_GROW;
-            case RIFT_NARWHAL -> SoundEvents.ELDER_GUARDIAN_AMBIENT;
             case WARTBACK, WARPED_WARTBACK -> SoundEvents.HOGLIN_ANGRY;
             case WARPED_STILT, BLIGHTCAP -> SoundEvents.FUNGUS_BREAK;
             case SOULWICK -> SoundEvents.SOUL_ESCAPE.value();
@@ -613,6 +605,9 @@ public class WildMob extends Monster {
             case NYLIUM_LURKER -> SoundEvents.NYLIUM_BREAK;
             case SNARLSTUMP -> SoundEvents.WOOD_BREAK;
             case GLISTERLURE -> SoundEvents.AMETHYST_BLOCK_CHIME;
+            case TUBERHORN -> SoundEvents.ROOTED_DIRT_BREAK;
+            case BLOOMBACK -> SoundEvents.AZALEA_LEAVES_BREAK;
+            case SNAREMAW -> SoundEvents.BIG_DRIPLEAF_TILT_DOWN;
         };
     }
 
@@ -645,7 +640,8 @@ public class WildMob extends Monster {
      */
     public static boolean checkSpawn(Wild w, EntityType<? extends WildMob> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos,
                                      RandomSource r) {
-        if (level.getDifficulty() == Difficulty.PEACEFUL && !w.is(TAME)) return false;
+        if (level.getDifficulty() == Difficulty.PEACEFUL) return false;
+        if (GrottoBeetle.is(w) && reason == EntitySpawnReason.NATURAL) return false;     // the grotto bosses come only to an offering
         if (reason == EntitySpawnReason.SPAWNER) return true;
         return switch (w.when) {
             case DAY -> level.getLevel().isBrightOutside() && level.canSeeSky(pos) && checkMobSpawnRules(type, level, reason, pos, r);

@@ -1,0 +1,55 @@
+{
+  "category": "moonwisp",
+  "title": "Snaremaw",
+  "subtitle": "Boss of the Moonwisp family",
+  "entity": "floraferox:snaremaw",
+  "order": 100,
+  "facts": [
+    "Lunges forward and bites on contact.",
+    "Its hits poison.",
+    "Takes full damage only from summons."
+  ],
+  "health": 340,
+  "armor": 7,
+  "drops": [
+    {
+      "item": "floraferox:snaremaw_fang"
+    },
+    {
+      "item": "floraferox:bog_sundew"
+    },
+    {
+      "item": "minecraft:slime_ball"
+    },
+    {
+      "item": "minecraft:mud"
+    },
+    {
+      "item": "floraferox:moonwisp_token"
+    },
+    {
+      "item": "floraferox:moonwisp_seeds"
+    },
+    {
+      "item": "floraferox:ember_graft"
+    },
+    {
+      "item": "floraferox:rime_graft"
+    }
+  ],
+  "stamps": [
+    {
+      "kind": "seen",
+      "label": "Seen"
+    },
+    {
+      "kind": "kill",
+      "label": "Beaten"
+    },
+    {
+      "kind": "kill",
+      "label": "Mastered",
+      "count": 3
+    }
+  ]
+}

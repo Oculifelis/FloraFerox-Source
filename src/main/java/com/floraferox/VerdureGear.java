@@ -32,6 +32,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.minecraft.world.entity.EntityTypes;
 
 /**
  * The 1.1 gear at work (docs/DESIGN.md, section 7): the class bonuses (the family potions' effects, the charms, the
@@ -226,7 +227,7 @@ public final class VerdureGear {
         LivingEntity dead = e.getEntity();
         if (!(e.getSource().getEntity() instanceof Player) || dead.level().isClientSide()) return;
         EntityType<?> t = dead.getType();
-        Item gene = t == EntityType.BLAZE || t == EntityType.MAGMA_CUBE ? VerdureItems.EMBER_GRAFT.get() : t == EntityType.STRAY ? VerdureItems.RIME_GRAFT.get() : null;
+        Item gene = t == EntityTypes.BLAZE || t == EntityTypes.MAGMA_CUBE ? VerdureItems.EMBER_GRAFT.get() : t == EntityTypes.STRAY ? VerdureItems.RIME_GRAFT.get() : null;
         if (gene != null && dead.getRandom().nextFloat() < GENE_DROP_CHANCE) {
             e.getDrops().add(new ItemEntity(dead.level(), dead.getX(), dead.getY(), dead.getZ(), new ItemStack(gene)));
         }

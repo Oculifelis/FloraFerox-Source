@@ -1,0 +1,55 @@
+{
+  "category": "duskpetal",
+  "title": "Bloomback",
+  "subtitle": "Boss of the Duskpetal family",
+  "entity": "floraferox:bloomback",
+  "order": 100,
+  "facts": [
+    "Bursts in a ring around itself.",
+    "Its hits weaken.",
+    "Takes full damage only from magic."
+  ],
+  "health": 320,
+  "armor": 6,
+  "drops": [
+    {
+      "item": "floraferox:bloomback_petal"
+    },
+    {
+      "item": "floraferox:bloomstar"
+    },
+    {
+      "item": "floraferox:lanterncup"
+    },
+    {
+      "item": "floraferox:grotto_lily"
+    },
+    {
+      "item": "floraferox:duskpetal_token"
+    },
+    {
+      "item": "floraferox:duskpetal_seeds"
+    },
+    {
+      "item": "floraferox:ember_graft"
+    },
+    {
+      "item": "floraferox:rime_graft"
+    }
+  ],
+  "stamps": [
+    {
+      "kind": "seen",
+      "label": "Seen"
+    },
+    {
+      "kind": "kill",
+      "label": "Beaten"
+    },
+    {
+      "kind": "kill",
+      "label": "Mastered",
+      "count": 3
+    }
+  ]
+}

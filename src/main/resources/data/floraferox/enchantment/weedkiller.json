@@ -33,7 +33,7 @@
           "condition": "minecraft:entity_properties",
           "entity": "this",
           "predicate": {
-            "type": "#floraferox:plant_creatures"
+            "entity_type": "#floraferox:plant_creatures"
           }
         }
       }

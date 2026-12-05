@@ -1,0 +1,11 @@
+{
+  "block": "floraferox:bog_sundew",
+  "effects": [
+    {
+      "effect": "minecraft:poison",
+      "duration": 80,
+      "amplifier": 0
+    }
+  ],
+  "every": 20
+}

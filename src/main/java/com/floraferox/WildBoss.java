@@ -206,7 +206,7 @@ public abstract class WildBoss extends WildMob {
         playSound(sound, 3F, 0.6F);
         level.sendParticles(dust(), getX(), getY() + 2, getZ(), 80, 3, 1.5, 3, 0.1);
         for (LivingEntity e : foes(level, getBoundingBox().inflate(6))) {
-            e.knockback(strength, getX() - e.getX(), getZ() - e.getZ());
+            e.knockback(strength, getX() - e.getX(), getZ() - e.getZ(), damageSources().mobAttack(this), 0F);
             e.hurtMarked = true;
         }
     }
@@ -233,7 +233,7 @@ public abstract class WildBoss extends WildMob {
         circle(level, at, radius, (int) (radius * 6), ParticleTypes.EXPLOSION);
         for (LivingEntity e : foes(level, new AABB(at, at).inflate(radius, 2, radius)))
             if (e.distanceToSqr(at.x, e.getY(), at.z) <= radius * radius && struck.add(e.getId()) && hit(level, e, attack, share)) {
-                e.knockback(SLAM_KNOCKBACK, at.x - e.getX(), at.z - e.getZ());
+                e.knockback(SLAM_KNOCKBACK, at.x - e.getX(), at.z - e.getZ(), damageSources().mobAttack(this), 0F);
                 e.hurtMarked = true;
             }
     }

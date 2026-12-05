@@ -1,0 +1,55 @@
+{
+  "category": "mirecap",
+  "title": "Tuberhorn",
+  "subtitle": "Boss of the Mirecap family",
+  "entity": "floraferox:tuberhorn",
+  "order": 100,
+  "facts": [
+    "Strikes at close range.",
+    "Its hits slow.",
+    "Takes full damage only from melee weapons."
+  ],
+  "health": 360,
+  "armor": 8,
+  "drops": [
+    {
+      "item": "floraferox:tuberhorn_horn"
+    },
+    {
+      "item": "floraferox:coil_yam"
+    },
+    {
+      "item": "minecraft:hanging_roots"
+    },
+    {
+      "item": "floraferox:yam_log"
+    },
+    {
+      "item": "floraferox:mirecap_token"
+    },
+    {
+      "item": "floraferox:mirecap_seeds"
+    },
+    {
+      "item": "floraferox:ember_graft"
+    },
+    {
+      "item": "floraferox:rime_graft"
+    }
+  ],
+  "stamps": [
+    {
+      "kind": "seen",
+      "label": "Seen"
+    },
+    {
+      "kind": "kill",
+      "label": "Beaten"
+    },
+    {
+      "kind": "kill",
+      "label": "Mastered",
+      "count": 3
+    }
+  ]
+}

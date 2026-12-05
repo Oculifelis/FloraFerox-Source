@@ -59,14 +59,15 @@ public final class VerdureEntities {
         };
     }
 
-    /** 1.4's wild mobs (docs/DESIGN.md, section 10): a WildMob, a WildFlier, or the Rift Narwhal, each its own size. */
+    /** 1.4's wild mobs (docs/DESIGN.md, section 10): a WildMob or a WildFlier, each its own size. */
     public static final Map<Wild, DeferredHolder<EntityType<?>, ? extends EntityType<? extends WildMob>>> WILD = new EnumMap<>(Wild.class);
 
     static {
         for (Wild w : Wild.values()) {
-            EntityType.EntityFactory<WildMob> make = w == Wild.RIFT_NARWHAL ? (t, l) -> new RiftNarwhal(t, l) : w == Wild.CRIMSON_BEHEMOTH ? (t, l) -> new CrimsonBehemoth(t, l)
+            EntityType.EntityFactory<WildMob> make = w == Wild.CRIMSON_BEHEMOTH ? (t, l) -> new CrimsonBehemoth(t, l)
                     : w == Wild.THORN_MATRIARCH ? (t, l) -> new ThornMatriarch(t, l) : w == Wild.BRIAR_KING ? (t, l) -> new BriarKing(t, l)
                     : w == Wild.CARRION_BLOOM ? (t, l) -> new CarrionBloom(t, l)
+                    : GrottoBeetle.is(w) ? (t, l) -> new GrottoBeetle(t, l, w)
                     : w.move == Move.FLY ? (t, l) -> new WildFlier(t, l, w) : (t, l) -> new WildMob(t, l, w);
             WILD.put(w, ENTITIES.registerEntityType(w.id, make, MobCategory.MONSTER, b -> {
                 b.sized(w.width, w.height).eyeHeight(w.height * 0.8F).clientTrackingRange(w.is(VerdureRules.BOSS) ? 12 : 10);

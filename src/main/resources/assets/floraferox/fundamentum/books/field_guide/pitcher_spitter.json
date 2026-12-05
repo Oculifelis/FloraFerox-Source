@@ -1,0 +1,48 @@
+{
+  "category": "mirecap",
+  "title": "Pitcher Spitter",
+  "subtitle": "Mirecap family",
+  "entity": "floraferox:pitcher_spitter",
+  "order": 20,
+  "facts": [
+    "Shoots from range.",
+    "Its hits slow.",
+    "Spawns by day under open sky.",
+    "Takes full damage only from melee weapons."
+  ],
+  "health": 22,
+  "armor": 4,
+  "drops": [
+    {
+      "item": "minecraft:pitcher_pod",
+      "chance": "10%"
+    },
+    {
+      "item": "minecraft:honey_bottle",
+      "chance": "10%"
+    },
+    {
+      "item": "floraferox:mirecap_token",
+      "chance": "50%"
+    },
+    {
+      "item": "floraferox:mirecap_seeds",
+      "chance": "30%"
+    }
+  ],
+  "stamps": [
+    {
+      "kind": "seen",
+      "label": "Seen"
+    },
+    {
+      "kind": "kill",
+      "label": "Beaten"
+    },
+    {
+      "kind": "kill",
+      "label": "Mastered",
+      "count": 10
+    }
+  ]
+}

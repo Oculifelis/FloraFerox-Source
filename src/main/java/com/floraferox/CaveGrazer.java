@@ -311,7 +311,7 @@ public abstract class CaveGrazer extends Animal {
             }
             case GILLS -> t.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 0), this);
             case PARASOL -> t.clearFire();
-            case SNAIL -> t.knockback(RAM_KNOCKBACK, getX() - t.getX(), getZ() - t.getZ());   // the shell's shove
+            case SNAIL -> t.knockback(RAM_KNOCKBACK, getX() - t.getX(), getZ() - t.getZ(), damageSources().mobAttack(this), 0F);   // the shell's shove
         }
     }
 

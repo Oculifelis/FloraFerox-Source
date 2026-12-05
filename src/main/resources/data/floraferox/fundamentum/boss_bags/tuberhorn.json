@@ -1,0 +1,8 @@
+{
+  "entities": [
+    "floraferox:tuberhorn"
+  ],
+  "loot_table": "floraferox:entities/tuberhorn",
+  "xp": true,
+  "own_seconds": 60
+}

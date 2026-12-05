@@ -2,9 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "T": "minecraft:rose_bush",
-    "S": "minecraft:stick",
-    "R": "minecraft:hanging_roots"
+    "T": {
+      "item": "minecraft:rose_bush"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "R": {
+      "item": "minecraft:hanging_roots"
+    }
   },
   "pattern": [
     "  T",

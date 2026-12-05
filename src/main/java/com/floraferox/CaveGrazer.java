@@ -17,7 +17,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AgeableMob;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -37,14 +37,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.tags.TagKey;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 
 /**
  * The Lush Caves grazers (and the Coil Snail, which hides in its shell and rams) share breeding, pollination and a neutral retaliation goal (DESIGN.md, section 16).
@@ -59,7 +57,7 @@ public abstract class CaveGrazer extends Animal {
     public static final int HIDE_TICKS = 60, HIDE_IN = 5, HIDE_OUT = 10;
     public static final float HIDE_DAMAGE = 0.4F;
     public static final double RAM_KNOCKBACK = 1.2;
-    public static final TagKey<Item> SNAIL_FOOD = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(FloraFerox.MODID, "coil_snail_food"));
+    public static final TagKey<Item> SNAIL_FOOD = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(FloraFerox.MODID, "coil_snail_food"));
 
     /** Its strike timings: a slow tell, a short blow (StrikeBrain). */
     public record Timing(int tell, int strike, int recover, int cooldown, double reach, float tellEnd, float strikeEnd)
@@ -143,10 +141,10 @@ public abstract class CaveGrazer extends Animal {
     /** The snail's shell: the first blow sends it in and it lets the matter drop; a blow while in takes HIDE_DAMAGE of
      * the damage and brings it out to answer (AnswerGoal, its ram). */
     @Override
-    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
-        if (plan != Plan.SNAIL || isBaby()) return super.hurtServer(level, source, amount);
+    public boolean hurt(DamageSource source, float amount) {
+        if (plan != Plan.SNAIL || isBaby() || level().isClientSide) return super.hurt(source, amount);
         boolean hiding = hideTicks() > 0;
-        boolean hurt = super.hurtServer(level, source, hiding ? amount * HIDE_DAMAGE : amount);
+        boolean hurt = super.hurt(source, hiding ? amount * HIDE_DAMAGE : amount);
         if (!hurt || !isAlive()) return hurt;
         if (!hiding && getTarget() == null) {
             entityData.set(HIDE, HIDE_TICKS);
@@ -165,7 +163,7 @@ public abstract class CaveGrazer extends Animal {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Animal.createAnimalAttributes().add(Attributes.MAX_HEALTH, 20.0).add(Attributes.MOVEMENT_SPEED, 0.2)
+        return Animal.createMobAttributes().add(Attributes.MAX_HEALTH, 20.0).add(Attributes.MOVEMENT_SPEED, 0.2)
                 .add(Attributes.ATTACK_DAMAGE, 3.0).add(Attributes.ARMOR, 2.0).add(Attributes.FOLLOW_RANGE, 16.0);
     }
 
@@ -198,7 +196,7 @@ public abstract class CaveGrazer extends Animal {
 
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob partner) {
-        if (!(getType().create(level, EntitySpawnReason.BREEDING) instanceof CaveGrazer baby)) return null;
+        if (!(getType().create(level) instanceof CaveGrazer baby)) return null;
         Looks.set(baby, Looks.look(partner != null && partner.getType() == getType() && random.nextBoolean() ? partner : this).id());
         return baby;
     }
@@ -214,7 +212,7 @@ public abstract class CaveGrazer extends Animal {
                 if (level() instanceof ServerLevel level) {
                     Looks.set(this, strain.id());
                     if (!player.getAbilities().instabuild) stack.shrink(1);
-                    playSound(SoundEvents.GENERIC_EAT.value(), 0.8F, 1.2F);
+                    playSound(SoundEvents.GENERIC_EAT, 0.8F, 1.2F);
                     level.sendParticles(ParticleTypes.HAPPY_VILLAGER, getX(), getY() + getBbHeight() * 0.6, getZ(), 12, 0.4, 0.3, 0.4, 0.0);
                 }
                 return InteractionResult.SUCCESS;
@@ -230,8 +228,9 @@ public abstract class CaveGrazer extends Animal {
     }
 
     @Override
-    protected void customServerAiStep(ServerLevel level) {
-        super.customServerAiStep(level);
+    protected void customServerAiStep() {
+        ServerLevel level = (ServerLevel) this.level();
+        super.customServerAiStep();
         if (pollenCooldown > 0) pollenCooldown--;
         int hide = hideTicks();
         if (hide > 0) {                                          // in its shell: it stays put
@@ -301,7 +300,7 @@ public abstract class CaveGrazer extends Animal {
                 : SoundEvents.AXOLOTL_SPLASH, 1.0F, 1.0F);
         if (t == null || d > brain.profile.reach() + 0.5 || !hasLineOfSight(t)) return;
         level.sendParticles(p, t.getX(), t.getY() + t.getBbHeight() * 0.6, t.getZ(), 12, 0.3, 0.3, 0.3, 0.02);
-        if (!doHurtTarget(level, t)) return;
+        if (!doHurtTarget(t)) return;
         strikes++;
         answers++;
         switch (plan) {
@@ -309,7 +308,7 @@ public abstract class CaveGrazer extends Animal {
                 if (kind.equals("ember") || kind.equals("rime")) VerdureElements.burn(this, t, 3);   // sparks set alight, frost chills
                 else t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0), this);
             }
-            case GILLS -> t.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 0), this);
+            case GILLS -> t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 0), this);
             case PARASOL -> t.clearFire();
             case SNAIL -> t.knockback(RAM_KNOCKBACK, getX() - t.getX(), getZ() - t.getZ());   // the shell's shove
         }
@@ -424,24 +423,24 @@ public abstract class CaveGrazer extends Animal {
     // ---- spawning, saving, sounds -----------------------------------------------------------------------------------
 
     /** Lush Caves floors: moss, clay or rooted dirt (light doesn't matter down there). */
-    public static boolean checkSpawn(EntityType<CaveGrazer> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos, RandomSource random) {
-        if (reason == EntitySpawnReason.SPAWNER) return true;
+    public static boolean checkSpawn(EntityType<CaveGrazer> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
+        if (reason == MobSpawnType.SPAWNER) return true;
         BlockState below = level.getBlockState(pos.below());
         return below.is(Blocks.MOSS_BLOCK) || below.is(Blocks.CLAY) || below.is(Blocks.ROOTED_DIRT) || below.is(Blocks.MOSS_CARPET);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput out) {
+    public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag out) {
         super.addAdditionalSaveData(out);
         out.putInt("PollenCooldown", pollenCooldown);
         out.putInt("Hide", hideTicks());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput in) {
+    public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag in) {
         super.readAdditionalSaveData(in);
-        pollenCooldown = in.getIntOr("PollenCooldown", 0);
-        entityData.set(HIDE, in.getIntOr("Hide", 0));
+        pollenCooldown = com.floraferox.Nbt.getIntOr(in, "PollenCooldown", 0);
+        entityData.set(HIDE, com.floraferox.Nbt.getIntOr(in, "Hide", 0));
     }
 
     @Override

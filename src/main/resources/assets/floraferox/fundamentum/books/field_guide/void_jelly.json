@@ -1,0 +1,44 @@
+{
+  "category": "duskpetal",
+  "title": "Void Jelly",
+  "subtitle": "Duskpetal family",
+  "entity": "floraferox:void_jelly",
+  "order": 20,
+  "facts": [
+    "Strikes at close range.",
+    "Flies.",
+    "Its hits poison.",
+    "Takes full damage only from magic."
+  ],
+  "health": 20,
+  "armor": 0,
+  "drops": [
+    {
+      "item": "minecraft:chorus_fruit",
+      "chance": "50%"
+    },
+    {
+      "item": "floraferox:duskpetal_token",
+      "chance": "50%"
+    },
+    {
+      "item": "floraferox:duskpetal_seeds",
+      "chance": "30%"
+    }
+  ],
+  "stamps": [
+    {
+      "kind": "seen",
+      "label": "Seen"
+    },
+    {
+      "kind": "kill",
+      "label": "Beaten"
+    },
+    {
+      "kind": "kill",
+      "label": "Mastered",
+      "count": 10
+    }
+  ]
+}

@@ -12,7 +12,7 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.tutorial.TutorialSteps;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -82,13 +82,13 @@ public final class ClientCheck {
         mc.mouseHandler.releaseMouse();
         if (!hidden) {
             hidden = true;
-            long handle = mc.getWindow().handle();
+            long handle = mc.getWindow().getWindow();
             GLFW.glfwSetWindowPos(handle, -4000, -4000);
             mc.options.getSoundSourceOptionInstance(SoundSource.MASTER).set(0.0);
             mc.options.pauseOnLostFocus = false;
             mc.getTutorial().setStep(TutorialSteps.NONE);
         }
-        mc.getToastManager().clear();
+        mc.getToasts().clear();
         if (mc.level == null || mc.player == null) {
             if (++waiting % 200 == 0) say("waiting, screen " + (mc.screen == null ? "none" : mc.screen.getClass().getName()));
             // the loader's warnings screen (deprecated mods.toml keys of any mod) waits for a click; go on to the title
@@ -113,7 +113,7 @@ public final class ClientCheck {
         // new floraferox/fundamentum entities seen on this client, sorted into seed shots and the rest
         for (Entity en : mc.level.entitiesForRendering()) {
             if (en == mc.player || en instanceof LivingEntity || !seen.add(en.getId())) continue;
-            Identifier key = BuiltInRegistries.ENTITY_TYPE.getKey(en.getType());
+            ResourceLocation key = BuiltInRegistries.ENTITY_TYPE.getKey(en.getType());
             if (key.getPath().equals("seedshot")) newShots++;
             else if (key.getNamespace().equals(NS) || key.getNamespace().equals("fundamentum")) {
                 newOther++;
@@ -270,7 +270,7 @@ public final class ClientCheck {
 
     private static void hold(MinecraftServer server, String id) {
         srv(server, p -> {
-            p.getInventory().setSelectedSlot(0);
+            p.getInventory().selected = 0;
             p.getInventory().setItem(0, id.equals("minecraft:air") ? ItemStack.EMPTY : stack(id));
             p.getInventory().setItem(1, stack("seed_pellet"));
             p.getInventory().getItem(1).setCount(64);
@@ -278,7 +278,7 @@ public final class ClientCheck {
     }
 
     private static ItemStack stack(String id) {
-        Identifier key = id.contains(":") ? Identifier.parse(id) : Identifier.fromNamespaceAndPath(NS, id);
+        ResourceLocation key = id.contains(":") ? ResourceLocation.parse(id) : ResourceLocation.fromNamespaceAndPath(NS, id);
         Item item = BuiltInRegistries.ITEM.getOptional(key).orElse(null);
         if (item == null) {
             fail("no item " + key);
@@ -307,7 +307,7 @@ public final class ClientCheck {
 
     private static void shot(Minecraft mc, String name) {
         String file = "clientcheck-" + name + ".png";
-        Screenshot.grab(mc.gameDirectory, file, mc.getMainRenderTarget(), 1, msg -> say("saved " + file));
+        Screenshot.grab(mc.gameDirectory, file, mc.getMainRenderTarget(), msg -> say("saved " + file));
     }
 
     private static void fail(String why) {
@@ -323,9 +323,9 @@ public final class ClientCheck {
         say("creating a flat world");
         String name = "clientcheck" + System.currentTimeMillis() / 1000;
         LevelSettings settings = new LevelSettings(name, GameType.SURVIVAL,
-            new LevelSettings.DifficultySettings(Difficulty.PEACEFUL, false, false), true, WorldDataConfiguration.DEFAULT);
+            false, Difficulty.PEACEFUL, true, new net.minecraft.world.level.GameRules(), WorldDataConfiguration.DEFAULT);
         mc.createWorldOpenFlows().createFreshLevel(name, settings, new WorldOptions(20261111L, false, false),
-            provider -> provider.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value().createWorldDimensions(),
+            provider -> provider.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(),
             new TitleScreen());
     }
 }

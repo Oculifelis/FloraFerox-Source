@@ -16,7 +16,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.FlyingMoveControl;
@@ -92,8 +92,9 @@ public class PulseGnat extends Monster {
     }
 
     @Override
-    protected void customServerAiStep(net.minecraft.server.level.ServerLevel serverLevel) {
-        super.customServerAiStep(serverLevel);
+    protected void customServerAiStep() {
+        net.minecraft.server.level.ServerLevel serverLevel = (net.minecraft.server.level.ServerLevel) this.level();
+        super.customServerAiStep();
         LivingEntity t = getTarget();
         boolean prey = t != null && t.isAlive();
         double d = prey ? distanceTo(t) : Double.MAX_VALUE;
@@ -125,7 +126,7 @@ public class PulseGnat extends Monster {
                 setYRot((float) (Mth.atan2(dart.z, dart.x) * Mth.RAD_TO_DEG) - 90F);
                 yBodyRot = getYRot();
                 if (prey && getBoundingBox().inflate(0.25).intersects(t.getBoundingBox())) {
-                    if (doHurtTarget((net.minecraft.server.level.ServerLevel) level(), t)) hits++;
+                    if (doHurtTarget(t)) hits++;
                     brain.struck();
                 }
             }
@@ -139,12 +140,13 @@ public class PulseGnat extends Monster {
     }
 
     @Override
-    public boolean hurtServer(net.minecraft.server.level.ServerLevel level, DamageSource source, float amount) {
-        return super.hurtServer(level, source, VerdureDamage.scale(Kind.PULSE_GNAT, source, amount));
+    public boolean hurt(DamageSource source, float amount) {
+        if (!(level() instanceof net.minecraft.server.level.ServerLevel level)) return false;
+        return super.hurt(source, VerdureDamage.scale(Kind.PULSE_GNAT, source, amount));
     }
 
     @Override
-    public boolean causeFallDamage(double dist, float mult, DamageSource src) { return false; }
+    public boolean causeFallDamage(float dist, float mult, DamageSource src) { return false; }
 
     @Override
     protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) { }
@@ -162,9 +164,9 @@ public class PulseGnat extends Monster {
     public int getAmbientSoundInterval() { return 120; }
 
     /** Natural spawns: by day, under open sky, on the ground it lifts off from (the source's day-slime spawns). */
-    public static boolean checkSpawn(EntityType<PulseGnat> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos, RandomSource r) {
-        if (reason == EntitySpawnReason.SPAWNER) return level.getDifficulty() != Difficulty.PEACEFUL;
-        return level.getDifficulty() != Difficulty.PEACEFUL && level.getLevel().isBrightOutside() && level.canSeeSky(pos)
+    public static boolean checkSpawn(EntityType<PulseGnat> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource r) {
+        if (reason == MobSpawnType.SPAWNER) return level.getDifficulty() != Difficulty.PEACEFUL;
+        return level.getDifficulty() != Difficulty.PEACEFUL && level.getLevel().isDay() && level.canSeeSky(pos)
                 && checkMobSpawnRules(type, level, reason, pos, r);
     }
 

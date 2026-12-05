@@ -13,13 +13,13 @@ import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
-import mezz.jei.api.recipe.types.IRecipeType;
+import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -43,10 +43,10 @@ public final class VerdureJeiPlugin implements IModPlugin {
     public record Splice(List<ItemStack> first, List<ItemStack> second, ItemStack result) { }
 
     private static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
-    public static final IRecipeType<Splice> SPLICING = IRecipeType.create(FloraFerox.id("splicing"), Splice.class);
+    public static final RecipeType<Splice> SPLICING = RecipeType.create(FloraFerox.MODID, "splicing", Splice.class);
 
     @Override
-    public Identifier getPluginUid() {
+    public ResourceLocation getPluginUid() {
         return FloraFerox.id("jei");
     }
 
@@ -57,7 +57,7 @@ public final class VerdureJeiPlugin implements IModPlugin {
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
-        registration.addCraftingStation(SPLICING, VerdureItems.GRAFTING_BENCH.get());
+        registration.addRecipeCatalyst(new net.minecraft.world.item.ItemStack(VerdureItems.GRAFTING_BENCH.get()), SPLICING);
     }
 
     @Override

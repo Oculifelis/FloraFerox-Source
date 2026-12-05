@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "floraferox:block/flower_stalk_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "floraferox:block/flower_stalk"
+    },
+    "axis=z": {
+      "model": "floraferox:block/flower_stalk_horizontal",
+      "x": 90
+    }
+  }
+}

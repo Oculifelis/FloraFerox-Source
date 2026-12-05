@@ -1,6 +1,25 @@
 {
-  "parent": "minecraft:item/handheld",
-  "textures": {
-    "layer0": "floraferox:item/moonrime_whip"
-  }
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "floraferox:item/moonrime_whip_held"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "floraferox:item/moonrime_whip_icon"
+    },
+    "ground": {
+      "parent": "floraferox:item/moonrime_whip_icon"
+    },
+    "fixed": {
+      "parent": "floraferox:item/moonrime_whip_icon"
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "fundamentum:whip_flat_handles": 1
+      },
+      "model": "floraferox:item/moonrime_whip_flat"
+    }
+  ]
 }

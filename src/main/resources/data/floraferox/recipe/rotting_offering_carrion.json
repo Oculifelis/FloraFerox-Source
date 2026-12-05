@@ -2,10 +2,18 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "minecraft:nether_wart_block",
-    "minecraft:crimson_fungus",
-    "floraferox:carrion_petal",
-    "minecraft:ghast_tear"
+    {
+      "item": "minecraft:nether_wart_block"
+    },
+    {
+      "item": "minecraft:crimson_fungus"
+    },
+    {
+      "item": "floraferox:carrion_petal"
+    },
+    {
+      "item": "minecraft:ghast_tear"
+    }
   ],
   "result": {
     "count": 1,

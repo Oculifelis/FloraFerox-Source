@@ -3,6 +3,7 @@ package com.floraferox;
 import com.floraferox.VerdureRules.Ferox;
 import com.floraferox.VerdureRules.Kind;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -22,13 +23,16 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
-import net.minecraft.world.item.SpawnEggItem;
-import net.minecraft.world.item.ToolMaterial;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.ItemNameBlockItem;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.neoforged.neoforge.common.DeferredSpawnEggItem;
+import net.neoforged.neoforge.common.SimpleTier;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
-import net.minecraft.world.item.equipment.ArmorMaterial;
-import net.minecraft.world.item.equipment.ArmorType;
-import net.minecraft.world.item.equipment.EquipmentAsset;
-import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -41,79 +45,81 @@ public final class VerdureItems {
     private VerdureItems() { }
 
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(FloraFerox.MODID);
+    /** 1.21.1 keeps armour materials in a registry (26.1: plain values on the item). */
+    public static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS = DeferredRegister.create(Registries.ARMOR_MATERIAL, FloraFerox.MODID);
 
-    public static final DeferredItem<SpawnEggItem> PULSE_GNAT_EGG = egg("pulse_gnat", VerdureEntities.PULSE_GNAT);
-    public static final DeferredItem<SpawnEggItem> MIRE_GHAST_EGG = egg("mire_ghast", VerdureEntities.MIRE_GHAST);
-    public static final DeferredItem<SpawnEggItem> DUSK_SPRIG_EGG = egg("dusk_sprig", VerdureEntities.DUSK_SPRIG);
-    public static final DeferredItem<SpawnEggItem> MOON_TICK_EGG = egg("moon_tick", VerdureEntities.MOON_TICK);
-    public static final DeferredItem<SpawnEggItem> BLOOMSPROUT_EGG = egg("bloomsprout", VerdureEntities.BLOOMSPROUT);
-    public static final DeferredItem<SpawnEggItem> GLOWGILL_EGG = egg("glowgill", VerdureEntities.GLOWGILL);
-    public static final DeferredItem<SpawnEggItem> DRIPLEAF_TOAD_EGG = egg("dripleaf_toad", VerdureEntities.DRIPLEAF_TOAD);
-    public static final DeferredItem<SpawnEggItem> COIL_SNAIL_EGG = egg("coil_snail", VerdureEntities.COIL_SNAIL);
+    public static final DeferredItem<DeferredSpawnEggItem> PULSE_GNAT_EGG = egg("pulse_gnat", VerdureEntities.PULSE_GNAT);
+    public static final DeferredItem<DeferredSpawnEggItem> MIRE_GHAST_EGG = egg("mire_ghast", VerdureEntities.MIRE_GHAST);
+    public static final DeferredItem<DeferredSpawnEggItem> DUSK_SPRIG_EGG = egg("dusk_sprig", VerdureEntities.DUSK_SPRIG);
+    public static final DeferredItem<DeferredSpawnEggItem> MOON_TICK_EGG = egg("moon_tick", VerdureEntities.MOON_TICK);
+    public static final DeferredItem<DeferredSpawnEggItem> BLOOMSPROUT_EGG = egg("bloomsprout", VerdureEntities.BLOOMSPROUT);
+    public static final DeferredItem<DeferredSpawnEggItem> GLOWGILL_EGG = egg("glowgill", VerdureEntities.GLOWGILL);
+    public static final DeferredItem<DeferredSpawnEggItem> DRIPLEAF_TOAD_EGG = egg("dripleaf_toad", VerdureEntities.DRIPLEAF_TOAD);
+    public static final DeferredItem<DeferredSpawnEggItem> COIL_SNAIL_EGG = egg("coil_snail", VerdureEntities.COIL_SNAIL);
     /** 1.2's six's eggs. */
-    public static final java.util.Map<VerdureRules.Ferox, DeferredItem<SpawnEggItem>> FEROX_EGGS = new java.util.EnumMap<>(VerdureRules.Ferox.class);
+    public static final java.util.Map<VerdureRules.Ferox, DeferredItem<DeferredSpawnEggItem>> FEROX_EGGS = new java.util.EnumMap<>(VerdureRules.Ferox.class);
 
     static {
         for (VerdureRules.Ferox f : VerdureRules.Ferox.values()) FEROX_EGGS.put(f, egg(f.id, () -> VerdureEntities.ferox(f)));
     }
 
     /** 1.4's wild mobs' eggs. */
-    public static final java.util.Map<VerdureRules.Wild, DeferredItem<SpawnEggItem>> WILD_EGGS = new java.util.EnumMap<>(VerdureRules.Wild.class);
+    public static final java.util.Map<VerdureRules.Wild, DeferredItem<DeferredSpawnEggItem>> WILD_EGGS = new java.util.EnumMap<>(VerdureRules.Wild.class);
 
     static {
         for (VerdureRules.Wild w : VerdureRules.Wild.values()) WILD_EGGS.put(w, egg(w.id, () -> VerdureEntities.wild(w)));
     }
 
-    private static DeferredItem<SpawnEggItem> egg(String name, Supplier<? extends EntityType<? extends Mob>> type) {
-        return ITEMS.registerItem(name + "_spawn_egg", SpawnEggItem::new, () -> new Item.Properties().spawnEgg(type.get()));
+    private static DeferredItem<DeferredSpawnEggItem> egg(String name, Supplier<? extends EntityType<? extends Mob>> type) {
+        return ITEMS.registerItem(name + "_spawn_egg", p -> new DeferredSpawnEggItem(type, 0xFFFFFF, 0xFFFFFF, p), new Item.Properties());
     }
 
     // ---- the herbs ----------------------------------------------------------------------------------------------
     public static final Map<Herb, DeferredItem<Item>> HERBS = new EnumMap<>(Herb.class);
-    public static final Map<Herb, DeferredItem<BlockItem>> SEEDS = new EnumMap<>(Herb.class);
+    public static final Map<Herb, DeferredItem<ItemNameBlockItem>> SEEDS = new EnumMap<>(Herb.class);
 
     static {
         for (Herb h : Herb.values()) {
             HERBS.put(h, ITEMS.registerSimpleItem(h.id));
-            SEEDS.put(h, ITEMS.registerItem(h.id + "_seeds", p -> new BlockItem(VerdureBlocks.CROPS.get(h).get(), p.useItemDescriptionPrefix())));
+            SEEDS.put(h, ITEMS.registerItem(h.id + "_seeds", p -> new ItemNameBlockItem(VerdureBlocks.CROPS.get(h).get(), p)));
         }
     }
 
     /** The Coil Yam: food like a carrot, and its own seed. */
     public static final DeferredItem<BlockItem> COIL_YAM = ITEMS.registerItem("coil_yam",
-            p -> new BlockItem(VerdureBlocks.COIL_YAMS.get(), p.food(net.minecraft.world.food.Foods.CARROT).useItemDescriptionPrefix()));
+            p -> new ItemNameBlockItem(VerdureBlocks.COIL_YAMS.get(), p.food(net.minecraft.world.food.Foods.CARROT)));
     public static final DeferredItem<BlockItem> GRAFTING_BENCH = ITEMS.registerSimpleBlockItem(VerdureBlocks.GRAFTING_BENCH);
     public static final DeferredItem<BlockItem> HOPPER_DEN = ITEMS.registerSimpleBlockItem(VerdureBlocks.HOPPER_DEN);
-    public static final DeferredItem<Item> EMBER_GRAFT = ITEMS.registerSimpleItem("ember_graft", () -> new Item.Properties().rarity(Rarity.UNCOMMON));
-    public static final DeferredItem<Item> RIME_GRAFT = ITEMS.registerSimpleItem("rime_graft", () -> new Item.Properties().rarity(Rarity.UNCOMMON));
-    public static final DeferredItem<Item> GUIDE_1 = ITEMS.registerSimpleItem("growers_almanac_1", () -> new Item.Properties().stacksTo(1));
-    public static final DeferredItem<Item> GUIDE_2 = ITEMS.registerSimpleItem("growers_almanac_2", () -> new Item.Properties().stacksTo(1));
-    public static final DeferredItem<Item> GUIDE_3 = ITEMS.registerSimpleItem("growers_almanac_3", () -> new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> EMBER_GRAFT = ITEMS.registerSimpleItem("ember_graft", new Item.Properties().rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<Item> RIME_GRAFT = ITEMS.registerSimpleItem("rime_graft", new Item.Properties().rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<Item> GUIDE_1 = ITEMS.registerSimpleItem("growers_almanac_1", new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> GUIDE_2 = ITEMS.registerSimpleItem("growers_almanac_2", new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> GUIDE_3 = ITEMS.registerSimpleItem("growers_almanac_3", new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> SEED_PELLET = ITEMS.registerSimpleItem("seed_pellet");
 
     // ---- the Crimson Behemoth's fight (docs/DESIGN.md section 14) -------------------------------------------------------
     public static final DeferredItem<BlockItem> BEHEMOTH_CORE = ITEMS.registerSimpleBlockItem(VerdureBlocks.BEHEMOTH_CORE);
     public static final DeferredItem<BlockItem> BEHEMOTH_MOUND = ITEMS.registerSimpleBlockItem(VerdureBlocks.BEHEMOTH_MOUND);
     public static final DeferredItem<RottingOfferingItem> ROTTING_OFFERING = ITEMS.registerItem("rotting_offering", RottingOfferingItem::new,
-            () -> new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
-    public static final DeferredItem<Item> BEHEMOTH_HIDE = ITEMS.registerSimpleItem("behemoth_hide", () -> new Item.Properties().rarity(Rarity.UNCOMMON));
-    public static final DeferredItem<Item> BEHEMOTH_HEART = ITEMS.registerSimpleItem("behemoth_heart", () -> new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+            new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<Item> BEHEMOTH_HIDE = ITEMS.registerSimpleItem("behemoth_hide", new Item.Properties().rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<Item> BEHEMOTH_HEART = ITEMS.registerSimpleItem("behemoth_heart", new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
 
     // ---- the three summoned bosses (docs/DESIGN.md section 15) ---------------------------------------------------------
     public static final DeferredItem<BlockItem> BRIAR_THRONE = ITEMS.registerSimpleBlockItem(VerdureBlocks.BRIAR_THRONE);
     public static final DeferredItem<BlockItem> CARRION_BUD = ITEMS.registerSimpleBlockItem(VerdureBlocks.CARRION_BUD);
     public static final DeferredItem<SummonItem> ROYAL_NECTAR = ITEMS.registerItem("royal_nectar", p -> new SummonItem(p,
-            SummonItem.on((l, at) -> l.getBlockState(at).getBlock() instanceof HopperDenBlock), HopperDenBlock::wake), () -> new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
+            SummonItem.on((l, at) -> l.getBlockState(at).getBlock() instanceof HopperDenBlock), HopperDenBlock::wake), new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
     public static final DeferredItem<SummonItem> THORNED_ROSE = ITEMS.registerItem("thorned_rose", p -> new SummonItem(p,
-            SummonItem.on((l, at) -> l.getBlockState(at).getBlock() instanceof BriarThroneBlock), BriarThroneBlock::wake), () -> new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
+            SummonItem.on((l, at) -> l.getBlockState(at).getBlock() instanceof BriarThroneBlock), BriarThroneBlock::wake), new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
     public static final DeferredItem<SummonItem> CARRION_BAIT = ITEMS.registerItem("carrion_bait", p -> new SummonItem(p, CarrionBudBlock::near, CarrionBudBlock::wake),
-            () -> new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
-    public static final DeferredItem<Item> ROYAL_THORNS = ITEMS.registerSimpleItem("royal_thorns", () -> new Item.Properties().rarity(Rarity.UNCOMMON));
-    public static final DeferredItem<Item> BRIAR_HEARTWOOD = ITEMS.registerSimpleItem("briar_heartwood", () -> new Item.Properties().rarity(Rarity.UNCOMMON));
-    public static final DeferredItem<Item> CARRION_PETAL = ITEMS.registerSimpleItem("carrion_petal", () -> new Item.Properties().rarity(Rarity.UNCOMMON));
-    public static final DeferredItem<Item> MATRIARCH_CREST = ITEMS.registerSimpleItem("matriarch_crest", () -> new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
-    public static final DeferredItem<Item> KINGS_ROSEHIP = ITEMS.registerSimpleItem("kings_rosehip", () -> new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
-    public static final DeferredItem<Item> CARRION_HEART = ITEMS.registerSimpleItem("carrion_heart", () -> new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+            new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<Item> ROYAL_THORNS = ITEMS.registerSimpleItem("royal_thorns", new Item.Properties().rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<Item> BRIAR_HEARTWOOD = ITEMS.registerSimpleItem("briar_heartwood", new Item.Properties().rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<Item> CARRION_PETAL = ITEMS.registerSimpleItem("carrion_petal", new Item.Properties().rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<Item> MATRIARCH_CREST = ITEMS.registerSimpleItem("matriarch_crest", new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+    public static final DeferredItem<Item> KINGS_ROSEHIP = ITEMS.registerSimpleItem("kings_rosehip", new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+    public static final DeferredItem<Item> CARRION_HEART = ITEMS.registerSimpleItem("carrion_heart", new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
 
     // ---- the hunt's trophies and the charms the Weedwarden trades for them ---------------------------------------------
     public static final Map<Kind, DeferredItem<Item>> TOKENS = new EnumMap<>(Kind.class);
@@ -122,7 +128,7 @@ public final class VerdureItems {
     static {
         for (Kind k : Kind.values()) {
             TOKENS.put(k, ITEMS.registerSimpleItem(Herb.of(k, 1).id + "_token"));
-            CHARMS.put(k, ITEMS.registerSimpleItem(family(k) + "_charm", () -> new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
+            CHARMS.put(k, ITEMS.registerSimpleItem(family(k) + "_charm", new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
         }
     }
 
@@ -132,12 +138,12 @@ public final class VerdureItems {
     public static final DeferredItem<Item> BURR_PELLET = ITEMS.registerSimpleItem("burr_pellet");
     /** 1.5: the Peace Lily Charm (Truce): worn as a Curios charm, the creatures leave you be till you strike them. */
     public static final DeferredItem<Item> PEACE_LILY_CHARM = ITEMS.registerSimpleItem("peace_lily_charm",
-            () -> new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+            new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
 
     static {
         for (Ferox f : Ferox.values()) {
             TROPHIES.put(f, ITEMS.registerSimpleItem(trophy(f)));
-            FEROX_CHARMS.put(f, ITEMS.registerSimpleItem(charm(f), () -> new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
+            FEROX_CHARMS.put(f, ITEMS.registerSimpleItem(charm(f), new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
         }
     }
 
@@ -178,10 +184,10 @@ public final class VerdureItems {
         return ItemTags.create(FloraFerox.id("herbs/tier" + tier));
     }
 
-    private static final ToolMaterial[] BLADE_MATERIAL = {null,
-            new ToolMaterial(BlockTags.INCORRECT_FOR_IRON_TOOL, 300, 6F, 2.0F, 14, herbTag(1)),
-            new ToolMaterial(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 800, 7F, 3.0F, 12, herbTag(2)),
-            new ToolMaterial(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 1500, 8F, 3.5F, 12, herbTag(3))};
+    private static final Tier[] BLADE_MATERIAL = {null,
+            new SimpleTier(BlockTags.INCORRECT_FOR_IRON_TOOL, 300, 6F, 2.0F, 14, () -> Ingredient.of(herbTag(1))),
+            new SimpleTier(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 800, 7F, 3.0F, 12, () -> Ingredient.of(herbTag(2))),
+            new SimpleTier(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 1500, 8F, 3.5F, 12, () -> Ingredient.of(herbTag(3)))};
     private static final int[] STAFF_DURABILITY = {0, 250, 500, 900};
     private static final int[] GUN_DURABILITY = {0, 400, 800, 1500};
     private static final int[] LASH_DURABILITY = {0, 300, 600, 1200};
@@ -198,16 +204,16 @@ public final class VerdureItems {
     static {
         for (int t = 1; t <= 3; t++) {
             final int tier = t;
-            ToolMaterial mat = BLADE_MATERIAL[t];
-            WEAPONS.put(Herb.of(Kind.MIRE_GHAST, t), ITEMS.registerItem(WEAPON_IDS[0][t - 1], p -> new VerdureWeapons.BudBlade(tier, p),
-                    () -> new Item.Properties().sword(mat, 3.0F, -2.4F).rarity(RARITY[tier])));
+            Tier mat = BLADE_MATERIAL[t];
+            WEAPONS.put(Herb.of(Kind.MIRE_GHAST, t), ITEMS.registerItem(WEAPON_IDS[0][t - 1], p -> new VerdureWeapons.BudBlade(tier, mat, p),
+                    new Item.Properties().attributes(SwordItem.createAttributes(mat, 3, -2.4F)).rarity(RARITY[tier])));
             WEAPONS.put(Herb.of(Kind.DUSK_SPRIG, t), ITEMS.registerItem(WEAPON_IDS[1][t - 1], p -> new VerdureWeapons.PetalStaff(tier, p),
-                    () -> new Item.Properties().durability(STAFF_DURABILITY[tier]).enchantable(12).rarity(RARITY[tier])));
+                    new Item.Properties().durability(STAFF_DURABILITY[tier]).rarity(RARITY[tier])));
             WEAPONS.put(Herb.of(Kind.PULSE_GNAT, t), ITEMS.registerItem(WEAPON_IDS[2][t - 1], p -> new VerdureWeapons.BloomGun(tier, p),
-                    () -> new Item.Properties().durability(GUN_DURABILITY[tier]).enchantable(10).rarity(RARITY[tier])
+                    new Item.Properties().durability(GUN_DURABILITY[tier]).rarity(RARITY[tier])
                             .component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, false)));   // 1.8: only the inner heart shimmers
             WEAPONS.put(Herb.of(Kind.MOON_TICK, t), ITEMS.registerItem(WEAPON_IDS[3][t - 1], VerdureWeapons.Whip::new,
-                    () -> new Item.Properties().durability(LASH_DURABILITY[tier]).enchantable(12).rarity(RARITY[tier])));
+                    new Item.Properties().durability(LASH_DURABILITY[tier]).rarity(RARITY[tier])));
         }
     }
 
@@ -222,9 +228,9 @@ public final class VerdureItems {
         for (int t = 1; t <= 3; t++) {
             final int tier = t;
             BOWS.put(Herb.of(Kind.PULSE_GNAT, t), ITEMS.registerItem(BOW_IDS[t - 1], p -> new VerdureBows.HeartBow(tier, p),
-                    () -> new Item.Properties().durability(BOW_DURABILITY[tier]).enchantable(1).rarity(RARITY[tier])));
+                    new Item.Properties().durability(BOW_DURABILITY[tier]).rarity(RARITY[tier])));
             CROSSBOWS.put(Herb.of(Kind.PULSE_GNAT, t), ITEMS.registerItem(CROSSBOW_IDS[t - 1], p -> new VerdureBows.Arbalest(tier, p),
-                    () -> new Item.Properties().durability(BOW_DURABILITY[tier]).enchantable(1).rarity(RARITY[tier])));
+                    new Item.Properties().durability(BOW_DURABILITY[tier]).rarity(RARITY[tier])));
         }
     }
 
@@ -245,15 +251,14 @@ public final class VerdureItems {
         for (int k = 0; k < 4; k++) {
             for (int t = 1; t <= 3; t++) {
                 final int tier = t;
-                HOOKS.put(Herb.of(line[k], t), ITEMS.registerSimpleItem(HOOK_IDS[k][t - 1], () -> new Item.Properties().stacksTo(1).rarity(RARITY[tier])));
+                HOOKS.put(Herb.of(line[k], t), ITEMS.registerSimpleItem(HOOK_IDS[k][t - 1], new Item.Properties().stacksTo(1).rarity(RARITY[tier])));
             }
         }
     }
 
     /**
      * 1.14, wings for each armour tier: Fundamentum flies them from its wings slot (stats in data/floraferox/fundamentum/
-     * wings/) and draws them on the elytra model from their equipment asset; the equippable's body slot with no allowed
-     * entities keeps them out of every other slot.
+     * wings/). On 1.21.1 they are not drawn on the player (no equipment assets there).
      */
     public static final DeferredItem<Item>[] WINGS = wings();
 
@@ -261,15 +266,15 @@ public final class VerdureItems {
      *  are used up; the leafrang comes back and the javelin is picked up again, so those two wear. */
     public static final DeferredItem<VerdureThrown.ThrowItem> RUNED_SEED = ITEMS.registerItem("runed_seed",
             p -> new VerdureThrown.ThrowItem(p, (l, s) -> new VerdureThrown.RunedSeed(VerdureEntities.RUNED_SEED.get(), l), VerdureThrown.THROW_COOLDOWN),
-            () -> new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
+            new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
     public static final DeferredItem<VerdureThrown.ThrowItem> SPORE_FLASK = ITEMS.registerItem("spore_flask",
             p -> new VerdureThrown.ThrowItem(p, (l, s) -> new VerdureThrown.SporeFlask(VerdureEntities.SPORE_FLASK.get(), l), VerdureThrown.THROW_COOLDOWN),
-            () -> new Item.Properties().stacksTo(16));
+            new Item.Properties().stacksTo(16));
     public static final DeferredItem<com.fundamentum.thrown.ThrownWeaponItem> LEAFRANG = ITEMS.registerItem("leafrang",
-            com.fundamentum.thrown.ThrownWeaponItem::new, () -> new Item.Properties().durability(250));
+            com.fundamentum.thrown.ThrownWeaponItem::new, new Item.Properties().durability(250));
     public static final DeferredItem<VerdureThrown.ThrowItem> THORN_JAVELIN = ITEMS.registerItem("thorn_javelin",
             p -> new VerdureThrown.ThrowItem(p, (l, s) -> new VerdureThrown.ThornJavelin(VerdureEntities.THORN_JAVELIN.get(), l), 0),
-            () -> new Item.Properties().durability(200).rarity(Rarity.UNCOMMON));
+            new Item.Properties().durability(200).rarity(Rarity.UNCOMMON));
 
     @SuppressWarnings("unchecked")
     private static DeferredItem<Item>[] wings() {
@@ -277,14 +282,18 @@ public final class VerdureItems {
         DeferredItem<Item>[] out = new DeferredItem[4];
         for (int t = 1; t <= 3; t++) {
             final int tier = t;
-            ResourceKey<EquipmentAsset> asset = ResourceKey.create(net.minecraft.world.item.equipment.EquipmentAssets.ROOT_ID,
-                    net.minecraft.resources.Identifier.fromNamespaceAndPath(FloraFerox.MODID, ids[t]));
-            out[t] = ITEMS.registerSimpleItem(ids[t], () -> new Item.Properties().stacksTo(1).rarity(RARITY[tier])
-                    .component(DataComponents.EQUIPPABLE, net.minecraft.world.item.equipment.Equippable.builder(net.minecraft.world.entity.EquipmentSlot.BODY)
-                            .setAsset(asset).setAllowedEntities(net.minecraft.core.HolderSet.direct()).setDamageOnHurt(false)
-                            .setEquipOnInteract(false).build()));
+            // 1.21.1 has no equipment assets or equippable component: a plain item for Fundamentum's wings slot (not drawn)
+            out[t] = ITEMS.registerSimpleItem(ids[t], new Item.Properties().stacksTo(1).rarity(RARITY[tier]));
         }
         return out;
+    }
+
+    /** The texture path (in floraferox's namespace) worn wings are drawn with on the player, or null for anything else. */
+    public static String wingTexture(net.minecraft.world.item.ItemStack stack) {
+        for (int t = 1; t <= 3; t++) {
+            if (!stack.isEmpty() && stack.is(WINGS[t].get())) return "textures/entity/equipment/wings/" + WINGS[t].getId().getPath() + ".png";
+        }
+        return null;
     }
 
     /** The sprites the shots are drawn with (Seedshot); not in the creative tab. */
@@ -309,16 +318,23 @@ public final class VerdureItems {
         return new Holder[] {null, SoundEvents.ARMOR_EQUIP_LEATHER, SoundEvents.ARMOR_EQUIP_CHAIN, SoundEvents.ARMOR_EQUIP_DIAMOND};
     }
 
-    static ArmorMaterial material(int tier, String asset) {
-        Map<ArmorType, Integer> defense = new EnumMap<>(ArmorType.class);
-        int[] d = ARMOR_DEFENSE[tier];
-        defense.put(ArmorType.HELMET, d[0]);
-        defense.put(ArmorType.CHESTPLATE, d[1]);
-        defense.put(ArmorType.LEGGINGS, d[2]);
-        defense.put(ArmorType.BOOTS, d[3]);
-        defense.put(ArmorType.BODY, 0);
-        ResourceKey<EquipmentAsset> key = ResourceKey.create(EquipmentAssets.ROOT_ID, FloraFerox.id(asset));
-        return new ArmorMaterial(ARMOR_DURABILITY[tier], defense, 12, EQUIP[tier], ARMOR_TOUGHNESS[tier], 0F, herbTag(tier), key);
+    static Holder<ArmorMaterial> material(int tier, String asset) {
+        return ARMOR_MATERIALS.register(asset, () -> {
+            Map<ArmorItem.Type, Integer> defense = new EnumMap<>(ArmorItem.Type.class);
+            int[] d = ARMOR_DEFENSE[tier];
+            defense.put(ArmorItem.Type.HELMET, d[0]);
+            defense.put(ArmorItem.Type.CHESTPLATE, d[1]);
+            defense.put(ArmorItem.Type.LEGGINGS, d[2]);
+            defense.put(ArmorItem.Type.BOOTS, d[3]);
+            defense.put(ArmorItem.Type.BODY, 0);
+            // worn texture: textures/models/armor/<asset>_layer_1/_layer_2.png (copied by tools/port/1.21.1/resources.py)
+            return new ArmorMaterial(defense, 12, EQUIP[tier], () -> Ingredient.of(herbTag(tier)),
+                    List.of(new ArmorMaterial.Layer(FloraFerox.id(asset))), ARMOR_TOUGHNESS[tier], 0F);
+        });
+    }
+
+    private static Item.Properties armour(int tier, ArmorItem.Type type) {
+        return new Item.Properties().durability(type.getDurability(ARMOR_DURABILITY[tier])).rarity(RARITY[tier]);
     }
 
     private static final String[] PLATING_IDS = {null, "leafguard_plate", "emberbark_plate", "rimebark_plate"};
@@ -342,21 +358,23 @@ public final class VerdureItems {
     static {
         for (int t = 1; t <= 3; t++) {
             final int tier = t;
-            ArmorMaterial set = material(t, PLATING_IDS[t]);
-            PLATINGS[t] = ITEMS.registerSimpleItem(PLATING_IDS[t], () -> new Item.Properties().humanoidArmor(set, ArmorType.CHESTPLATE).rarity(RARITY[tier]));
-            LEGGINGS[t] = ITEMS.registerSimpleItem(LEGGINGS_IDS[t], () -> new Item.Properties().humanoidArmor(set, ArmorType.LEGGINGS).rarity(RARITY[tier]));
-            BOOTS[t] = ITEMS.registerSimpleItem(BOOTS_IDS[t], () -> {
-                Item.Properties p = new Item.Properties().humanoidArmor(set, ArmorType.BOOTS).rarity(RARITY[tier]);
-                ItemAttributeModifiers mods = set.createAttributes(ArmorType.BOOTS).withModifierAdded(Attributes.MOVEMENT_SPEED,
-                        new AttributeModifier(FloraFerox.id("boots_speed"), BOOTS_MOVE[tier], AttributeModifier.Operation.ADD_MULTIPLIED_BASE), EquipmentSlotGroup.FEET);
-                if (BOOTS_ATTACK[tier] > 0) mods = mods.withModifierAdded(Attributes.ATTACK_SPEED,
-                        new AttributeModifier(FloraFerox.id("boots_attack_speed"), BOOTS_ATTACK[tier], AttributeModifier.Operation.ADD_MULTIPLIED_BASE), EquipmentSlotGroup.FEET);
-                return p.attributes(mods);
-            });
+            Holder<ArmorMaterial> set = material(t, PLATING_IDS[t]);
+            PLATINGS[t] = ITEMS.registerItem(PLATING_IDS[t], p -> new ArmorItem(set, ArmorItem.Type.CHESTPLATE, p), armour(tier, ArmorItem.Type.CHESTPLATE));
+            LEGGINGS[t] = ITEMS.registerItem(LEGGINGS_IDS[t], p -> new ArmorItem(set, ArmorItem.Type.LEGGINGS, p), armour(tier, ArmorItem.Type.LEGGINGS));
+            BOOTS[t] = ITEMS.registerItem(BOOTS_IDS[t], p -> new ArmorItem(set, ArmorItem.Type.BOOTS, p) {
+                @Override
+                public ItemAttributeModifiers getDefaultAttributeModifiers() {
+                    ItemAttributeModifiers mods = super.getDefaultAttributeModifiers().withModifierAdded(Attributes.MOVEMENT_SPEED,
+                            new AttributeModifier(FloraFerox.id("boots_speed"), BOOTS_MOVE[tier], AttributeModifier.Operation.ADD_MULTIPLIED_BASE), EquipmentSlotGroup.FEET);
+                    if (BOOTS_ATTACK[tier] > 0) mods = mods.withModifierAdded(Attributes.ATTACK_SPEED,
+                            new AttributeModifier(FloraFerox.id("boots_attack_speed"), BOOTS_ATTACK[tier], AttributeModifier.Operation.ADD_MULTIPLIED_BASE), EquipmentSlotGroup.FEET);
+                    return mods;
+                }
+            }, armour(tier, ArmorItem.Type.BOOTS));
             for (int i = 0; i < 4; i++) {
                 String hid = HELMET_IDS[t][i];
-                ArmorMaterial own = material(t, hid);
-                HELMETS.put(Herb.of(HELMET_KINDS[i], t), ITEMS.registerSimpleItem(hid, () -> new Item.Properties().humanoidArmor(own, ArmorType.HELMET).rarity(RARITY[tier])));
+                Holder<ArmorMaterial> own = material(t, hid);
+                HELMETS.put(Herb.of(HELMET_KINDS[i], t), ITEMS.<Item>registerItem(hid, p -> new ArmorItem(own, ArmorItem.Type.HELMET, p), armour(tier, ArmorItem.Type.HELMET)));
             }
         }
     }

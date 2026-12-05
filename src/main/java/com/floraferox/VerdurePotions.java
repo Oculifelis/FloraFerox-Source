@@ -58,30 +58,34 @@ public final class VerdurePotions {
 
     public static final Map<Herb, DeferredHolder<Potion, Potion>> BREWS = new EnumMap<>(Herb.class);
 
-    private static void brew(Herb herb, String name, MobEffectInstance... extra) {
-        MobEffectInstance[] all = new MobEffectInstance[extra.length + 1];
-        all[0] = new MobEffectInstance(classEffect(herb.kind), MINUTES_3, herb.tier - 1);
-        System.arraycopy(extra, 0, all, 1, extra.length);
-        BREWS.put(herb, POTIONS.register(name, () -> new Potion(name, all)));
+    /** 1.21.1: a MobEffectInstance reads its effect at once, so the brew's effects are made when the potion registers. */
+    @SafeVarargs
+    private static void brew(Herb herb, String name, java.util.function.Supplier<MobEffectInstance>... extra) {
+        BREWS.put(herb, POTIONS.register(name, () -> {
+            MobEffectInstance[] all = new MobEffectInstance[extra.length + 1];
+            all[0] = new MobEffectInstance(classEffect(herb.kind), MINUTES_3, herb.tier - 1);
+            for (int i = 0; i < extra.length; i++) all[i + 1] = extra[i].get();
+            return new Potion(name, all);
+        }));
     }
 
-    private static MobEffectInstance e(Holder<MobEffect> effect, int amplifier) {
-        return new MobEffectInstance(effect, MINUTES_3, amplifier);
+    private static java.util.function.Supplier<MobEffectInstance> e(Holder<MobEffect> effect, int amplifier) {
+        return () -> new MobEffectInstance(effect, MINUTES_3, amplifier);
     }
 
     static {
         brew(Herb.DUSKPETAL, "duskpetal_draught", e(MobEffects.NIGHT_VISION, 0));
         brew(Herb.DUSKFLARE, "duskflare_draught", e(MobEffects.NIGHT_VISION, 0), e(MobEffects.FIRE_RESISTANCE, 0));
         brew(Herb.DUSKRIME, "duskrime_draught", e(MobEffects.NIGHT_VISION, 0), e(MobEffects.ABSORPTION, 0));
-        brew(Herb.PULSEROOT, "pulseroot_punch", e(MobEffects.HASTE, 0));
-        brew(Herb.PULSEFLARE, "pulseflare_punch", e(MobEffects.HASTE, 0), e(MobEffects.FIRE_RESISTANCE, 0));
-        brew(Herb.PULSERIME, "pulserime_punch", e(MobEffects.HASTE, 0), new MobEffectInstance(MobEffects.REGENERATION, 60 * 20, 0));
+        brew(Herb.PULSEROOT, "pulseroot_punch", e(MobEffects.DIG_SPEED, 0));
+        brew(Herb.PULSEFLARE, "pulseflare_punch", e(MobEffects.DIG_SPEED, 0), e(MobEffects.FIRE_RESISTANCE, 0));
+        brew(Herb.PULSERIME, "pulserime_punch", e(MobEffects.DIG_SPEED, 0), () -> new MobEffectInstance(MobEffects.REGENERATION, 60 * 20, 0));
         brew(Herb.MOONWISP, "moonwisp_mead");
         brew(Herb.MOONFLARE, "moonflare_mead", e(MobEffects.FIRE_RESISTANCE, 0));
         brew(Herb.MOONRIME, "moonrime_mead", e(MobEffects.SLOW_FALLING, 0));
-        brew(Herb.MIRECAP, "mirecap_grog", e(MobEffects.RESISTANCE, 0));
-        brew(Herb.MIREFLARE, "mireflare_grog", e(MobEffects.RESISTANCE, 0), e(MobEffects.SPEED, 0), e(MobEffects.FIRE_RESISTANCE, 0));
-        brew(Herb.MIRERIME, "mirerime_grog", e(MobEffects.RESISTANCE, 0), e(MobEffects.SPEED, 0));
+        brew(Herb.MIRECAP, "mirecap_grog", e(MobEffects.DAMAGE_RESISTANCE, 0));
+        brew(Herb.MIREFLARE, "mireflare_grog", e(MobEffects.DAMAGE_RESISTANCE, 0), e(MobEffects.MOVEMENT_SPEED, 0), e(MobEffects.FIRE_RESISTANCE, 0));
+        brew(Herb.MIRERIME, "mirerime_grog", e(MobEffects.DAMAGE_RESISTANCE, 0), e(MobEffects.MOVEMENT_SPEED, 0));
     }
 
     @SubscribeEvent

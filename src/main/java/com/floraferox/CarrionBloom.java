@@ -30,8 +30,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CaveVines;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -50,8 +48,8 @@ public class CarrionBloom extends WildBoss {
     public enum Moves { IDLE, DRAG, PUFF, SPIT, BITE, STARVED, BEAM_TELL, BEAM, OPEN, SPIKES, PODS }
 
     private static final EntityDataAccessor<Integer> PHASE = SynchedEntityData.defineId(CarrionBloom.class, EntityDataSerializers.INT);
-    private static final DustParticleOptions MAGENTA = new DustParticleOptions(0xC2358F, 1.4F), VINE = new DustParticleOptions(0x7FCF4A, 1.0F),
-            WHITE = new DustParticleOptions(0xFFF4E8, 1.6F);
+    private static final DustParticleOptions MAGENTA = new DustParticleOptions(net.minecraft.world.phys.Vec3.fromRGB24(0xC2358F).toVector3f(), 1.4F), VINE = new DustParticleOptions(net.minecraft.world.phys.Vec3.fromRGB24(0x7FCF4A).toVector3f(), 1.0F),
+            WHITE = new DustParticleOptions(net.minecraft.world.phys.Vec3.fromRGB24(0xFFF4E8).toVector3f(), 1.6F);
     /** Its last phase's reach: root spikes under prey this far off, the tell before they burst, how many petals a volley. */
     private static final int SPIKE_RANGE = 14, SPIKE_TELL = 20, VOLLEY = 5;
 
@@ -451,27 +449,28 @@ public class CarrionBloom extends WildBoss {
     protected boolean helper(WildMob w) { return w.profile == Wild.BLIGHTCAP; }
 
     @Override
-    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+    public boolean hurt(DamageSource source, float amount) {
+        if (!(level() instanceof net.minecraft.server.level.ServerLevel level)) return false;
         if (move == Moves.STARVED || move == Moves.OPEN) amount *= 2;                  // its heart open: double
-        return super.hurtServer(level, source, amount);
+        return super.hurt(source, amount);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput out) {
+    public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag out) {
         super.addAdditionalSaveData(out);
         phase.save(out, "phase");
         out.putBoolean("Blightcaps", blightcaps);
         out.putBoolean("LastCaps", lastCaps);
-        out.store("Vines", BlockPos.CODEC.listOf(), vines);
+        com.floraferox.Nbt.store(out, "Vines", BlockPos.CODEC.listOf(), vines);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput in) {
+    public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag in) {
         super.readAdditionalSaveData(in);
         phase.load(in, "phase");
-        blightcaps = in.getBooleanOr("Blightcaps", false);
-        lastCaps = in.getBooleanOr("LastCaps", false);
+        blightcaps = com.floraferox.Nbt.getBooleanOr(in, "Blightcaps", false);
+        lastCaps = com.floraferox.Nbt.getBooleanOr(in, "LastCaps", false);
         vines.clear();
-        vines.addAll(in.read("Vines", BlockPos.CODEC.listOf()).orElse(List.of()));
+        vines.addAll(com.floraferox.Nbt.read(in, "Vines", BlockPos.CODEC.listOf()).orElse(List.of()));
     }
 }

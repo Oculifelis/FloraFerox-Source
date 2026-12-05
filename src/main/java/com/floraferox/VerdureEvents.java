@@ -8,13 +8,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 
 /**
  * Game-bus wiring for the Flora Ferox mobs (docs/DESIGN.md, sections 3 and 7): picking a grown herb wakes its
@@ -46,7 +46,7 @@ public final class VerdureEvents {
     }
 
     @SubscribeEvent
-    public static void harvest(BreakBlockEvent e) {
+    public static void harvest(BlockEvent.BreakEvent e) {
         if (!(e.getLevel() instanceof ServerLevel level) || e.getPlayer().isSpectator()) return;
         if (e.getState().getBlock() instanceof HerbCropBlock crop) {
             if (crop.isMaxAge(e.getState()) && level.getRandom().nextInt(VerdureRules.CROP_WAKE_ONE_IN) == 0) wake(level, e.getPos(), crop.herb);
@@ -77,10 +77,10 @@ public final class VerdureEvents {
     }
 
     private static Mob rise(ServerLevel level, BlockPos pos, EntityType<? extends Mob> type, double up) {
-        Mob mob = type.create(level, EntitySpawnReason.EVENT);
+        Mob mob = type.create(level);
         if (mob == null) return null;
-        mob.snapTo(pos.getX() + 0.5, pos.getY() + up, pos.getZ() + 0.5, level.getRandom().nextFloat() * 360F, 0F);
-        mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.EVENT, null);
+        mob.moveTo(pos.getX() + 0.5, pos.getY() + up, pos.getZ() + 0.5, level.getRandom().nextFloat() * 360F, 0F);
+        mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.EVENT, null);
         level.addFreshEntity(mob);
         return mob;
     }

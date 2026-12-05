@@ -48,8 +48,9 @@ public class FeroxFlier extends FeroxMob {
     }
 
     @Override
-    protected void customServerAiStep(ServerLevel serverLevel) {
-        super.customServerAiStep(serverLevel);
+    protected void customServerAiStep() {
+        ServerLevel serverLevel = (ServerLevel) this.level();
+        super.customServerAiStep();
         if (getTarget() == null && getNavigation().isDone()) {                // it bobs a little over the ground where it is
             int ground = level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, getBlockX(), getBlockZ());
             double dy = ground + LEECH_HOVER - getY();
@@ -58,7 +59,7 @@ public class FeroxFlier extends FeroxMob {
     }
 
     @Override
-    public boolean causeFallDamage(double dist, float mult, DamageSource src) { return false; }
+    public boolean causeFallDamage(float dist, float mult, DamageSource src) { return false; }
 
     @Override
     protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) { }

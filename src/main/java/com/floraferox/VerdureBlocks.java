@@ -26,39 +26,39 @@ public final class VerdureBlocks {
 
     static {
         for (Herb h : Herb.values()) {
-            CROPS.put(h, BLOCKS.registerBlock(h.id, p -> new HerbCropBlock(h, p), () -> BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.PLANT).noCollision().randomTicks().instabreak().sound(SoundType.CROP).pushReaction(PushReaction.DESTROY)));
+            CROPS.put(h, BLOCKS.registerBlock(h.id, p -> new HerbCropBlock(h, p), BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.PLANT).noCollission().randomTicks().instabreak().sound(SoundType.CROP).pushReaction(PushReaction.DESTROY)));
         }
     }
 
     /** The Coil Snail's yam crop (its item, the yam, is its seed). */
-    public static final DeferredBlock<CoilYamBlock> COIL_YAMS = BLOCKS.registerBlock("coil_yams", CoilYamBlock::new, () -> BlockBehaviour.Properties.of()
-            .mapColor(MapColor.PLANT).noCollision().randomTicks().instabreak().sound(SoundType.CROP).pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<CoilYamBlock> COIL_YAMS = BLOCKS.registerBlock("coil_yams", CoilYamBlock::new, BlockBehaviour.Properties.of()
+            .mapColor(MapColor.PLANT).noCollission().randomTicks().instabreak().sound(SoundType.CROP).pushReaction(PushReaction.DESTROY));
     public static final DeferredBlock<GraftingBenchBlock> GRAFTING_BENCH = BLOCKS.registerBlock("grafting_bench", GraftingBenchBlock::new,
-            () -> BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD));
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD));
 
     public static final DeferredBlock<HopperDenBlock> HOPPER_DEN = BLOCKS.registerBlock("thorn_hopper_den", HopperDenBlock::new,
-            () -> BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(0.6F).randomTicks().sound(SoundType.ROOTED_DIRT));
+            BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(0.6F).randomTicks().sound(SoundType.ROOTED_DIRT));
 
     /** The Dormant Behemoth's mound (docs/DESIGN.md section 14): the core, its dome, and the arena it raises. */
     public static final DeferredBlock<BehemothCoreBlock> BEHEMOTH_CORE = BLOCKS.registerBlock("behemoth_core", BehemothCoreBlock::new,
-            () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(-1F, 3600000F).lightLevel(s -> s.getValue(BehemothCoreBlock.SPENT) ? 0 : 12)
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(-1F, 3600000F).lightLevel(s -> s.getValue(BehemothCoreBlock.SPENT) ? 0 : 12)
                     .sound(SoundType.SHROOMLIGHT).noLootTable());
     public static final DeferredBlock<net.minecraft.world.level.block.Block> BEHEMOTH_MOUND = BLOCKS.registerSimpleBlock("behemoth_mound",
-            () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(50F, 1200F).sound(SoundType.WART_BLOCK).noLootTable());
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(50F, 1200F).sound(SoundType.WART_BLOCK).noLootTable());
     public static final DeferredBlock<net.minecraft.world.level.block.Block> BEHEMOTH_ROOTS = BLOCKS.registerSimpleBlock("behemoth_roots",
-            () -> BlockBehaviour.Properties.of().mapColor(MapColor.CRIMSON_STEM).strength(1F).sound(SoundType.STEM).noLootTable());
+            BlockBehaviour.Properties.of().mapColor(MapColor.CRIMSON_STEM).strength(1F).sound(SoundType.STEM).noLootTable());
     public static final DeferredBlock<net.minecraft.world.level.block.Block> BEHEMOTH_PILLAR = BLOCKS.registerSimpleBlock("behemoth_pillar",
-            () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(-1F, 3600000F).lightLevel(s -> 15).sound(SoundType.SHROOMLIGHT).noLootTable());
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(-1F, 3600000F).lightLevel(s -> 15).sound(SoundType.SHROOMLIGHT).noLootTable());
 
     /** The three summoned bosses' homes (docs/DESIGN.md section 15): the King's throne and brambles, the Bloom's bud. */
     public static final DeferredBlock<BriarThroneBlock> BRIAR_THRONE = BLOCKS.registerBlock("briar_throne", BriarThroneBlock::new,
-            () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).strength(-1F, 3600000F).sound(SoundType.WOOD).noLootTable());
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).strength(-1F, 3600000F).sound(SoundType.WOOD).noLootTable());
     public static final DeferredBlock<BriarBrambleBlock> BRIAR_BRAMBLE = BLOCKS.registerBlock("briar_bramble", BriarBrambleBlock::new,
-            () -> BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().noOcclusion().strength(-1F, 3600000F).sound(SoundType.SWEET_BERRY_BUSH)
+            BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().noOcclusion().strength(-1F, 3600000F).sound(SoundType.SWEET_BERRY_BUSH)
                     .pushReaction(PushReaction.BLOCK).noLootTable());
     public static final DeferredBlock<CarrionBudBlock> CARRION_BUD = BLOCKS.registerBlock("carrion_bud", CarrionBudBlock::new,
-            () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_MAGENTA).noCollision().noOcclusion().strength(-1F, 3600000F).sound(SoundType.SPORE_BLOSSOM)
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_MAGENTA).noCollission().noOcclusion().strength(-1F, 3600000F).sound(SoundType.SPORE_BLOSSOM)
                     .lightLevel(s -> s.getValue(CarrionBudBlock.SPENT) ? 0 : 6).noLootTable());
 
     public static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(Registries.FEATURE, FloraFerox.MODID);

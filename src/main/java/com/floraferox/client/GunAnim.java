@@ -12,18 +12,17 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.util.Mth;
-import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.fml.common.asm.enumextension.EnumProxy;
 import net.neoforged.neoforge.client.IArmPoseTransformer;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * 1.11, a seed gun's hold and kick, read from assets/floraferox/gun_anim/&lt;gun&gt;.json (tools/gen, art.gun_anim), a
@@ -34,10 +33,8 @@ import org.jspecify.annotations.Nullable;
  * ({@link #PISTOL}, Fundamentum's pistol hold) and the arm rises arm_rise degrees with the kick.
  */
 public final class GunAnim {
-    /** The third-person arm's kick, 0 to arm_rise degrees, set on the local player's render state (GunHandling). */
-    public static final ContextKey<Float> ARM_KICK = new ContextKey<>(FloraFerox.id("gun_arm_kick"));
     /** One arm up along the head's look, the other hand free; the arm kicks up with each shot. */
-    public static final EnumProxy<HumanoidModel.ArmPose> PISTOL = new EnumProxy<>(HumanoidModel.ArmPose.class, false, false, (IArmPoseTransformer) GunAnim::pistol);
+    public static final EnumProxy<HumanoidModel.ArmPose> PISTOL = new EnumProxy<>(HumanoidModel.ArmPose.class, false, (IArmPoseTransformer) GunAnim::pistol);
 
     private static final Map<String, Optional<GunAnim>> CACHE = new ConcurrentHashMap<>();
 
@@ -139,9 +136,9 @@ public final class GunAnim {
     }
 
     /** Fundamentum's pistol hold (one arm along the look) with the shot's kick lifting it. */
-    private static void pistol(HumanoidModel<?> model, HumanoidRenderState state, HumanoidArm arm) {
+    private static void pistol(HumanoidModel<?> model, LivingEntity entity, HumanoidArm arm) {
         ModelPart a = arm == HumanoidArm.RIGHT ? model.rightArm : model.leftArm;
-        Float kick = state.getRenderData(ARM_KICK);
+        Float kick = GunHandling.armKick(entity);      // 1.21.1: worked out here from the entity (26.1: a render state)
         a.xRot = model.head.xRot - Mth.HALF_PI - (kick == null ? 0.0F : kick * Mth.DEG_TO_RAD);
         a.yRot = model.head.yRot + (arm == HumanoidArm.RIGHT ? -0.08F : 0.08F);
         a.zRot = 0.0F;

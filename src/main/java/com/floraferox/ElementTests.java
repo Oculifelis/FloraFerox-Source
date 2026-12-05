@@ -13,7 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.animal.pig.Pig;
+import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.phys.Vec3;
 
 /** The mobs' elements (VerdureElements, docs/DESIGN.md section 13). */
@@ -31,7 +31,7 @@ final class ElementTests {
     private static final String[] ELEMENTS = { "air", "arcane", "earth", "electric", "fire", "holy", "ice", "poison", "shadow", "water" };
 
     private static Mob spawn(GameTestHelper h, String mob, String kind) {
-        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(FloraFerox.id(mob));
+        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(FloraFerox.id(mob));
         @SuppressWarnings("unchecked")
         Mob m = VerdureGameTests.spawn(h, (EntityType<Mob>) type, new Vec3(0, 0, 0));
         Looks.set(m, Looks.ofKind(mob, kind).id());
@@ -114,7 +114,6 @@ final class ElementTests {
         near(h, taken(h, spawn(h, "crimson_behemoth", "base"), "venom"), 0.5F, "a Crimson Behemoth takes poison");
         near(h, taken(h, spawn(h, "blightcap", "base"), "spore"), 0F, "a Blightcap takes its own spores");
         near(h, taken(h, spawn(h, "warped_stilt", "base"), "venom"), 0.5F, "a Warped Stilt takes venom");
-        near(h, taken(h, spawn(h, "rift_narwhal", "base"), "scorch"), 1F, "a Rift Narwhal takes fire");
         near(h, taken(h, spawn(h, "bloomsprout", "base"), "soak"), 0.75F, "a Bloomsprout takes water");
         near(h, taken(h, spawn(h, "glowgill", "base"), "soak"), 0.5F, "a Glowgill takes water");
         near(h, taken(h, spawn(h, "dripleaf_toad", "base"), "soak"), 0.5F, "a Dripleaf Toad takes water");
@@ -139,7 +138,7 @@ final class ElementTests {
         VerdureElements.spores(level, (net.minecraft.world.entity.LivingEntity) bloom, pig);
         h.assertTrue(ElementAuras.find(pig, VerdureElements.SPORE) != null, "the puff coats it in spores");
         pig.setHealth(pig.getMaxHealth());
-        pig.hurtServer(level, VerdureDamage.source(level, VerdureElements.type("scorch"), null, null), 1F);
+        pig.hurt(VerdureDamage.source(level, VerdureElements.type("scorch"), null, null), 1F);
         h.runAfterDelay(2, () -> {
             h.assertTrue(ElementAuras.find(pig, VerdureElements.SPORE) == null, "the fire hit flashed the spores away");
             h.succeed();

@@ -9,7 +9,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -51,7 +51,7 @@ public class BehemothCoreBlock extends Block {
         if (!(s.getBlock() instanceof BehemothCoreBlock) || s.getValue(SPENT)) return null;
         clear(level, pos);
         level.setBlock(pos, s.setValue(SPENT, true), Block.UPDATE_ALL);
-        var b = VerdureEntities.wild(Wild.CRIMSON_BEHEMOTH).spawn(level, pos.above(), EntitySpawnReason.TRIGGERED);
+        var b = VerdureEntities.wild(Wild.CRIMSON_BEHEMOTH).spawn(level, pos.above(), MobSpawnType.TRIGGERED);
         if (!(b instanceof CrimsonBehemoth boss)) return null;
         VerdureLooks.Look l = look == null ? null : Looks.ofKind("crimson_behemoth", look);
         if (l != null) Looks.set(boss, l.id());

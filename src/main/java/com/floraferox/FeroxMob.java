@@ -16,7 +16,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -90,7 +90,7 @@ public class FeroxMob extends Monster {
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
         if (profile() == Ferox.ORCHID_MANTIS) {
             // 1.5: the mantis stands still as a flower and takes only prey that comes close
-            targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true, (t, l) -> t.distanceTo(this) < AMBUSH_RANGE));
+            targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true, t -> t.distanceTo(this) < AMBUSH_RANGE));
             return;
         }
         goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.8));
@@ -110,8 +110,9 @@ public class FeroxMob extends Monster {
     }
 
     @Override
-    protected void customServerAiStep(ServerLevel serverLevel) {
-        super.customServerAiStep(serverLevel);
+    protected void customServerAiStep() {
+        ServerLevel serverLevel = (ServerLevel) this.level();
+        super.customServerAiStep();
         LivingEntity t = getTarget();
         boolean prey = t != null && t.isAlive();
         double d = prey ? reach(t) : Double.MAX_VALUE;
@@ -128,7 +129,7 @@ public class FeroxMob extends Monster {
                 }
                 playSound(strikeSound(), 1.0F, 1.0F);
                 if (profile == Ferox.REED_WRETCH) sweep(serverLevel);                   // its scythe takes all in front of it
-                else if (prey && d <= profile.hitReach && hasLineOfSight(t) && doHurtTarget(serverLevel, t)) {
+                else if (prey && d <= profile.hitReach && hasLineOfSight(t) && doHurtTarget(t)) {
                     strikes++;
                     struck(t);
                 }
@@ -151,8 +152,8 @@ public class FeroxMob extends Monster {
                 heal(LEECH_HEAL);
                 flee = LEECH_FLEE_TICKS;                                                // and backs off, full
             }
-            case BURR_CRAWLER -> t.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, CLING_TICKS, 0), this);
-            case DEW_CRAB -> t.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, CRAB_GRIP_TICKS, 2), this);   // held fast
+            case BURR_CRAWLER -> t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, CLING_TICKS, 0), this);
+            case DEW_CRAB -> t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, CRAB_GRIP_TICKS, 2), this);   // held fast
             default -> { }
         }
     }
@@ -162,7 +163,7 @@ public class FeroxMob extends Monster {
     private void tactics(ServerLevel level, LivingEntity t, double d) {
         if (flee > 0) flee--;
         if (burrCooldown > 0) burrCooldown--;
-        if (followUp > 0 && --followUp == 0 && t != null && d <= profile.hitReach && hasLineOfSight(t) && doHurtTarget(level, t)) {
+        if (followUp > 0 && --followUp == 0 && t != null && d <= profile.hitReach && hasLineOfSight(t) && doHurtTarget(t)) {
             strikes++;                                                                  // the second snap or slash
             playSound(strikeSound(), 1.0F, 1.2F);
         }
@@ -194,7 +195,7 @@ public class FeroxMob extends Monster {
                 e -> e != this && e.isAlive() && !(e instanceof net.minecraft.world.entity.monster.Enemy) && reach(e) <= profile.hitReach)) {
             Vec3 to = e.position().subtract(position()).multiply(1, 0, 1);
             if (to.lengthSqr() > 1.0E-4 && look.dot(to.normalize()) < Math.cos(Math.toRadians(SWEEP_HALF_ANGLE))) continue;
-            if (doHurtTarget(level, e)) any = true;
+            if (doHurtTarget(e)) any = true;
         }
         if (any) strikes++;
         level.sendParticles(net.minecraft.core.particles.ParticleTypes.SWEEP_ATTACK, getX() + look.x, getY() + getBbHeight() * 0.5, getZ() + look.z,
@@ -202,8 +203,9 @@ public class FeroxMob extends Monster {
     }
 
     @Override
-    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
-        boolean hurt = super.hurtServer(level, source, VerdureDamage.scale(profile.kind, source, amount));
+    public boolean hurt(DamageSource source, float amount) {
+        if (!(level() instanceof net.minecraft.server.level.ServerLevel level)) return false;
+        boolean hurt = super.hurt(source, VerdureDamage.scale(profile.kind, source, amount));
         if (hurt && profile == Ferox.DEW_CRAB && source.getEntity() instanceof LivingEntity a && a != this) {   // the crab calls its kind
             for (FeroxMob m : level.getEntitiesOfClass(FeroxMob.class, getBoundingBox().inflate(ALERT_RANGE),
                     m -> m != this && m.profile == profile && m.getTarget() == null)) m.setTarget(a);
@@ -237,7 +239,7 @@ public class FeroxMob extends Monster {
         return switch (profile) {
             case SNAP_DRAKE -> SoundEvents.FOX_BITE;
             case REED_WRETCH, ORCHID_MANTIS -> SoundEvents.PLAYER_ATTACK_SWEEP;
-            case LANTERN_LEECH -> SoundEvents.HONEY_DRINK.value();
+            case LANTERN_LEECH -> SoundEvents.HONEY_DRINK;
             case BURR_CRAWLER -> SoundEvents.SWEET_BERRY_BUSH_BREAK;
             case DEW_CRAB -> SoundEvents.HONEY_BLOCK_SLIDE;
         };
@@ -261,14 +263,14 @@ public class FeroxMob extends Monster {
      * Natural spawns (the biome is the spawn list's): by day under open sky; the Orchid Mantis by day under the jungle's
      * leaves too; the Lantern Leech, its glow, in the dark like any monster.
      */
-    public static boolean checkSpawn(Ferox f, EntityType<? extends FeroxMob> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos,
+    public static boolean checkSpawn(Ferox f, EntityType<? extends FeroxMob> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos,
                                      RandomSource r) {
         if (level.getDifficulty() == Difficulty.PEACEFUL) return false;
-        if (reason == EntitySpawnReason.SPAWNER) return true;
+        if (reason == MobSpawnType.SPAWNER) return true;
         return switch (f) {
             case LANTERN_LEECH -> checkMonsterSpawnRules(type, level, reason, pos, r);
-            case ORCHID_MANTIS -> level.getLevel().isBrightOutside() && checkMobSpawnRules(type, level, reason, pos, r);
-            default -> level.getLevel().isBrightOutside() && level.canSeeSky(pos) && checkMobSpawnRules(type, level, reason, pos, r);
+            case ORCHID_MANTIS -> level.getLevel().isDay() && checkMobSpawnRules(type, level, reason, pos, r);
+            default -> level.getLevel().isDay() && level.canSeeSky(pos) && checkMobSpawnRules(type, level, reason, pos, r);
         };
     }
 

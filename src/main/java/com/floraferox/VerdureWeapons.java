@@ -16,6 +16,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -24,6 +25,8 @@ import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.Tier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
@@ -47,28 +50,28 @@ public final class VerdureWeapons {
         shot.shootFromRotation(player, player.getXRot(), player.getYRot(), 0F, speed, 0.5F);
         level.addFreshEntity(shot);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, 0.8F, pitch);
-        player.getCooldowns().addCooldown(stack, cooldown);
+        player.getCooldowns().addCooldown(stack.getItem(), cooldown);
     }
 
     /** A Cleaver (melee): a sword; use sends a short slash flying. Each later strain marks what it cuts. */
-    public static class BudBlade extends Item {
+    public static class BudBlade extends SwordItem {
         private final int tier;
 
-        public BudBlade(int tier, Properties properties) {
-            super(properties);
+        public BudBlade(int tier, Tier material, Properties properties) {
+            super(material, properties);
             this.tier = tier;
         }
 
         @Override
-        public InteractionResult use(Level level, Player player, InteractionHand hand) {
+        public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
             ItemStack stack = player.getItemInHand(hand);
             if (!level.isClientSide()) {
                 fire(player, stack, new Seedshot(level, player, VerdureItems.SHOTS.get(SLASH[tier]).get(), DamageClass.MELEE, SLASH_DAMAGE[tier], tier, 8, 0.0),
                         1.3F, SoundEvents.PLAYER_ATTACK_SWEEP, 1.1F, Math.round(BLADE_COOLDOWN * VerdureGear.cooldownFactor(player, DamageClass.MELEE)));
-                stack.hurtAndBreak(1, player, hand);
+                stack.hurtAndBreak(1, player, net.minecraft.world.entity.LivingEntity.getSlotForHand(hand));
             }
             player.swing(hand);
-            return InteractionResult.SUCCESS;
+            return InteractionResultHolder.success(stack);
         }
 
         @Override
@@ -95,8 +98,14 @@ public final class VerdureWeapons {
         }
 
         @Override
-        public InteractionResult use(Level level, Player player, InteractionHand hand) {
-            return SceptreSupport.use(level, player, hand, tier);
+        public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+            return new InteractionResultHolder<>(SceptreSupport.use(level, player, hand, tier), player.getItemInHand(hand));
+        }
+
+        /** 26.1's Properties.enchantable(12). */
+        @Override
+        public int getEnchantmentValue() {
+            return 12;
         }
 
         /** One petal bolt from the sceptre in {@code hand}; callers check the cooldown. */
@@ -107,7 +116,7 @@ public final class VerdureWeapons {
                 if (tier == 1) petal.homing();
                 int cd = Math.round(STAFF_COOLDOWN * VerdureGear.cooldownFactor(player, DamageClass.MAGIC));
                 fire(player, stack, petal, 1.5F, SoundEvents.EVOKER_CAST_SPELL, 1.6F, cd);
-                stack.hurtAndBreak(1, player, hand);
+                stack.hurtAndBreak(1, player, net.minecraft.world.entity.LivingEntity.getSlotForHand(hand));
             }
             player.swing(hand);
             return InteractionResult.SUCCESS;
@@ -142,8 +151,14 @@ public final class VerdureWeapons {
 
         /** 1.20 (Oculifelis: "left click only"): right click does nothing; left click is the trigger (GunTrigger). */
         @Override
-        public InteractionResult use(Level level, Player player, InteractionHand hand) {
-            return InteractionResult.PASS;
+        public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+            return InteractionResultHolder.pass(player.getItemInHand(hand));
+        }
+
+        /** 26.1's Properties.enchantable(10). */
+        @Override
+        public int getEnchantmentValue() {
+            return 10;
         }
 
         /** One shot from the gun in {@code hand}, if there are pellets (or Infinity); callers check the cooldown. */
@@ -177,7 +192,7 @@ public final class VerdureWeapons {
                 gunFire(player, stack, shot, speed, GUN_SPREAD[tier], bloom, Math.max(2, Math.round(cdBase)));
                 boolean saved = GunEnchants.has(stack, GunEnchants.SEED_HOPPER) && player.getRandom().nextFloat() < GunEnchants.HOPPER_SAVE;
                 if (!infinite && !saved) ammo.shrink(1);
-                stack.hurtAndBreak(1, player, hand);
+                stack.hurtAndBreak(1, player, net.minecraft.world.entity.LivingEntity.getSlotForHand(hand));
             }
             return InteractionResult.SUCCESS;
         }
@@ -217,7 +232,7 @@ public final class VerdureWeapons {
                     sl.sendParticles(ParticleTypes.COMPOSTER, mx, my, mz, 3, 0.05, 0.05, 0.05, 0.0);
                 }
             }
-            player.getCooldowns().addCooldown(stack, cooldown);
+            player.getCooldowns().addCooldown(stack.getItem(), cooldown);
         }
     }
 
@@ -240,6 +255,12 @@ public final class VerdureWeapons {
             super(properties);
         }
 
+        /** 26.1's Properties.enchantable(12). */
+        @Override
+        public int getEnchantmentValue() {
+            return 12;
+        }
+
         /** Registers the three cord whips with Fundamentum (by id, before the items exist). */
         public static void register() {
             for (int t = 1; t <= 3; t++) Whips.register(FloraFerox.id(IDS[t]), definition(t));
@@ -253,7 +274,7 @@ public final class VerdureWeapons {
                     .coiled()
                     .shockwave(0xC0000000 | COLOR[tier])
                     .summonTag(new WhipDefinition.SummonTag(SCORN_TICKS, tier + 1, 1.0, 0.05 * tier))
-                    .damage((player, stack) -> VerdureDamage.source(player.level(), DamageClass.SUMMON, player, player))
+                    .damage((player, stack) -> VerdureDamage.source(player.serverLevel(), DamageClass.SUMMON, player, player))
                     .hooks(hooks(tier));
             return switch (tier) {
                 case 1 -> b.homing(20).width(0.08F, 0.03F).cordFx(WhipCordFx.GLOW)
@@ -280,7 +301,7 @@ public final class VerdureWeapons {
                 @Override
                 public void swingStart(ServerPlayer player, ItemStack stack, WhipDefinition whip) {
                     float factor = VerdureGear.lashFactor(player);
-                    if (factor != 1F) player.getCooldowns().addCooldown(stack, Math.max(1, Math.round(whip.tuning.cooldownTicks() * factor)));
+                    if (factor != 1F) player.getCooldowns().addCooldown(stack.getItem(), Math.max(1, Math.round(whip.tuning.cooldownTicks() * factor)));
                 }
 
                 @Override

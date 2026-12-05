@@ -2,5 +2,27 @@
   "parent": "minecraft:item/bow",
   "textures": {
     "layer0": "floraferox:item/rimestring_bow"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "minecraft:pulling": 1
+      },
+      "model": "floraferox:item/rimestring_bow_pulling_0"
+    },
+    {
+      "predicate": {
+        "minecraft:pulling": 1,
+        "minecraft:pull": 0.65
+      },
+      "model": "floraferox:item/rimestring_bow_pulling_1"
+    },
+    {
+      "predicate": {
+        "minecraft:pulling": 1,
+        "minecraft:pull": 0.9
+      },
+      "model": "floraferox:item/rimestring_bow_pulling_2"
+    }
+  ]
 }

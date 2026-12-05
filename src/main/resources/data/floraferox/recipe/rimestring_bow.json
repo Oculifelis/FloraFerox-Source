@@ -2,11 +2,21 @@
   "type": "minecraft:crafting_shapeless",
   "category": "equipment",
   "ingredients": [
-    "floraferox:scorchstring_bow",
-    "floraferox:pulserime",
-    "floraferox:pulserime",
-    "floraferox:rime_graft",
-    "#floraferox:trophies/heart"
+    {
+      "item": "floraferox:scorchstring_bow"
+    },
+    {
+      "item": "floraferox:pulserime"
+    },
+    {
+      "item": "floraferox:pulserime"
+    },
+    {
+      "item": "floraferox:rime_graft"
+    },
+    {
+      "tag": "floraferox:trophies/heart"
+    }
   ],
   "result": {
     "count": 1,

@@ -53,7 +53,7 @@ public final class GunTrigger {
     /** Players holding the trigger, and the hotbar slot they pulled it on. */
     private static final Map<UUID, Integer> HELD = new ConcurrentHashMap<>();
 
-    @SubscribeEvent
+    /** On the mod bus (FloraFerox adds it). */
     public static void payloads(RegisterPayloadHandlersEvent e) {
         e.registrar("1").playToServer(Payload.TYPE, Payload.STREAM_CODEC, GunTrigger::handle)
                 .playToClient(Shot.TYPE, Shot.STREAM_CODEC, (shot, context) -> com.floraferox.client.GunHandling.shotBy(shot.entity()));
@@ -71,7 +71,7 @@ public final class GunTrigger {
         }
         ItemStack gun = player.getMainHandItem();
         if (!triggers(gun)) return;
-        HELD.put(player.getUUID(), player.getInventory().getSelectedSlot());
+        HELD.put(player.getUUID(), player.getInventory().selected);
         pull(player, gun, true);
     }
 
@@ -86,7 +86,7 @@ public final class GunTrigger {
 
     /** Fires if ready. Held with no pellets left, only the press clicks empty, not every tick after. */
     private static void pull(ServerPlayer player, ItemStack gun, boolean press) {
-        if (player.isSpectator() || player.getCooldowns().isOnCooldown(gun)) return;
+        if (player.isSpectator() || player.getCooldowns().isOnCooldown(gun.getItem())) return;
         if (gun.getItem() instanceof VerdureWeapons.PetalStaff staff) {
             staff.cast(player.level(), player, InteractionHand.MAIN_HAND);
             return;
@@ -103,7 +103,7 @@ public final class GunTrigger {
         ItemStack gun = player.getMainHandItem();
         // 1.20: switched slots, died, or the gun broke with the trigger down (a broken stack is air, and casting it to a
         // gun crashed the server tick)
-        if (player.getInventory().getSelectedSlot() != slot || !triggers(gun) || !player.isAlive()) {
+        if (player.getInventory().selected != slot || !triggers(gun) || !player.isAlive()) {
             HELD.remove(player.getUUID());
             return;
         }

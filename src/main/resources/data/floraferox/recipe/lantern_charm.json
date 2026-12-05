@@ -2,10 +2,18 @@
   "type": "minecraft:crafting_shapeless",
   "category": "equipment",
   "ingredients": [
-    "floraferox:moon_charm",
-    "floraferox:lantern_husk",
-    "floraferox:lantern_husk",
-    "floraferox:lantern_husk"
+    {
+      "item": "floraferox:moon_charm"
+    },
+    {
+      "item": "floraferox:lantern_husk"
+    },
+    {
+      "item": "floraferox:lantern_husk"
+    },
+    {
+      "item": "floraferox:lantern_husk"
+    }
   ],
   "result": {
     "count": 1,

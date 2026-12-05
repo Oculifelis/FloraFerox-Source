@@ -28,10 +28,10 @@ public class RottingOfferingItem extends Item {
         BlockPos core = BehemothCoreBlock.near(level, ctx.getClickedPos(), REACH);
         if (core == null || BehemothCoreBlock.wake(level, core, look(ctx.getItemInHand().get(DataComponents.CUSTOM_DATA))) == null) return InteractionResult.FAIL;
         if (ctx.getPlayer() == null || !ctx.getPlayer().getAbilities().instabuild) ctx.getItemInHand().shrink(1);
-        return InteractionResult.SUCCESS_SERVER;
+        return InteractionResult.CONSUME;
     }
 
     static String look(CustomData data) {
-        return data == null ? null : data.copyTag().getString("look").orElse(null);
+        return data == null ? null : data.copyTag().getString("look");
     }
 }

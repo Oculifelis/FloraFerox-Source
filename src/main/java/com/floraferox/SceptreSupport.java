@@ -41,10 +41,10 @@ public final class SceptreSupport {
 
     public static InteractionResult use(Level level, Player player, InteractionHand hand, int tier) {
         if (level.isClientSide()) return InteractionResult.SUCCESS;
-        long now = level.getGameTime(), ready = player.getPersistentData().getLongOr(READY_AT, 0L);
+        long now = level.getGameTime(), ready = com.floraferox.Nbt.getLongOr(player.getPersistentData(), READY_AT, 0L);
         if (now < ready) {
-            player.sendOverlayMessage(Component.translatable("message.floraferox.support_wait", Component.translatable("support.floraferox." + tier),
-                    (ready - now + 19) / 20));
+            player.displayClientMessage(Component.translatable("message.floraferox.support_wait", Component.translatable("support.floraferox." + tier),
+                    (ready - now + 19) / 20), true);
             return InteractionResult.FAIL;
         }
         player.getPersistentData().putLong(READY_AT, now + SUPPORT_COOLDOWN[tier]);
@@ -66,23 +66,23 @@ public final class SceptreSupport {
                 level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 0.9F, 0.8F);
             }
             default -> {
-                player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, SHELL_TICKS, 0));
+                player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, SHELL_TICKS, 0));
                 player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, SHELL_TICKS, 1));
                 for (LivingEntity foe : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(SHELL_RADIUS), e -> e instanceof Enemy && e.isAlive())) {
-                    foe.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, SHELL_SLOW_TICKS, 1), player);
+                    foe.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, SHELL_SLOW_TICKS, 1), player);
                     foe.setTicksFrozen(Math.max(foe.getTicksFrozen(), foe.getTicksRequiredToFreeze()));
                 }
                 ring(sl, player, SHELL_RADIUS, ParticleTypes.SNOWFLAKE);
                 level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 0.9F, 1.5F);
             }
         }
-        player.getItemInHand(hand).hurtAndBreak(1, player, hand);
+        player.getItemInHand(hand).hurtAndBreak(1, player, net.minecraft.world.entity.LivingEntity.getSlotForHand(hand));
         return InteractionResult.SUCCESS;
     }
 
     /** You, other players, and the pets of anyone near (never a hostile). */
     static boolean ally(LivingEntity e, Player player) {
-        return e.isAlive() && (e instanceof Player || e instanceof OwnableEntity o && o.getOwnerReference() != null);
+        return e.isAlive() && (e instanceof Player || e instanceof OwnableEntity o && o.getOwnerUUID() != null);
     }
 
     static void ring(ServerLevel level, LivingEntity around, double radius, net.minecraft.core.particles.ParticleOptions particle) {

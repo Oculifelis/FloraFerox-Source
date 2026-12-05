@@ -30,7 +30,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
-import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
@@ -161,7 +161,7 @@ public final class VerdureGear {
     /** 1.3: the Hookburr and Sundew Charms slow what their class hits; the Lantern Charm drinks from summon hits. */
     static void charmPerks(Player p, LivingEntity victim, DamageClass cls) {
         if ((cls == DamageClass.RANGED && hasCharm(p, Ferox.BURR_CRAWLER)) || (cls == DamageClass.MELEE && hasCharm(p, Ferox.DEW_CRAB))) {
-            victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, CHARM_SLOW_TICKS, 0), p);
+            victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, CHARM_SLOW_TICKS, 0), p);
         }
         if (cls == DamageClass.SUMMON && hasCharm(p, Ferox.LANTERN_LEECH)) p.heal(LANTERN_HEAL);
     }
@@ -198,18 +198,18 @@ public final class VerdureGear {
         if (p.level().isClientSide()) return;
         if (p.tickCount % 5 == 0) cattail(p);
         if (p.tickCount % 20 != 0) return;
-        if (hasCharm(p, Ferox.ORCHID_MANTIS)) pets(p, MobEffects.SPEED);
+        if (hasCharm(p, Ferox.ORCHID_MANTIS)) pets(p, MobEffects.MOVEMENT_SPEED);
         Herb s = set(p);
         swingSpeed(p, s != null && s.tier == 3 && s.kind == Kind.MIRE_GHAST);
         if (s == null || s.tier != 3) return;
         if (s.kind == Kind.MIRE_GHAST) {
-            p.addEffect(new MobEffectInstance(MobEffects.SPEED, 50, 0, true, false, true));
+            p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 50, 0, true, false, true));
         } else if (s.kind == Kind.MOON_TICK) {
-            pets(p, MobEffects.STRENGTH);
+            pets(p, MobEffects.DAMAGE_BOOST);
         }
     }
 
-    static final net.minecraft.resources.Identifier SWING_SPEED = FloraFerox.id("rimebark_melee_swing");
+    static final net.minecraft.resources.ResourceLocation SWING_SPEED = FloraFerox.id("rimebark_melee_swing");
 
     /** The third melee set's quicker swings: attack speed up by as much as its recovery is shortened. */
     static void swingSpeed(Player p, boolean on) {
@@ -233,7 +233,7 @@ public final class VerdureGear {
     }
 
     @SubscribeEvent
-    public static void iceBroken(BreakBlockEvent e) {
+    public static void iceBroken(BlockEvent.BreakEvent e) {
         if (!(e.getLevel() instanceof ServerLevel level) || e.getPlayer().isCreative()) return;
         if (!e.getState().is(Blocks.PACKED_ICE) && !e.getState().is(Blocks.BLUE_ICE)) return;
         ItemStack tool = e.getPlayer().getMainHandItem();

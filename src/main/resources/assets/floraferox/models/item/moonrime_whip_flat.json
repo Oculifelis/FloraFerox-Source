@@ -1,0 +1,17 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "floraferox:item/moonrime_whip_grip"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "floraferox:item/moonrime_whip_icon"
+    },
+    "ground": {
+      "parent": "floraferox:item/moonrime_whip_icon"
+    },
+    "fixed": {
+      "parent": "floraferox:item/moonrime_whip_icon"
+    }
+  }
+}

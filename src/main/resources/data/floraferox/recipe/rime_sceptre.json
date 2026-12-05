@@ -2,11 +2,21 @@
   "type": "minecraft:crafting_shapeless",
   "category": "equipment",
   "ingredients": [
-    "floraferox:ember_sceptre",
-    "floraferox:duskrime",
-    "floraferox:duskrime",
-    "floraferox:rime_graft",
-    "#floraferox:trophies/night"
+    {
+      "item": "floraferox:ember_sceptre"
+    },
+    {
+      "item": "floraferox:duskrime"
+    },
+    {
+      "item": "floraferox:duskrime"
+    },
+    {
+      "item": "floraferox:rime_graft"
+    },
+    {
+      "tag": "floraferox:trophies/night"
+    }
   ],
   "result": {
     "count": 1,

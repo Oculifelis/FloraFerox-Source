@@ -13,7 +13,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
@@ -22,9 +22,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.MoonPhase;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -48,7 +46,31 @@ public final class Looks {
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, FloraFerox.MODID);
     /** The look's id; "" until it is rolled. */
     public static final Supplier<AttachmentType<String>> LOOK = ATTACHMENTS.register("look", () -> AttachmentType.builder(() -> "")
-            .serialize(Codec.STRING.fieldOf("look"), s -> !s.isEmpty()).sync(ByteBufCodecs.STRING_UTF8).copyOnDeath().build());
+            .serialize(Codec.STRING, s -> !s.isEmpty()).copyOnDeath().build());
+
+    /** 1.21.1 attachments don't sync themselves: the server sends a mob's look to the players who see it. */
+    public record Sync(int entity, String look) implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+        public static final Type<Sync> TYPE = new Type<>(FloraFerox.id("look"));
+        public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, Sync> STREAM_CODEC = net.minecraft.network.codec.StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, Sync::entity, ByteBufCodecs.STRING_UTF8, Sync::look, Sync::new);
+
+        @Override
+        public Type<Sync> type() { return TYPE; }
+    }
+
+    public static void payloads(net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent e) {
+        e.registrar("1").playToClient(Sync.TYPE, Sync.STREAM_CODEC, (sync, context) -> {
+            Entity entity = context.player().level().getEntity(sync.entity());
+            if (entity != null) entity.setData(LOOK, sync.look());
+        });
+    }
+
+    @SubscribeEvent
+    public static void tracking(net.neoforged.neoforge.event.entity.player.PlayerEvent.StartTracking e) {
+        if (!(e.getEntity() instanceof net.minecraft.server.level.ServerPlayer player)) return;
+        String id = e.getTarget().getExistingData(LOOK).orElse("");
+        if (!id.isEmpty()) net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new Sync(e.getTarget().getId(), id));
+    }
 
     /** Rare rolls: about 1.5% (rule 2: "rares at about 1-2%"). */
     public static final float RARE = 0.015F;
@@ -68,7 +90,7 @@ public final class Looks {
 
     /** A Flora Ferox entity's id ("pulse_gnat"), or null for anyone else's. */
     public static String mob(Entity e) {
-        Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType());
+        ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType());
         return FloraFerox.MODID.equals(id.getNamespace()) ? id.getPath() : null;
     }
 
@@ -83,6 +105,7 @@ public final class Looks {
 
     public static void set(Entity e, String id) {
         e.setData(LOOK, id);
+        if (e.level() instanceof ServerLevel) net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntity(e, new Sync(e.getId(), id));
     }
 
     /** The look of this kind (ember, rime), if the mob has one. */
@@ -163,9 +186,9 @@ public final class Looks {
     }
 
     private static boolean moon(Look l, Level level, BlockPos pos) {
-        MoonPhase phase = level.environmentAttributes().getValue(EnvironmentAttributes.MOON_PHASE, pos);
+        int phase = level.getMoonPhase();                      // 1.21.1: 0 is the full moon, 4 the new
         for (String b : l.biomes()) {
-            if (b.equals("full") && phase == MoonPhase.FULL_MOON || b.equals("new") && phase == MoonPhase.NEW_MOON) return true;
+            if (b.equals("full") && phase == 0 || b.equals("new") && phase == 4) return true;
         }
         return false;
     }
@@ -176,8 +199,8 @@ public final class Looks {
 
     private static boolean in(Look l, Holder<Biome> here) {
         for (String b : l.biomes()) {
-            if (b.startsWith("#") ? here.is(TagKey.create(Registries.BIOME, Identifier.parse(b.substring(1))))
-                    : here.is(Identifier.parse(b))) return true;
+            if (b.startsWith("#") ? here.is(TagKey.create(Registries.BIOME, ResourceLocation.parse(b.substring(1))))
+                    : here.is(ResourceLocation.parse(b))) return true;
         }
         return false;
     }

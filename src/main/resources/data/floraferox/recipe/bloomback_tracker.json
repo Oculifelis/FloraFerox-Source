@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "minecraft:compass"
+    },
+    "T": {
+      "item": "floraferox:duskpetal_token"
+    },
+    "P": {
+      "item": "floraferox:bloomstar"
+    }
+  },
+  "pattern": [
+    " P ",
+    "TCT",
+    " P "
+  ],
+  "result": {
+    "count": 1,
+    "id": "floraferox:bloomback_tracker"
+  }
+}

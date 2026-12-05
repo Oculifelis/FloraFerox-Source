@@ -2,10 +2,18 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "minecraft:rotten_flesh",
-    "minecraft:spider_eye",
-    "minecraft:glow_berries",
-    "minecraft:bone_meal"
+    {
+      "item": "minecraft:rotten_flesh"
+    },
+    {
+      "item": "minecraft:spider_eye"
+    },
+    {
+      "item": "minecraft:glow_berries"
+    },
+    {
+      "item": "minecraft:bone_meal"
+    }
   ],
   "result": {
     "count": 1,

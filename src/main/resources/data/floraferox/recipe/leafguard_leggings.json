@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "H": "#floraferox:herbs/tier1"
+    "H": {
+      "tag": "floraferox:herbs/tier1"
+    }
   },
   "pattern": [
     "HHH",

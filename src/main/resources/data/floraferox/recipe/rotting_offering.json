@@ -2,10 +2,18 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "minecraft:nether_wart_block",
-    "minecraft:crimson_fungus",
-    "minecraft:spore_blossom",
-    "minecraft:ghast_tear"
+    {
+      "item": "minecraft:nether_wart_block"
+    },
+    {
+      "item": "minecraft:crimson_fungus"
+    },
+    {
+      "item": "minecraft:spore_blossom"
+    },
+    {
+      "item": "minecraft:ghast_tear"
+    }
   ],
   "result": {
     "count": 1,

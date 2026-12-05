@@ -2,9 +2,15 @@
   "type": "minecraft:crafting_shapeless",
   "category": "equipment",
   "ingredients": [
-    "minecraft:glass_bottle",
-    "minecraft:brown_mushroom",
-    "#minecraft:coals"
+    {
+      "item": "minecraft:glass_bottle"
+    },
+    {
+      "item": "minecraft:brown_mushroom"
+    },
+    {
+      "tag": "minecraft:coals"
+    }
   ],
   "result": {
     "count": 1,

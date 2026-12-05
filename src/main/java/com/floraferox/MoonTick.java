@@ -15,7 +15,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -74,8 +74,9 @@ public class MoonTick extends Monster {
     }
 
     @Override
-    protected void customServerAiStep(net.minecraft.server.level.ServerLevel serverLevel) {
-        super.customServerAiStep(serverLevel);
+    protected void customServerAiStep() {
+        net.minecraft.server.level.ServerLevel serverLevel = (net.minecraft.server.level.ServerLevel) this.level();
+        super.customServerAiStep();
         LivingEntity t = getTarget();
         boolean prey = t != null && t.isAlive();
         switch (brain.tick(prey, onGround(), random::nextInt)) {
@@ -93,7 +94,7 @@ public class MoonTick extends Monster {
                 double speed = prey ? LOUSE_HOP_SPEED : LOUSE_HOP_SPEED * 0.5;
                 setDeltaMovement(dir.x * speed, LOUSE_HOP_UP, dir.z * speed);
                 faceTowards(position().add(dir));
-                needsSync = true;
+                hasImpulse = true;
                 hops++;
                 playSound(SoundEvents.SILVERFISH_STEP, 1.0F, 0.6F);
             }
@@ -110,7 +111,7 @@ public class MoonTick extends Monster {
         }
         if (onGround() && brain.state() != MoonTickBrain.State.AIR) setDeltaMovement(getDeltaMovement().multiply(0.5, 1, 0.5));
         if (touchCooldown > 0) touchCooldown--;
-        if (prey && touchCooldown == 0 && getBoundingBox().inflate(0.15).intersects(t.getBoundingBox()) && doHurtTarget((net.minecraft.server.level.ServerLevel) level(), t)) {
+        if (prey && touchCooldown == 0 && getBoundingBox().inflate(0.15).intersects(t.getBoundingBox()) && doHurtTarget(t)) {
             touches++;
             touchCooldown = 20;
         }
@@ -125,12 +126,13 @@ public class MoonTick extends Monster {
     }
 
     @Override
-    public boolean hurtServer(net.minecraft.server.level.ServerLevel level, DamageSource source, float amount) {
-        return super.hurtServer(level, source, VerdureDamage.scale(Kind.MOON_TICK, source, amount));
+    public boolean hurt(DamageSource source, float amount) {
+        if (!(level() instanceof net.minecraft.server.level.ServerLevel level)) return false;
+        return super.hurt(source, VerdureDamage.scale(Kind.MOON_TICK, source, amount));
     }
 
     @Override
-    protected int calculateFallDamage(double dist, float mult) { return super.calculateFallDamage(dist - 4.0, mult); }
+    protected int calculateFallDamage(float dist, float mult) { return super.calculateFallDamage(dist - 4.0F, mult); }
 
     @Override
     protected SoundEvent getAmbientSound() { return SoundEvents.SILVERFISH_AMBIENT; }
@@ -142,9 +144,9 @@ public class MoonTick extends Monster {
     protected SoundEvent getDeathSound() { return SoundEvents.AMETHYST_BLOCK_BREAK; }
 
     /** Natural spawns: at night under open sky, as monsters may; twice as often under a full moon. */
-    public static boolean checkSpawn(EntityType<MoonTick> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos, RandomSource r) {
-        if (reason == EntitySpawnReason.SPAWNER) return level.getDifficulty() != Difficulty.PEACEFUL;
+    public static boolean checkSpawn(EntityType<MoonTick> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource r) {
+        if (reason == MobSpawnType.SPAWNER) return level.getDifficulty() != Difficulty.PEACEFUL;
         if (!checkMonsterSpawnRules(type, level, reason, pos, r) || !level.canSeeSky(pos)) return false;
-        return level.getLevel().getMoonBrightness(pos) >= 1.0F || r.nextBoolean();
+        return level.getLevel().getMoonBrightness() >= 1.0F || r.nextBoolean();
     }
 }

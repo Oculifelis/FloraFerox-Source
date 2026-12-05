@@ -9,7 +9,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -49,8 +49,8 @@ public class BriarThroneBlock extends Block {
     /** The Thorned Rose's call: by night, on a throne not spent, the King rises (null if he couldn't). */
     public static BriarKing wake(ServerLevel level, BlockPos pos) {
         BlockState s = level.getBlockState(pos);
-        if (!(s.getBlock() instanceof BriarThroneBlock) || s.getValue(SPENT) || level.isBrightOutside()) return null;
-        var k = VerdureEntities.wild(Wild.BRIAR_KING).spawn(level, pos.above(), EntitySpawnReason.TRIGGERED);
+        if (!(s.getBlock() instanceof BriarThroneBlock) || s.getValue(SPENT) || level.isDay()) return null;
+        var k = VerdureEntities.wild(Wild.BRIAR_KING).spawn(level, pos.above(), MobSpawnType.TRIGGERED);
         if (!(k instanceof BriarKing king)) return null;
         rest(level, pos, true);
         king.wakeAt(level, pos);

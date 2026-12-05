@@ -22,7 +22,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /** Mod-bus wiring: the mobs' attributes and where they may spawn, the spawn eggs' tab, and the mod's own tab. */
-@EventBusSubscriber(modid = FloraFerox.MODID)
+@EventBusSubscriber(modid = FloraFerox.MODID, bus = EventBusSubscriber.Bus.MOD)
 public final class VerdureModEvents {
     private VerdureModEvents() { }
 

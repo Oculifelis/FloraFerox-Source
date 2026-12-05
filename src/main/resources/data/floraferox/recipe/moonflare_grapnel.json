@@ -2,11 +2,21 @@
   "type": "minecraft:crafting_shapeless",
   "category": "equipment",
   "ingredients": [
-    "floraferox:moonwisp_grapnel",
-    "floraferox:moonflare",
-    "floraferox:moonflare",
-    "floraferox:ember_graft",
-    "#floraferox:trophies/lunar"
+    {
+      "item": "floraferox:moonwisp_grapnel"
+    },
+    {
+      "item": "floraferox:moonflare"
+    },
+    {
+      "item": "floraferox:moonflare"
+    },
+    {
+      "item": "floraferox:ember_graft"
+    },
+    {
+      "tag": "floraferox:trophies/lunar"
+    }
   ],
   "result": {
     "count": 1,

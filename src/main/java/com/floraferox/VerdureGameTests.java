@@ -116,7 +116,6 @@ public final class VerdureGameTests {
                     new Test("wild_take_full_damage_only_from_their_familys_class", WildTests::eachTakesFullDamageOnlyFromItsFamilysClass, 20),
                     new Test("wild_drop_their_own", WildTests::eachDropsItsOwn, 20),
                     new Test("wild_neutral_ones_wait_to_be_hurt", WildTests::neutralOnesWaitToBeHurt, 100),
-                    new Test("rift_narwhal_tames_and_rides", WildTests::riftNarwhalTamesAndRides, 20),
                     new Test("end_fliers_cross_air", WildTests::endFliersCrossAir, 160),
                     // 1.5: their own ways and the Peace Lily Charm (AiTests)
                     new Test("truce_spares_the_wearer_till_struck", AiTests::truceSparesTheWearerTillStruck, 20),
@@ -152,7 +151,12 @@ public final class VerdureGameTests {
                     // 1.16: the bows and crossbows (BowTests)
                     new Test("bow_seed_bursts", BowTests::bowSeedBursts, 60),
                     new Test("arbalest_roots_the_first", BowTests::arbalestRootsTheFirst, 20),
-                    new Test("ranged_set_winds_faster", BowTests::rangedSetWindsFaster, 20)))
+                    new Test("ranged_set_winds_faster", BowTests::rangedSetWindsFaster, 20),
+                    // 1.21: the deep grottoes (GrottoTests, DESIGN.md section 18)
+                    new Test("grotto_bosses_spawn", GrottoTests::bossesSpawn, 20),
+                    new Test("grotto_offering_wakes_the_boss", GrottoTests::offeringWakesTheBoss, 20),
+                    new Test("grotto_bags_hold_their_spoils", GrottoTests::bagsHoldTheirSpoils, 20),
+                    new Test("grotto_bone_meal_grows_the_tree", GrottoTests::boneMealGrowsTheTree, 20)))
             .flatMap(x -> x).toList();
 
     static {

@@ -382,6 +382,12 @@ public final class VerdureAnimations {
         }
     }
 
+    /** A one-shot clip at t (0..1) or a looping one this many cycles in, for the renderer's hurt, death and look clips. */
+    public static void extra(Pose p, VerdureModels.Clip c, float t, boolean loop, float amt) {
+        if (loop) loop(p, c, t, amt);
+        else at(p, c, t, amt);
+    }
+
     /** A looping clip, this many cycles in; a one-shot at t (0..1). */
     private static void loop(Pose p, VerdureModels.Clip c, float cycles, float amt) { play(p, c, cycles * c.frames(), true, amt); }
 
@@ -481,7 +487,7 @@ public final class VerdureAnimations {
             this.timing = timing;
             this.floats = floats;
             this.hops = hops;
-            VerdureModels.Clip[] c = VerdureModels.clips(id);
+            VerdureModels.Clip[] c = GrottoModels.clips(id);   // the grotto bosses stand still until baked
             walk = c[0];
             attack = c[1];
             idle = c.length > 2 ? c[2] : null;              // the overhaul's idle (wildmotion.py), once it is picked

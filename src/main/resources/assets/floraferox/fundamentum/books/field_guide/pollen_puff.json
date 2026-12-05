@@ -1,0 +1,46 @@
+{
+  "category": "duskpetal",
+  "title": "Pollen Puff",
+  "subtitle": "Duskpetal family",
+  "entity": "floraferox:pollen_puff",
+  "order": 20,
+  "facts": [
+    "Bursts in a ring around itself.",
+    "Flies.",
+    "Its hits weaken.",
+    "Spawns by day under open sky.",
+    "Leaves players alone until hit.",
+    "Takes full damage only from magic."
+  ],
+  "health": 14,
+  "armor": 0,
+  "drops": [
+    {
+      "item": "minecraft:yellow_dye",
+      "chance": "40%"
+    },
+    {
+      "item": "floraferox:duskpetal_token",
+      "chance": "50%"
+    },
+    {
+      "item": "floraferox:duskpetal_seeds",
+      "chance": "30%"
+    }
+  ],
+  "stamps": [
+    {
+      "kind": "seen",
+      "label": "Seen"
+    },
+    {
+      "kind": "kill",
+      "label": "Beaten"
+    },
+    {
+      "kind": "kill",
+      "label": "Mastered",
+      "count": 10
+    }
+  ]
+}

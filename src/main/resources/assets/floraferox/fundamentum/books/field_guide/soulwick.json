@@ -1,0 +1,47 @@
+{
+  "category": "pulseroot",
+  "title": "Soulwick",
+  "subtitle": "Pulseroot family",
+  "entity": "floraferox:soulwick",
+  "order": 20,
+  "facts": [
+    "Leaps at its prey and bites on landing.",
+    "Its hits set targets alight.",
+    "Takes full damage only from ranged weapons."
+  ],
+  "health": 20,
+  "armor": 2,
+  "drops": [
+    {
+      "item": "minecraft:soul_torch",
+      "chance": "30%"
+    },
+    {
+      "item": "minecraft:bone_meal",
+      "chance": "40%"
+    },
+    {
+      "item": "floraferox:pulseroot_token",
+      "chance": "50%"
+    },
+    {
+      "item": "floraferox:pulseroot_seeds",
+      "chance": "30%"
+    }
+  ],
+  "stamps": [
+    {
+      "kind": "seen",
+      "label": "Seen"
+    },
+    {
+      "kind": "kill",
+      "label": "Beaten"
+    },
+    {
+      "kind": "kill",
+      "label": "Mastered",
+      "count": 10
+    }
+  ]
+}

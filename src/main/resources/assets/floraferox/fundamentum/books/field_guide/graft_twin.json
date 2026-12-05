@@ -1,0 +1,48 @@
+{
+  "category": "moonwisp",
+  "title": "Graft Twin",
+  "subtitle": "Moonwisp family",
+  "entity": "floraferox:graft_twin",
+  "order": 20,
+  "facts": [
+    "Shoots from range.",
+    "Its shots split in two.",
+    "Spawns by day under open sky.",
+    "Takes full damage only from summons."
+  ],
+  "health": 26,
+  "armor": 4,
+  "drops": [
+    {
+      "item": "minecraft:blaze_powder",
+      "chance": "15%"
+    },
+    {
+      "item": "minecraft:snowball",
+      "chance": "40%"
+    },
+    {
+      "item": "floraferox:moonwisp_token",
+      "chance": "50%"
+    },
+    {
+      "item": "floraferox:moonwisp_seeds",
+      "chance": "30%"
+    }
+  ],
+  "stamps": [
+    {
+      "kind": "seen",
+      "label": "Seen"
+    },
+    {
+      "kind": "kill",
+      "label": "Beaten"
+    },
+    {
+      "kind": "kill",
+      "label": "Mastered",
+      "count": 10
+    }
+  ]
+}

@@ -215,12 +215,6 @@ public final class VerdureLooks {
                 new Look("x_ember", "ember", new String[] {  }, "floraferox:ember_graft", false, true),
                 new Look("x_rime", "rime", new String[] {  }, "floraferox:rime_graft", false, true),
             };
-            case "rift_narwhal" -> new Look[] { BASE,
-                new Look("x_aurora", "common", new String[] {  }, null, false, false),
-                new Look("x_rare_albino", "rare", new String[] {  }, null, false, false),
-                new Look("x_ember", "ember", new String[] {  }, "floraferox:ember_graft", false, true),
-                new Look("x_rime", "rime", new String[] {  }, "floraferox:rime_graft", false, true),
-            };
             case "wartback" -> new Look[] { BASE,
                 new Look("x_mound", "common", new String[] {  }, null, false, true),
                 new Look("x_ridge", "common", new String[] {  }, null, false, true),
@@ -285,6 +279,9 @@ public final class VerdureLooks {
             case "bloomsprout" -> new Look[] { BASE,
                 new Look("x2_ember", "ember", new String[] {  }, "floraferox:ember_graft", false, true),
                 new Look("x2_rime", "rime", new String[] {  }, "floraferox:rime_graft", false, true),
+            };
+            case "coil_snail" -> new Look[] { BASE,
+                new Look("x_brown", "common", new String[] {  }, null, false, false),
             };
             default -> new Look[] { BASE };
         };

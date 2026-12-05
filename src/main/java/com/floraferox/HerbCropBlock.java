@@ -31,10 +31,6 @@ public class HerbCropBlock extends CropBlock {
         this.herb = herb;
     }
 
-    @Override
-    public MapCodec<? extends CropBlock> codec() {
-        return simpleCodec(p -> new HerbCropBlock(herb, p));
-    }
 
     @Override
     protected IntegerProperty getAgeProperty() {

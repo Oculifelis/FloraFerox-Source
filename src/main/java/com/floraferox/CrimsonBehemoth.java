@@ -327,8 +327,8 @@ public class CrimsonBehemoth extends WildMob {
         if (moveTicks % 3 == 0) level.sendParticles(ParticleTypes.CRIMSON_SPORE, getX(), getY() + 0.3, getZ(), 8, 0.8, 0.2, 0.8, 0.02);
         for (LivingEntity e : foes(level, getBoundingBox().inflate(0.6))) {
             if (struck.add(e.getId()) && hit(level, e, Attack.MAIN, GORE_SHARE)) {
-                e.knockback(GORE_KNOCKBACK, -goreDir.x, -goreDir.z);
-                e.hurtMarked = true;
+                e.knockback(GORE_KNOCKBACK, -goreDir.x, -goreDir.z, damageSources().mobAttack(this), 0F);
+                e.syncVelocity = true;
             }
         }
         if (horizontalCollision && moveTicks > 2) {
@@ -360,7 +360,7 @@ public class CrimsonBehemoth extends WildMob {
             if (d <= r + 0.75 && d >= was - 0.75 && e.onGround() && Math.abs(e.getY() - getY()) < 2 && struck.add(e.getId())
                     && hit(level, e, Attack.SLAM, STAMP_SHARE)) {
                 e.push(0, STAMP_UP, 0);
-                e.hurtMarked = true;
+                e.syncVelocity = true;
             }
         }
         if (moveTicks >= STAMP_TICKS) {
@@ -411,7 +411,7 @@ public class CrimsonBehemoth extends WildMob {
                 for (LivingEntity e : foes(level, new AABB(m, m).inflate(ERUPT_RADIUS, 2, ERUPT_RADIUS)))
                     if (struck.add(e.getId()) && hit(level, e, Attack.ERUPT, ERUPT_SHARE)) {
                         e.push(0, ROOT_UP, 0);
-                        e.hurtMarked = true;
+                        e.syncVelocity = true;
                     }
             }
             marks.clear();
@@ -468,8 +468,8 @@ public class CrimsonBehemoth extends WildMob {
         playSound(SoundEvents.RAVAGER_ROAR, 3F, 0.5F);
         level.sendParticles(ParticleTypes.CRIMSON_SPORE, getX(), getY() + 2, getZ(), 120, 3, 1.5, 3, 0.1);
         for (LivingEntity e : foes(level, getBoundingBox().inflate(6))) {
-            e.knockback(2.0, getX() - e.getX(), getZ() - e.getZ());
-            e.hurtMarked = true;
+            e.knockback(2.0, getX() - e.getX(), getZ() - e.getZ(), damageSources().mobAttack(this), 0F);
+            e.syncVelocity = true;
         }
     }
 

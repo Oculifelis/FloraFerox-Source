@@ -201,7 +201,7 @@ public class Seedshot extends ThrowableItemProjectile {
         float dmg = weapon.isEmpty() ? damage : EnchantmentHelper.modifyDamage(sl, weapon, target, src, damage);
         // 1.20 fix: a gun fires faster than the 10-tick hurt window (Rime Repeater 8 ticks, Quickdraw less), so every
         // other shot hit for nothing; a gun shot ignores the window, as each shot already waits on the gun's cooldown.
-        if (weapon.getItem() instanceof VerdureWeapons.BloomGun) target.invulnerableTime = 0;
+        if (weapon.getItem() instanceof VerdureWeapons.BloomGun) target.damageCooldownTime = 0;
         if (target.hurtServer(sl, src, dmg)) {
             strain(target, tier());
             if (clinging) target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, VerdureRules.CHARM_SLOW_TICKS, 0), getOwner() instanceof LivingEntity o ? o : null);

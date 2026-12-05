@@ -1,0 +1,52 @@
+{
+  "category": "mirecap",
+  "title": "Crimson Behemoth",
+  "subtitle": "Boss of the Mirecap family",
+  "entity": "floraferox:crimson_behemoth",
+  "order": 100,
+  "facts": [
+    "Bursts in a ring around itself.",
+    "Its hits set targets alight.",
+    "Takes full damage only from melee weapons."
+  ],
+  "health": 420,
+  "armor": 10,
+  "drops": [
+    {
+      "item": "minecraft:nether_wart_block"
+    },
+    {
+      "item": "minecraft:shroomlight"
+    },
+    {
+      "item": "floraferox:behemoth_hide"
+    },
+    {
+      "item": "floraferox:mirecap_token"
+    },
+    {
+      "item": "floraferox:mirecap_seeds"
+    },
+    {
+      "item": "floraferox:ember_graft"
+    },
+    {
+      "item": "floraferox:rime_graft"
+    }
+  ],
+  "stamps": [
+    {
+      "kind": "seen",
+      "label": "Seen"
+    },
+    {
+      "kind": "kill",
+      "label": "Beaten"
+    },
+    {
+      "kind": "kill",
+      "label": "Mastered",
+      "count": 3
+    }
+  ]
+}

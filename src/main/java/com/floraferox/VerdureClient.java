@@ -54,12 +54,12 @@ public final class VerdureClient {
         List<String> mobs = new ArrayList<>(List.of(MOBS));
         for (Wild w : Wild.values()) mobs.add(w.id);
         for (String mob : mobs) {
-            ModelSpec spec = VerdureModels.get(mob);
+            ModelSpec spec = GrottoModels.get(mob);
             e.registerLayerDefinition(SpecRenderer.layer(mob), () -> SpecModel.createLayer(spec));
             // the looks with a shape of their own
             for (Look l : Looks.of(mob)) {
                 if (!l.model()) continue;
-                ModelSpec own = VerdureModels.get(mob + "/" + l.id());
+                ModelSpec own = GrottoModels.get(mob + "/" + l.id());
                 e.registerLayerDefinition(SpecRenderer.layer(mob + "/" + l.id()), () -> SpecModel.createLayer(own));
             }
         }
@@ -70,7 +70,7 @@ public final class VerdureClient {
             brain(m.anim(), m.onGround(), s);
             if (m.snail()) s.clocks[0] = m.hidden(s.age - (float) Math.floor(s.age));   // how far it is in its shell
         }, key -> {
-            VerdureAnimations.WildRig rig = new VerdureAnimations.WildRig(VerdureModels.get(key), key, CaveGrazer.TIMING, false, false);
+            VerdureAnimations.WildRig rig = new VerdureAnimations.WildRig(GrottoModels.get(key), key, CaveGrazer.TIMING, false, false);
             return (p, s) -> VerdureAnimations.wild(rig, p, s);
         }, 0.5F);
     }
@@ -79,8 +79,8 @@ public final class VerdureClient {
     private static <T extends Mob> void model(EntityRenderersEvent.RegisterRenderers e, EntityType<T> type, String mob,
                                               BiConsumer<T, AnimState> extract, Function<String, BiConsumer<Pose, AnimState>> anim, float shadow) {
         e.registerEntityRenderer(type, (EntityRendererProvider.Context ctx) -> new SpecRenderer<T>(ctx,
-                new SpecModel(ctx.bakeLayer(SpecRenderer.layer(mob)), VerdureModels.get(mob), anim.apply(mob)), mob, shadow, 1.0F, extract,
-                key -> new SpecModel(ctx.bakeLayer(SpecRenderer.layer(key)), VerdureModels.get(key), anim.apply(key))));
+                new SpecModel(ctx.bakeLayer(SpecRenderer.layer(mob)), GrottoModels.get(mob), anim.apply(mob)), mob, shadow, 1.0F, extract,
+                key -> new SpecModel(ctx.bakeLayer(SpecRenderer.layer(key)), GrottoModels.get(key), anim.apply(key))));
     }
 
     /** The brain's synced state (state * 1000 + ticks) into the animation's mode and action. */
@@ -93,25 +93,25 @@ public final class VerdureClient {
     @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers e) {
         model(e, VerdureEntities.PULSE_GNAT.get(), "pulse_gnat", (m, s) -> brain(m.anim(), m.onGround(), s), key -> {
-            ModelSpec fly = VerdureModels.get(key);
+            ModelSpec fly = GrottoModels.get(key);
             VerdureAnimations.PulseGnatRig flyRig = new VerdureAnimations.PulseGnatRig(fly);
             VerdureAnimations.Baked flyBaked = VerdureAnimations.Baked.of(fly, key);
             return flyBaked != null ? (p, s) -> VerdureAnimations.pulseGnat(flyBaked, p, s) : (p, s) -> VerdureAnimations.pulseGnat(flyRig, p, s);
         }, 0.5F);
         model(e, VerdureEntities.MIRE_GHAST.get(), "mire_ghast", (m, s) -> brain(m.anim(), m.onGround(), s), key -> {
-            ModelSpec ghoul = VerdureModels.get(key);
+            ModelSpec ghoul = GrottoModels.get(key);
             VerdureAnimations.MireGhastRig ghoulRig = new VerdureAnimations.MireGhastRig(ghoul);
             VerdureAnimations.Baked ghoulBaked = VerdureAnimations.Baked.of(ghoul, key);
             return ghoulBaked != null ? (p, s) -> VerdureAnimations.mireGhast(ghoulBaked, p, s) : (p, s) -> VerdureAnimations.mireGhast(ghoulRig, p, s);
         }, 0.6F);
         model(e, VerdureEntities.DUSK_SPRIG.get(), "dusk_sprig", (m, s) -> brain(m.anim(), m.onGround(), s), key -> {
-            ModelSpec sprout = VerdureModels.get(key);
+            ModelSpec sprout = GrottoModels.get(key);
             VerdureAnimations.DuskSprigRig sproutRig = new VerdureAnimations.DuskSprigRig(sprout);
             VerdureAnimations.Baked sproutBaked = VerdureAnimations.Baked.of(sprout, key);
             return sproutBaked != null ? (p, s) -> VerdureAnimations.duskSprig(sproutBaked, p, s) : (p, s) -> VerdureAnimations.duskSprig(sproutRig, p, s);
         }, 0.5F);
         model(e, VerdureEntities.MOON_TICK.get(), "moon_tick", (m, s) -> brain(m.anim(), m.onGround(), s), key -> {
-            ModelSpec louse = VerdureModels.get(key);
+            ModelSpec louse = GrottoModels.get(key);
             VerdureAnimations.MoonTickRig louseRig = new VerdureAnimations.MoonTickRig(louse);
             VerdureAnimations.Baked louseBaked = VerdureAnimations.Baked.of(louse, key);
             return louseBaked != null ? (p, s) -> VerdureAnimations.moonTick(louseBaked, p, s) : (p, s) -> VerdureAnimations.moonTick(louseRig, p, s);
@@ -137,7 +137,7 @@ public final class VerdureClient {
             default -> 0.5F;
         };
         model(e, type, f.id, (m, s) -> brain(m.anim(), m.onGround(), s), key -> {
-            VerdureAnimations.WildRig rig = new VerdureAnimations.WildRig(VerdureModels.get(key), key, f, f == Ferox.LANTERN_LEECH, false);
+            VerdureAnimations.WildRig rig = new VerdureAnimations.WildRig(GrottoModels.get(key), key, f, f == Ferox.LANTERN_LEECH, false);
             return (p, s) -> VerdureAnimations.wild(rig, p, s);
         }, shadow);
     }
@@ -166,7 +166,7 @@ public final class VerdureClient {
                 s.stage = cb.stage();
             }
         }, key -> {
-            VerdureAnimations.WildRig rig = new VerdureAnimations.WildRig(VerdureModels.get(key), key, w, w.move != VerdureRules.Move.GROUND,
+            VerdureAnimations.WildRig rig = new VerdureAnimations.WildRig(GrottoModels.get(key), key, w, w.move != VerdureRules.Move.GROUND,
                     w.is(VerdureRules.HOP));
             return (p, s) -> VerdureAnimations.wild(rig, p, s);
         }, Math.min(1.5F, w.width * 0.5F));

@@ -184,7 +184,7 @@ public class CarrionBloom extends WildBoss {
                         if (in.lengthSqr() < 1.0E-4) continue;
                         hit(level, e, Attack.MAIN, DRAG_SHARE);
                         e.push(in.normalize().scale(PULL_SPEED).add(0, 0.2, 0));
-                        e.hurtMarked = true;
+                        e.syncVelocity = true;
                     }
                     dragged.clear();
                     move(Moves.IDLE);
@@ -234,7 +234,7 @@ public class CarrionBloom extends WildBoss {
                         for (LivingEntity e : foes(level, new AABB(at, at).inflate(1.2, 2, 1.2)))
                             if (prey(e) && struck.add(e.getId()) && hit(level, e, Attack.MAIN, DRAG_SHARE)) {
                                 e.push(0, 0.6, 0);
-                                e.hurtMarked = true;
+                                e.syncVelocity = true;
                             }
                     }
                     playSound(SoundEvents.ROOTED_DIRT_BREAK, 2F, 0.5F);

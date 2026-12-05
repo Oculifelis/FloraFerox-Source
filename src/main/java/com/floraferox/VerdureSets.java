@@ -106,7 +106,7 @@ public final class VerdureSets {
                         foe.igniteForSeconds(3F);
                         Vec3 away = foe.position().subtract(p.position()).normalize();
                         foe.push(away.x * 1.1, 0.35, away.z * 1.1);
-                        foe.hurtMarked = true;
+                        foe.syncVelocity = true;
                     }
                     burst(level, p, ParticleTypes.FLAME, 40, 1.6);
                     level.sendParticles(ParticleTypes.EXPLOSION, p.getX(), p.getY(0.5), p.getZ(), 1, 0, 0, 0, 0);
@@ -156,7 +156,7 @@ public final class VerdureSets {
             foe.igniteForSeconds(5F);
             Vec3 away = foe.position().subtract(p.position()).normalize();
             foe.push(away.x * 1.4, 0.5, away.z * 1.4);
-            foe.hurtMarked = true;
+            foe.syncVelocity = true;
         }
         burst(level, p, ParticleTypes.FLAME, 80, 2.2);
         level.sendParticles(ParticleTypes.HEART, p.getX(), p.getY(1.1), p.getZ(), 6, 0.6, 0.3, 0.6, 0);

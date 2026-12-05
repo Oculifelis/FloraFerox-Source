@@ -19,16 +19,14 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 
 /**
  * The Briar Throne (docs/DESIGN.md section 15.2): a mossy stump in a ring of rose bushes, deep in the dark forest. A
  * Thorned Rose laid on it by night raises the Briar King; one King to a throne, and a spent throne regrows HOME_REST later.
  */
 public class BriarThroneBlock extends Block {
-    public static final MapCodec<BriarThroneBlock> CODEC = simpleCodec(BriarThroneBlock::new);
     public static final BooleanProperty SPENT = BooleanProperty.create("spent");
 
     public BriarThroneBlock(Properties properties) {
@@ -36,10 +34,6 @@ public class BriarThroneBlock extends Block {
         registerDefaultState(stateDefinition.any().setValue(SPENT, false));
     }
 
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
-    }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
@@ -77,16 +71,18 @@ public class BriarThroneBlock extends Block {
     }
 
     /** Worldgen: the throne in place of the forest floor it is placed on, rose bushes in a ring round it. */
-    public static final class ThroneFeature extends Feature<NoneFeatureConfiguration> {
-        public ThroneFeature() {
-            super(NoneFeatureConfiguration.CODEC);
+    public record ThroneFeature() implements Feature {
+        public static final MapCodec<ThroneFeature> CODEC = MapCodec.unit(ThroneFeature::new);
+
+        @Override
+        public MapCodec<ThroneFeature> codec() {
+            return CODEC;
         }
 
         @Override
-        public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
-            var level = ctx.level();
-            RandomSource r = ctx.random();
-            BlockPos at = ctx.origin();
+        public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource random, BlockPos origin) {
+            RandomSource r = random;
+            BlockPos at = origin;
             if (!level.getBlockState(at.below()).is(BlockTags.DIRT) || !clear(level, at) || !clear(level, at.above())) return false;
             level.setBlock(at, VerdureBlocks.BRIAR_THRONE.get().defaultBlockState(), 2);
             level.setBlock(at.below(), Blocks.MOSS_BLOCK.defaultBlockState(), 2);

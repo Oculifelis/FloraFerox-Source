@@ -1,0 +1,21 @@
+{
+  "type": "floraferox:flower_tree",
+  "shape": "spire",
+  "stalk": {
+    "id": "floraferox:flower_stalk",
+    "properties": {
+      "axis": "y"
+    }
+  },
+  "petals": {
+    "id": "floraferox:foxglove_petals"
+  },
+  "glow": {
+    "id": "floraferox:lanterncup_petals"
+  },
+  "height": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 8,
+    "max_inclusive": 13
+  }
+}

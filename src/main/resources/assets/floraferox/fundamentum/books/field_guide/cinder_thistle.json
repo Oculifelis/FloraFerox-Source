@@ -1,0 +1,47 @@
+{
+  "category": "pulseroot",
+  "title": "Cinder Thistle",
+  "subtitle": "Pulseroot family",
+  "entity": "floraferox:cinder_thistle",
+  "order": 20,
+  "facts": [
+    "Shoots from range.",
+    "Its hits set targets alight.",
+    "Takes full damage only from ranged weapons."
+  ],
+  "health": 18,
+  "armor": 2,
+  "drops": [
+    {
+      "item": "minecraft:blaze_powder",
+      "chance": "25%"
+    },
+    {
+      "item": "minecraft:coal",
+      "chance": "40%"
+    },
+    {
+      "item": "floraferox:pulseroot_token",
+      "chance": "50%"
+    },
+    {
+      "item": "floraferox:pulseroot_seeds",
+      "chance": "30%"
+    }
+  ],
+  "stamps": [
+    {
+      "kind": "seen",
+      "label": "Seen"
+    },
+    {
+      "kind": "kill",
+      "label": "Beaten"
+    },
+    {
+      "kind": "kill",
+      "label": "Mastered",
+      "count": 10
+    }
+  ]
+}

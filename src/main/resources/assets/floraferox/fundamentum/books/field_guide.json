@@ -1,0 +1,29 @@
+{
+  "title": "Flora Ferox Field Guide",
+  "subtitle": "The four families and their kin",
+  "style": "fundamentum:bestiary",
+  "icon": "floraferox:pulseroot_token",
+  "intro": "Every creature of the four herb families, with its habits, health and drops. Each family takes full damage from one kind of weapon only.",
+  "categories": [
+    {
+      "id": "pulseroot",
+      "title": "Pulseroot",
+      "icon": "floraferox:pulseroot_token"
+    },
+    {
+      "id": "mirecap",
+      "title": "Mirecap",
+      "icon": "floraferox:mirecap_token"
+    },
+    {
+      "id": "duskpetal",
+      "title": "Duskpetal",
+      "icon": "floraferox:duskpetal_token"
+    },
+    {
+      "id": "moonwisp",
+      "title": "Moonwisp",
+      "icon": "floraferox:moonwisp_token"
+    }
+  ]
+}

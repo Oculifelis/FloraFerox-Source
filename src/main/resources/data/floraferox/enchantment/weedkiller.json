@@ -30,11 +30,11 @@
           }
         },
         "requirements": {
-          "condition": "minecraft:entity_properties",
           "entity": "this",
           "predicate": {
-            "type": "#floraferox:plant_creatures"
-          }
+            "minecraft:entity_type": "#floraferox:plant_creatures"
+          },
+          "type": "minecraft:entity_properties"
         }
       }
     ]

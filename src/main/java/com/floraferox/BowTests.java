@@ -16,6 +16,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.EventHooks;
+import net.minecraft.world.entity.EntityTypes;
 
 /** 1.16: the bows and crossbows (VerdureBows). Registered with the rest (VerdureGameTests.TESTS). */
 final class BowTests {
@@ -40,8 +41,8 @@ final class BowTests {
         bow.getItem().releaseUsing(bow, level, fp, bow.getUseDuration(fp) - 20);
         AbstractArrow full = lastArrow(h, fp);
         h.assertTrue(full != null && full.isCritArrow() && full.getPersistentData().getIntOr(VerdureBows.SEED, 0) == 2, "a full draw carries the burning seed");
-        Pig mark = VerdureGearTests.mob(h, EntityType.PIG, new Vec3(4, 0, 0)), near = VerdureGearTests.mob(h, EntityType.PIG, new Vec3(5.5, 0, 0)),
-                far = VerdureGearTests.mob(h, EntityType.PIG, new Vec3(4, 0, 6));
+        Pig mark = VerdureGearTests.mob(h, EntityTypes.PIG, new Vec3(4, 0, 0)), near = VerdureGearTests.mob(h, EntityTypes.PIG, new Vec3(5.5, 0, 0)),
+                far = VerdureGearTests.mob(h, EntityTypes.PIG, new Vec3(4, 0, 6));
         mark.hurtServer(level, level.damageSources().arrow(full, fp), 1F);
         full.discard();
         float nearHp = near.getHealth(), farHp = far.getHealth();
@@ -65,7 +66,7 @@ final class BowTests {
         AbstractArrow bolt = lastArrow(h, fp);
         h.assertTrue(bolt != null && bolt.getPierceLevel() >= 1, "the bolt pierces");
         h.assertTrue(bolt.getPersistentData().getIntOr(VerdureBows.ROOT, 0) == 3, "and carries the frozen root");
-        Pig first = VerdureGearTests.mob(h, EntityType.PIG, new Vec3(4, 0, 0)), second = VerdureGearTests.mob(h, EntityType.PIG, new Vec3(6, 0, 0));
+        Pig first = VerdureGearTests.mob(h, EntityTypes.PIG, new Vec3(4, 0, 0)), second = VerdureGearTests.mob(h, EntityTypes.PIG, new Vec3(6, 0, 0));
         first.hurtServer(level, level.damageSources().arrow(bolt, fp), 1F);
         second.hurtServer(level, level.damageSources().arrow(bolt, fp), 1F);
         bolt.discard();

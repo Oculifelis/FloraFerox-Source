@@ -122,7 +122,7 @@ public final class GunAnim {
         float s = left ? -1.0F : 1.0F;
         Vector3f p = displayMatrix(left).transformPosition(new Vector3f(this.gripTop).div(16.0F));
         pose.translate(p.x, p.y, p.z);
-        pose.mulPose(new Quaternionf().rotationXYZ((float) Math.toRadians(this.fpDisplay[3]), (float) Math.toRadians(s * this.fpDisplay[4]),
+        pose.rotate(new Quaternionf().rotationXYZ((float) Math.toRadians(this.fpDisplay[3]), (float) Math.toRadians(s * this.fpDisplay[4]),
             (float) Math.toRadians(s * this.fpDisplay[5])));
         pose.mulPose(new Matrix4f(0.0F, 0.0F, 1.0F, 0.0F, 1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F));
     }

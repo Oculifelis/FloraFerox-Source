@@ -1,0 +1,44 @@
+{
+  "category": "duskpetal",
+  "title": "Pearl Pod",
+  "subtitle": "Duskpetal family",
+  "entity": "floraferox:pearl_pod",
+  "order": 20,
+  "facts": [
+    "Bursts in a ring around itself.",
+    "Flies.",
+    "Blinks short distances.",
+    "Takes full damage only from magic."
+  ],
+  "health": 16,
+  "armor": 2,
+  "drops": [
+    {
+      "item": "minecraft:ender_pearl",
+      "chance": "35%"
+    },
+    {
+      "item": "floraferox:duskpetal_token",
+      "chance": "50%"
+    },
+    {
+      "item": "floraferox:duskpetal_seeds",
+      "chance": "30%"
+    }
+  ],
+  "stamps": [
+    {
+      "kind": "seen",
+      "label": "Seen"
+    },
+    {
+      "kind": "kill",
+      "label": "Beaten"
+    },
+    {
+      "kind": "kill",
+      "label": "Mastered",
+      "count": 10
+    }
+  ]
+}

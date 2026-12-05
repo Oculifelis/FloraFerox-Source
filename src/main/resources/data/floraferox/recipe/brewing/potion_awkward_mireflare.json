@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:brewing",
+  "input": {
+    "item": "minecraft:potion",
+    "potion_contents": {
+      "potions": "minecraft:awkward"
+    }
+  },
+  "output": {
+    "components": {
+      "minecraft:potion_contents": {
+        "potion": "floraferox:mireflare_grog"
+      }
+    },
+    "id": "minecraft:potion"
+  },
+  "reagent": {
+    "item": "floraferox:mireflare"
+  }
+}

@@ -67,7 +67,7 @@ public final class VerdureWeapons {
                         1.3F, SoundEvents.PLAYER_ATTACK_SWEEP, 1.1F, Math.round(BLADE_COOLDOWN * VerdureGear.cooldownFactor(player, DamageClass.MELEE)));
                 stack.hurtAndBreak(1, player, hand);
             }
-            player.swing(hand);
+            player.swing(hand, player.getItemInHand(hand).getInteractAnimation(), false);
             return InteractionResult.SUCCESS;
         }
 
@@ -109,7 +109,7 @@ public final class VerdureWeapons {
                 fire(player, stack, petal, 1.5F, SoundEvents.EVOKER_CAST_SPELL, 1.6F, cd);
                 stack.hurtAndBreak(1, player, hand);
             }
-            player.swing(hand);
+            player.swing(hand, player.getItemInHand(hand).getInteractAnimation(), false);
             return InteractionResult.SUCCESS;
         }
     }

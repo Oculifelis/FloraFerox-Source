@@ -1,0 +1,21 @@
+{
+  "type": "floraferox:flower_tree",
+  "shape": "star",
+  "stalk": {
+    "id": "floraferox:flower_stalk",
+    "properties": {
+      "axis": "y"
+    }
+  },
+  "petals": {
+    "id": "floraferox:bloomstar_petals"
+  },
+  "glow": {
+    "id": "floraferox:pollen_block"
+  },
+  "height": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 5,
+    "max_inclusive": 8
+  }
+}

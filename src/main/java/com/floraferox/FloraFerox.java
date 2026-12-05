@@ -14,6 +14,11 @@ public final class FloraFerox {
     public static final String MODID = "floraferox";
 
     public FloraFerox(IEventBus modBus) {
+        GrottoData.init();                               // 1.21: the deep grottoes' tables, blocks and items (section 18)
+        GrottoBlocks.init();
+        GrottoItems.init();
+        GrottoBlocks.FLUID_TYPES.register(modBus);
+        GrottoBlocks.FLUIDS.register(modBus);
         VerdureEntities.ENTITIES.register(modBus);
         Looks.ATTACHMENTS.register(modBus);
         VerdureBlocks.BLOCKS.register(modBus);

@@ -8,7 +8,6 @@
   "spawners": {
     "type": "floraferox:graft_twin",
     "weight": 8,
-    "minCount": 1,
-    "maxCount": 1
+    "count": 1
   }
 }

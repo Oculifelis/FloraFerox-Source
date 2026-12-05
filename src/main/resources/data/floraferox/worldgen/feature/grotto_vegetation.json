@@ -1,0 +1,53 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": {
+          "id": "floraferox:bloomstar"
+        },
+        "weight": 4
+      },
+      {
+        "data": {
+          "id": "floraferox:lanterncup"
+        },
+        "weight": 4
+      },
+      {
+        "data": {
+          "id": "floraferox:grotto_lily"
+        },
+        "weight": 3
+      },
+      {
+        "data": {
+          "id": "floraferox:pollen_tuft"
+        },
+        "weight": 3
+      },
+      {
+        "data": {
+          "id": "floraferox:grotto_foxglove",
+          "properties": {
+            "half": "lower"
+          }
+        },
+        "weight": 2
+      },
+      {
+        "data": {
+          "id": "minecraft:moss_carpet"
+        },
+        "weight": 6
+      },
+      {
+        "data": {
+          "id": "minecraft:short_grass"
+        },
+        "weight": 5
+      }
+    ]
+  }
+}

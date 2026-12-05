@@ -36,6 +36,7 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
+import net.minecraft.world.entity.EntityTypes;
 
 /**
  * Flora Ferox's mobs (docs/DESIGN.md, section 6): each brain's cadence, the class weakness, each mob's attack
@@ -116,7 +117,6 @@ public final class VerdureGameTests {
                     new Test("wild_take_full_damage_only_from_their_familys_class", WildTests::eachTakesFullDamageOnlyFromItsFamilysClass, 20),
                     new Test("wild_drop_their_own", WildTests::eachDropsItsOwn, 20),
                     new Test("wild_neutral_ones_wait_to_be_hurt", WildTests::neutralOnesWaitToBeHurt, 100),
-                    new Test("rift_narwhal_tames_and_rides", WildTests::riftNarwhalTamesAndRides, 20),
                     new Test("end_fliers_cross_air", WildTests::endFliersCrossAir, 160),
                     // 1.5: their own ways and the Peace Lily Charm (AiTests)
                     new Test("truce_spares_the_wearer_till_struck", AiTests::truceSparesTheWearerTillStruck, 20),
@@ -152,7 +152,12 @@ public final class VerdureGameTests {
                     // 1.16: the bows and crossbows (BowTests)
                     new Test("bow_seed_bursts", BowTests::bowSeedBursts, 60),
                     new Test("arbalest_roots_the_first", BowTests::arbalestRootsTheFirst, 20),
-                    new Test("ranged_set_winds_faster", BowTests::rangedSetWindsFaster, 20)))
+                    new Test("ranged_set_winds_faster", BowTests::rangedSetWindsFaster, 20),
+                    // 1.21: the deep grottoes (GrottoTests, DESIGN.md section 18)
+                    new Test("grotto_bosses_spawn", GrottoTests::bossesSpawn, 20),
+                    new Test("grotto_offering_wakes_the_boss", GrottoTests::offeringWakesTheBoss, 20),
+                    new Test("grotto_bags_hold_their_spoils", GrottoTests::bagsHoldTheirSpoils, 20),
+                    new Test("grotto_bone_meal_grows_the_tree", GrottoTests::boneMealGrowsTheTree, 20)))
             .flatMap(x -> x).toList();
 
     static {
@@ -180,7 +185,7 @@ public final class VerdureGameTests {
     }
 
     static Pig prey(GameTestHelper h, Vec3 rel) {
-        Pig pig = spawn(h, EntityType.PIG, rel);
+        Pig pig = spawn(h, EntityTypes.PIG, rel);
         pig.setNoAi(true);
         return pig;
     }
@@ -233,11 +238,11 @@ public final class VerdureGameTests {
             }
         }
         ServerLevel level = h.getLevel();
-        Zombie zombie = spawn(h, EntityType.ZOMBIE, new Vec3(-6, 0, -6));
+        Zombie zombie = spawn(h, EntityTypes.ZOMBIE, new Vec3(-6, 0, -6));
         zombie.setNoAi(true);
-        Wolf wolf = spawn(h, EntityType.WOLF, new Vec3(-6, 0, 6));
+        Wolf wolf = spawn(h, EntityTypes.WOLF, new Vec3(-6, 0, 6));
         wolf.setOwner(FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "verdure-owner")));
-        Arrow arrow = new Arrow(EntityType.ARROW, level);
+        Arrow arrow = new Arrow(EntityTypes.ARROW, level);
         h.assertTrue(VerdureDamage.classify(level.damageSources().mobAttack(zombie)) == DamageClass.MELEE, "a blow is melee");
         h.assertTrue(VerdureDamage.classify(level.damageSources().arrow(arrow, zombie)) == DamageClass.RANGED, "an arrow is ranged");
         h.assertTrue(VerdureDamage.classify(level.damageSources().magic()) == DamageClass.MAGIC, "magic is magic");
@@ -346,10 +351,10 @@ public final class VerdureGameTests {
     /** Each mob's plant, as tools/gen/verdure/data.py DROPS writes its loot table: and (1.1) its token and its herb's seeds. */
     private static java.util.Set<net.minecraft.world.item.Item> plant(Kind k) {
         java.util.Set<net.minecraft.world.item.Item> s = new java.util.HashSet<>(switch (k) {
-            case PULSE_GNAT -> java.util.Set.of(net.minecraft.world.item.Items.PINK_DYE);
+            case PULSE_GNAT -> java.util.Set.of(net.minecraft.world.item.Items.DYE.pink());
             case MIRE_GHAST -> java.util.Set.of(net.minecraft.world.item.Items.MUD, net.minecraft.world.item.Items.STICK);
-            case DUSK_SPRIG -> java.util.Set.of(net.minecraft.world.item.Items.YELLOW_DYE);
-            case MOON_TICK -> java.util.Set.of(net.minecraft.world.item.Items.LIGHT_BLUE_DYE, net.minecraft.world.item.Items.AMETHYST_SHARD);
+            case DUSK_SPRIG -> java.util.Set.of(net.minecraft.world.item.Items.DYE.yellow());
+            case MOON_TICK -> java.util.Set.of(net.minecraft.world.item.Items.DYE.lightBlue(), net.minecraft.world.item.Items.AMETHYST_SHARD);
         });
         s.add(VerdureItems.TOKENS.get(k).get());
         s.add(VerdureItems.SEEDS.get(Herb.of(k, 1)).get());

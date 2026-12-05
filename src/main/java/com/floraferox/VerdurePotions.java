@@ -13,7 +13,6 @@ import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.Potions;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -24,7 +23,6 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * Moonsheen's extra minions are its owner's pets hitting harder; Mire Reek' defence and movement are Resistance and
  * Speed. The burning strains add Fire Resistance; the frozen ones a third perk each.
  */
-@EventBusSubscriber(modid = FloraFerox.MODID)
 public final class VerdurePotions {
     private VerdurePotions() { }
 
@@ -84,8 +82,4 @@ public final class VerdurePotions {
         brew(Herb.MIRERIME, "mirerime_grog", e(MobEffects.RESISTANCE, 0), e(MobEffects.SPEED, 0));
     }
 
-    @SubscribeEvent
-    public static void brewing(RegisterBrewingRecipesEvent e) {
-        for (Herb h : Herb.values()) e.getBuilder().addMix(Potions.AWKWARD, VerdureItems.HERBS.get(h).get(), BREWS.get(h));
-    }
 }

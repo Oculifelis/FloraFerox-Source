@@ -1,0 +1,53 @@
+{
+  "category": "moonwisp",
+  "title": "Lantern Leech",
+  "subtitle": "Moonwisp family",
+  "entity": "floraferox:lantern_leech",
+  "order": 10,
+  "facts": [
+    "Takes full damage only from summons."
+  ],
+  "health": 24,
+  "armor": 4,
+  "drops": [
+    {
+      "item": "minecraft:glow_berries",
+      "chance": "35%"
+    },
+    {
+      "item": "floraferox:moonwisp_token",
+      "chance": "50%"
+    },
+    {
+      "item": "floraferox:moonwisp_seeds",
+      "chance": "30%"
+    },
+    {
+      "item": "floraferox:lantern_husk"
+    },
+    {
+      "item": "floraferox:moonflare_seeds"
+    },
+    {
+      "item": "floraferox:ember_graft"
+    },
+    {
+      "item": "floraferox:rime_graft"
+    }
+  ],
+  "stamps": [
+    {
+      "kind": "seen",
+      "label": "Seen"
+    },
+    {
+      "kind": "kill",
+      "label": "Beaten"
+    },
+    {
+      "kind": "kill",
+      "label": "Mastered",
+      "count": 10
+    }
+  ]
+}

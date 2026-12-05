@@ -21,9 +21,8 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 
 /**
  * The Thorn Hopper's den (Oculifelis: "give hoppers a den they spawn from bc otherwise they just everywhere"): a bramble
@@ -32,7 +31,6 @@ import net.minecraft.world.phys.AABB;
  * out of it (docs/DESIGN.md section 15.1); then it is spent for HOME_REST.
  */
 public class HopperDenBlock extends Block {
-    public static final MapCodec<HopperDenBlock> CODEC = simpleCodec(HopperDenBlock::new);
     public static final BooleanProperty SPENT = BooleanProperty.create("spent");
 
     public HopperDenBlock(Properties properties) {
@@ -40,10 +38,6 @@ public class HopperDenBlock extends Block {
         registerDefaultState(stateDefinition.any().setValue(SPENT, false));
     }
 
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
-    }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
@@ -120,18 +114,20 @@ public class HopperDenBlock extends Block {
     }
 
     /** Worldgen: the den in place of the grass it is placed on, a ring of sweet berry bushes and trodden dirt round it. */
-    public static final class DenFeature extends Feature<NoneFeatureConfiguration> {
-        public DenFeature() {
-            super(NoneFeatureConfiguration.CODEC);
+    public record DenFeature() implements Feature {
+        public static final MapCodec<DenFeature> CODEC = MapCodec.unit(DenFeature::new);
+
+        @Override
+        public MapCodec<DenFeature> codec() {
+            return CODEC;
         }
 
         @Override
-        public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
-            var level = ctx.level();
-            RandomSource r = ctx.random();
-            BlockPos ground = ctx.origin().below();
-            if (!level.getBlockState(ground).is(Blocks.GRASS_BLOCK) || !clear(level, ctx.origin())) return false;
-            level.setBlock(ctx.origin(), Blocks.AIR.defaultBlockState(), 2);           // no grass left growing out of it
+        public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource random, BlockPos origin) {
+            RandomSource r = random;
+            BlockPos ground = origin.below();
+            if (!level.getBlockState(ground).is(Blocks.GRASS_BLOCK) || !clear(level, origin)) return false;
+            level.setBlock(origin, Blocks.AIR.defaultBlockState(), 2);           // no grass left growing out of it
             level.setBlock(ground, VerdureBlocks.HOPPER_DEN.get().defaultBlockState(), 2);
             for (int i = 0; i < 14; i++) {
                 int dx = r.nextInt(7) - 3, dz = r.nextInt(7) - 3;

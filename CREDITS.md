@@ -22,7 +22,7 @@ Every donor texture below is recoloured and painted over; none ships unchanged. 
 | What | From | Licence |
 | --- | --- | --- |
 | Herbs, crops, many seeds, the Almanac, grafts, the Grafting Bench, Painterly armour and gear | Painterly Pack by Rhodox | Used with Rhodox's permission to Oculifelis; not a public licence. Credit: Rhodox |
-| Several seeds, the token, amulet, trophies and pellets | Unused Textures by Malcolm Riley (github.com/malcolmriley/unused-textures) | CC BY 4.0, modified |
+| Several seeds, the token, amulet, trophies, pellets, the Tuberhorn horn and the Snaremaw fang | Unused Textures by Malcolm Riley (github.com/malcolmriley/unused-textures) | CC BY 4.0, modified |
 | `mu_*` armour (jade, topaz, aquamarine, ruby) | Mythic Upgrades by TriQue06 (github.com/TriQue06/mythic-upgrades-1.20.x) | MIT |
 | `rune_*` armour | cleannrooster Free Asset Repository (github.com/cleannrooster/forg-cleannrooster-assets) | MIT |
 | `na_*` armour | Nature's Aura by Ellpeck (github.com/Ellpeck/NaturesAura) | MIT |

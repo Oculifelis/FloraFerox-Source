@@ -1,15 +1,15 @@
 package com.floraferox.client.render;
 
 import com.floraferox.Seedshot;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.ColorTargetState;
-import com.mojang.blaze3d.pipeline.DepthStencilState;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.platform.CompareOp;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.renderpearl.api.vertex.VertexFormat;
 import com.mojang.math.Axis;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -27,6 +27,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
+import net.minecraft.client.renderer.BindGroupLayouts;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 
 /**
  * Flora Ferox's shots drawn as glowing effects instead of flat item sprites, ported from Ultima Ratio's projectile looks
@@ -57,11 +59,11 @@ public class ShotFxRenderer extends EntityRenderer<Seedshot, ShotFxRenderer.Stat
         .withShaderDefine("EMISSIVE")
         .withShaderDefine("NO_OVERLAY")
         .withShaderDefine("NO_CARDINAL_LIGHTING")
-        .withSampler("Sampler0")
+        .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
         .withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))
         .withCull(false)
-        .withVertexFormat(DefaultVertexFormat.ENTITY, VertexFormat.Mode.QUADS)
-        .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
+        .withVertexBinding(0, DefaultVertexFormat.ENTITY).withPrimitiveTopology(PrimitiveTopology.QUADS)
+        .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
         .build();
 
     private static final Map<Identifier, RenderType> TYPES = new ConcurrentHashMap<>();
@@ -147,10 +149,10 @@ public class ShotFxRenderer extends EntityRenderer<Seedshot, ShotFxRenderer.Stat
         this.billboard(pose, collector, camera, tex("halo"), l.size * 2.2F, argb(70, l.color), 0.0F);
         pose.pushPose();
         Vec3 v = s.velocity.lengthSqr() < 1.0E-6 ? new Vec3(0, 0, 1) : s.velocity.normalize();
-        pose.mulPose(Axis.YP.rotationDegrees((float) Math.toDegrees(Math.atan2(v.x, v.z))));
-        pose.mulPose(Axis.XP.rotationDegrees((float) -Math.toDegrees(Math.atan2(v.y, Math.sqrt(v.x * v.x + v.z * v.z)))));
+        pose.rotate(Axis.YP.rotationDegrees((float) Math.toDegrees(Math.atan2(v.x, v.z))));
+        pose.rotate(Axis.XP.rotationDegrees((float) -Math.toDegrees(Math.atan2(v.y, Math.sqrt(v.x * v.x + v.z * v.z)))));
         // tilted up off the flight line so the shooter, behind it, sees its face rather than its edge
-        pose.mulPose(Axis.XP.rotationDegrees(-28.0F));
+        pose.rotate(Axis.XP.rotationDegrees(-28.0F));
         // the sweep plays over the first four ticks, then the full crescent holds (frame 3) with a faint shimmer
         int f = s.age < 4.0F ? (int) s.age : 3;
         float v0 = f / (float) FRAMES, v1 = (f + 1) / (float) FRAMES;
@@ -227,7 +229,7 @@ public class ShotFxRenderer extends EntityRenderer<Seedshot, ShotFxRenderer.Stat
         float r = l.size * 1.25F;
         if (side == null) {                                    // flying straight at the eye (or still): face on
             pose.pushPose();
-            pose.mulPose(camera.orientation);
+            pose.rotate(camera.orientation);
             collector.submitCustomGeometry(pose, glow(tex("seed_glow")), (p, b) -> quad(b, p, r, argb(255, l.color)));
             collector.submitCustomGeometry(pose, vein, (p, b) -> quad(b, p, r, argb(veinA, l.color2)));
             pose.popPose();
@@ -310,9 +312,9 @@ public class ShotFxRenderer extends EntityRenderer<Seedshot, ShotFxRenderer.Stat
 
     private void billboard(PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera, Identifier tex, float r, int argb, float roll) {
         pose.pushPose();
-        pose.mulPose(camera.orientation);
+        pose.rotate(camera.orientation);
         if (roll != 0.0F) {
-            pose.mulPose(Axis.ZP.rotationDegrees(roll));
+            pose.rotate(Axis.ZP.rotationDegrees(roll));
         }
         collector.submitCustomGeometry(pose, glow(tex), (p, b) -> {
             v(b, p, -r, -r, 0, 0, 1, argb);

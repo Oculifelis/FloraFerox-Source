@@ -1,0 +1,20 @@
+{
+  "loader": "forge:separate_transforms",
+  "textures": {
+    "particle": "floraferox:item/moonflare_whip"
+  },
+  "base": {
+    "parent": "floraferox:item/moonflare_whip_grip"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "floraferox:item/moonflare_whip_gui"
+    },
+    "ground": {
+      "parent": "floraferox:item/moonflare_whip_gui"
+    },
+    "fixed": {
+      "parent": "floraferox:item/moonflare_whip_gui"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "floraferox:leafguard_cowl"
+    },
+    {
+      "item": "floraferox:moonflare"
+    },
+    {
+      "item": "floraferox:moonflare"
+    },
+    {
+      "item": "floraferox:ember_graft"
+    },
+    {
+      "tag": "floraferox:trophies/lunar"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "item": "floraferox:emberbark_cowl"
+  }
+}

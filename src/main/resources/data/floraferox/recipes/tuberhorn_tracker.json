@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "minecraft:compass"
+    },
+    "T": {
+      "item": "floraferox:mirecap_token"
+    },
+    "P": {
+      "item": "floraferox:coil_yam"
+    }
+  },
+  "pattern": [
+    " P ",
+    "TCT",
+    " P "
+  ],
+  "result": {
+    "count": 1,
+    "item": "floraferox:tuberhorn_tracker"
+  }
+}

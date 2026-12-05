@@ -1,0 +1,53 @@
+{
+  "category": "pulseroot",
+  "title": "Burr Crawler",
+  "subtitle": "Pulseroot family",
+  "entity": "floraferox:burr_crawler",
+  "order": 10,
+  "facts": [
+    "Takes full damage only from ranged weapons."
+  ],
+  "health": 24,
+  "armor": 4,
+  "drops": [
+    {
+      "item": "minecraft:wheat_seeds",
+      "chance": "40%"
+    },
+    {
+      "item": "floraferox:pulseroot_token",
+      "chance": "50%"
+    },
+    {
+      "item": "floraferox:pulseroot_seeds",
+      "chance": "30%"
+    },
+    {
+      "item": "floraferox:hookburr"
+    },
+    {
+      "item": "floraferox:pulseflare_seeds"
+    },
+    {
+      "item": "floraferox:ember_graft"
+    },
+    {
+      "item": "floraferox:rime_graft"
+    }
+  ],
+  "stamps": [
+    {
+      "kind": "seen",
+      "label": "Seen"
+    },
+    {
+      "kind": "kill",
+      "label": "Beaten"
+    },
+    {
+      "kind": "kill",
+      "label": "Mastered",
+      "count": 10
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=lower": {
+      "model": "floraferox:block/grotto_foxglove_bottom"
+    },
+    "half=upper": {
+      "model": "floraferox:block/grotto_foxglove_top"
+    }
+  }
+}

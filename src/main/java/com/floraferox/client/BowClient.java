@@ -2,7 +2,6 @@ package com.floraferox.client;
 
 import com.floraferox.FloraFerox;
 import com.floraferox.VerdureBows;
-import com.floraferox.VerdureItems;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -10,12 +9,11 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
-import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.client.event.ComputeFovModifierEvent;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 
 /**
  * 1.16: what vanilla only does for its own bow and crossbow (it checks the item itself): a drawn bow zooms the view in,
@@ -25,16 +23,13 @@ import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsE
 public final class BowClient {
     private BowClient() { }
 
-    @SubscribeEvent
-    public static void extensions(RegisterClientExtensionsEvent e) {
-        IClientItemExtensions hold = new IClientItemExtensions() {
-            @Override
-            public HumanoidModel.ArmPose getArmPose(LivingEntity entity, InteractionHand hand, ItemStack stack) {
-                return !entity.swinging && CrossbowItem.isCharged(stack) ? HumanoidModel.ArmPose.CROSSBOW_HOLD : null;
-            }
-        };
-        VerdureItems.CROSSBOWS.values().forEach(i -> e.registerItem(hold, i.get()));
-    }
+    /** A loaded arbalest's hold; 1.20.1 has no client-extension event, Arbalest.initializeClient hands this out. */
+    public static final IClientItemExtensions HOLD = new IClientItemExtensions() {
+        @Override
+        public HumanoidModel.ArmPose getArmPose(LivingEntity entity, InteractionHand hand, ItemStack stack) {
+            return !entity.swinging && CrossbowItem.isCharged(stack) ? HumanoidModel.ArmPose.CROSSBOW_HOLD : null;
+        }
+    };
 
     @SubscribeEvent
     public static void fov(ComputeFovModifierEvent e) {

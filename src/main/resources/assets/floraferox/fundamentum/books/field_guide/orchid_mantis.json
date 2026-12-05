@@ -1,0 +1,53 @@
+{
+  "category": "moonwisp",
+  "title": "Orchid Mantis",
+  "subtitle": "Moonwisp family",
+  "entity": "floraferox:orchid_mantis",
+  "order": 10,
+  "facts": [
+    "Takes full damage only from summons."
+  ],
+  "health": 24,
+  "armor": 4,
+  "drops": [
+    {
+      "item": "minecraft:white_dye",
+      "chance": "30%"
+    },
+    {
+      "item": "floraferox:moonwisp_token",
+      "chance": "50%"
+    },
+    {
+      "item": "floraferox:moonwisp_seeds",
+      "chance": "30%"
+    },
+    {
+      "item": "floraferox:orchid_blade"
+    },
+    {
+      "item": "floraferox:moonflare_seeds"
+    },
+    {
+      "item": "floraferox:ember_graft"
+    },
+    {
+      "item": "floraferox:rime_graft"
+    }
+  ],
+  "stamps": [
+    {
+      "kind": "seen",
+      "label": "Seen"
+    },
+    {
+      "kind": "kill",
+      "label": "Beaten"
+    },
+    {
+      "kind": "kill",
+      "label": "Mastered",
+      "count": 10
+    }
+  ]
+}

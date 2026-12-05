@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "floraferox:moonwisp_token"
+    },
+    {
+      "item": "floraferox:bog_sundew"
+    },
+    {
+      "item": "floraferox:bog_reed"
+    },
+    {
+      "item": "floraferox:pitcher_sprout"
+    },
+    {
+      "item": "minecraft:slime_ball"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "item": "floraferox:bog_offering"
+  }
+}

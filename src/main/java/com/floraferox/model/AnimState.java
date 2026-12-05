@@ -27,6 +27,8 @@ public final class AnimState {
     public float lookYaw, lookPitch;
     /** A boss's phase, 1..3 (the Crimson Behemoth's growths show by it); 0 when it has none. */
     public int stage;
+    /** Progress of the hurt flinch and the death fall, 0..1, or -1 when not playing (generic baked mobs). */
+    public float hurt = -1f, death = -1f;
 
     public static final int FLAG_TAMED = 1;
     public static final int FLAG_SITTING = 2;
@@ -46,6 +48,7 @@ public final class AnimState {
         mode = flags = stage = 0;
         clocks[0] = clocks[1] = clocks[2] = clocks[3] = -1f;
         glow = 1f;
+        hurt = death = -1f;
         return this;
     }
 }

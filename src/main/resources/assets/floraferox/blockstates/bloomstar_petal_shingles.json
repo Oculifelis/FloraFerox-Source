@@ -1,0 +1,24 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "floraferox:block/bloomstar_petal_shingles"
+      },
+      {
+        "model": "floraferox:block/bloomstar_petal_shingles_2"
+      },
+      {
+        "model": "floraferox:block/bloomstar_petal_shingles_3"
+      },
+      {
+        "model": "floraferox:block/bloomstar_petal_shingles_4"
+      },
+      {
+        "model": "floraferox:block/bloomstar_petal_shingles_5"
+      },
+      {
+        "model": "floraferox:block/bloomstar_petal_shingles_6"
+      }
+    ]
+  }
+}

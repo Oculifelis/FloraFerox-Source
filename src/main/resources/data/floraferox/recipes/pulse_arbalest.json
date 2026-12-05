@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "H": {
+      "item": "floraferox:pulseroot"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "S": {
+      "item": "minecraft:string"
+    },
+    "K": {
+      "item": "minecraft:tripwire_hook"
+    },
+    "T": {
+      "item": "floraferox:pulseroot_token"
+    }
+  },
+  "pattern": [
+    "HIH",
+    "SKS",
+    " T "
+  ],
+  "result": {
+    "count": 1,
+    "item": "floraferox:pulse_arbalest"
+  }
+}

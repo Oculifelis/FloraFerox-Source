@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "floraferox:duskpetal_token"
+    },
+    {
+      "item": "floraferox:bloomstar"
+    },
+    {
+      "item": "floraferox:lanterncup"
+    },
+    {
+      "item": "floraferox:grotto_lily"
+    },
+    {
+      "item": "floraferox:pollen_tuft"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "item": "floraferox:blossom_offering"
+  }
+}

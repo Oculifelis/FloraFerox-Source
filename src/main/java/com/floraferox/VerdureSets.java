@@ -28,19 +28,17 @@ import net.minecraft.world.item.BoneMealItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.level.BlockDropsEvent;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.TickEvent;
 
 /**
  * 1.12, every class helmet's own set effect, on top of the class bonus the sets already give (VerdureGear). Oculifelis:
@@ -65,7 +63,7 @@ public final class VerdureSets {
 
     private static final String PHOENIX_READY = FloraFerox.MODID + ":phoenix_ready", AEGIS_READY = FloraFerox.MODID + ":aegis_ready",
             HIBERNATE_READY = FloraFerox.MODID + ":hibernate_ready", FLASH_READY = FloraFerox.MODID + ":flash_ready";
-    private static final net.minecraft.resources.Identifier ROOTED = FloraFerox.id("rootbound");
+    private static final UUID ROOTED = java.util.UUID.nameUUIDFromBytes("floraferox:rootbound".getBytes(java.nio.charset.StandardCharsets.UTF_8));   // 1.20.1: modifiers are keyed by UUID
 
     /** A sprinter's trail (Pollen Trail, Cinderstep): where they ran and when each spot fades. */
     record Spot(Vec3 at, long until) { }
@@ -73,7 +71,7 @@ public final class VerdureSets {
     private static final Map<UUID, Deque<Spot>> TRAILS = new ConcurrentHashMap<>();
 
     static boolean ready(Player p, String key) {
-        return p.level().getGameTime() >= p.getPersistentData().getLongOr(key, 0L);
+        return p.level().getGameTime() >= NbtOr.longOr(p.getPersistentData(), key, 0L);
     }
 
     static void spend(Player p, String key, int ticks) {
@@ -83,7 +81,7 @@ public final class VerdureSets {
     // ---- being hurt -------------------------------------------------------------------------------------------------
     /** After VerdureGear's own handler (fire proofing, class bonuses), so a cancelled blow does nothing here. */
     @SubscribeEvent(priority = EventPriority.LOW)
-    public static void incoming(LivingIncomingDamageEvent e) {
+    public static void incoming(LivingHurtEvent e) {
         if (e.isCanceled() || !(e.getEntity() instanceof Player p) || !(p.level() instanceof ServerLevel level)) return;
         Herb s = VerdureGear.set(p);
         if (s == null) return;
@@ -103,14 +101,14 @@ public final class VerdureSets {
                 if (source.getEntity() instanceof LivingEntity && ready(p, FLASH_READY) && p.getRandom().nextFloat() < FLASH_CHANCE) {
                     spend(p, FLASH_READY, FLASH_COOLDOWN);
                     for (LivingEntity foe : near(p, FLASH_RADIUS)) {
-                        foe.igniteForSeconds(3F);
+                        foe.setSecondsOnFire(3);
                         Vec3 away = foe.position().subtract(p.position()).normalize();
                         foe.push(away.x * 1.1, 0.35, away.z * 1.1);
                         foe.hurtMarked = true;
                     }
                     burst(level, p, ParticleTypes.FLAME, 40, 1.6);
                     level.sendParticles(ParticleTypes.EXPLOSION, p.getX(), p.getY(0.5), p.getZ(), 1, 0, 0, 0, 0);
-                    level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.6F, 1.4F);
+                    level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 0.6F, 1.4F);
                 }
             }
             case PULSERIME -> {
@@ -124,9 +122,9 @@ public final class VerdureSets {
             case MOONRIME -> {
                 if (p.getHealth() - amount < HIBERNATE_BELOW && ready(p, HIBERNATE_READY)) {
                     spend(p, HIBERNATE_READY, HIBERNATE_COOLDOWN);
-                    p.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, HIBERNATE_TICKS, 4));
+                    p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, HIBERNATE_TICKS, 4));
                     p.addEffect(new MobEffectInstance(MobEffects.REGENERATION, HIBERNATE_TICKS, 2));
-                    p.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, HIBERNATE_TICKS, 6));
+                    p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, HIBERNATE_TICKS, 6));
                     p.setTicksFrozen(p.getTicksRequiredToFreeze());
                     burst(level, p, ParticleTypes.SNOWFLAKE, 40, 0.6);
                     level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.POWDER_SNOW_PLACE, SoundSource.PLAYERS, 1.0F, 0.7F);
@@ -153,7 +151,7 @@ public final class VerdureSets {
         p.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 200, 0));
         p.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 1));
         for (LivingEntity foe : near(p, PHOENIX_RADIUS)) {
-            foe.igniteForSeconds(5F);
+            foe.setSecondsOnFire(5);
             Vec3 away = foe.position().subtract(p.position()).normalize();
             foe.push(away.x * 1.4, 0.5, away.z * 1.4);
             foe.hurtMarked = true;
@@ -165,8 +163,9 @@ public final class VerdureSets {
 
     // ---- every few ticks --------------------------------------------------------------------------------------------
     @SubscribeEvent
-    public static void tick(PlayerTickEvent.Post e) {
-        Player p = e.getEntity();
+    public static void tick(TickEvent.PlayerTickEvent e) {
+        if (e.phase != TickEvent.Phase.END) return;
+        Player p = e.player;
         if (!(p.level() instanceof ServerLevel level)) return;
         Herb s = VerdureGear.set(p);
         rootbound(p, s == Herb.MOONWISP && p.isShiftKeyDown());
@@ -177,7 +176,7 @@ public final class VerdureSets {
         long now = level.getGameTime();
         switch (s) {
             case DUSKPETAL -> {
-                if (p.tickCount % SUN_INTERVAL == 0 && level.isBrightOutside() && level.canSeeSky(p.blockPosition().above())) {
+                if (p.tickCount % SUN_INTERVAL == 0 && level.isDay() && level.canSeeSky(p.blockPosition().above())) {
                     boolean still = p.getDeltaMovement().horizontalDistanceSqr() < 1.0E-4;
                     p.heal(still ? SUN_HEAL_STILL : SUN_HEAL);
                     level.sendParticles(ParticleTypes.HAPPY_VILLAGER, p.getX(), p.getY(1.0), p.getZ(), still ? 3 : 1, 0.3, 0.3, 0.3, 0);
@@ -202,7 +201,7 @@ public final class VerdureSets {
         var kb = p.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
         if (kb == null) return;
         boolean has = kb.getModifier(ROOTED) != null;
-        if (on && !has) kb.addTransientModifier(new AttributeModifier(ROOTED, 1.0, AttributeModifier.Operation.ADD_VALUE));
+        if (on && !has) kb.addTransientModifier(new AttributeModifier(ROOTED, "floraferox:rootbound", 1.0, AttributeModifier.Operation.ADDITION));
         else if (!on && has) kb.removeModifier(ROOTED);
         if (on && p.tickCount % 10 == 0 && p.level() instanceof ServerLevel level) {
             level.sendParticles(ParticleTypes.COMPOSTER, p.getX(), p.getY() + 0.1, p.getZ(), 3, 0.4, 0.05, 0.4, 0);
@@ -220,9 +219,9 @@ public final class VerdureSets {
             level.sendParticles(look, spot.at.x, spot.at.y + 0.15, spot.at.z, 1, 0.25, 0.05, 0.25, 0);
             for (LivingEntity foe : level.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(spot.at, spot.at).inflate(TRAIL_RADIUS),
                     x -> x instanceof Enemy && x.isAlive())) {
-                if (embers) foe.igniteForSeconds(3F);
+                if (embers) foe.setSecondsOnFire(3);
                 else {
-                    foe.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1), p);
+                    foe.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1), p);
                     foe.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0), p);
                 }
             }
@@ -257,7 +256,7 @@ public final class VerdureSets {
 
     /** Rimebark Visor: hostiles near you slow, and shots flying at you lose speed. */
     static void permafrost(Player p, ServerLevel level) {
-        for (LivingEntity foe : near(p, PERMAFROST_RADIUS)) foe.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 20, 0), p);
+        for (LivingEntity foe : near(p, PERMAFROST_RADIUS)) foe.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 0), p);
         for (Projectile shot : level.getEntitiesOfClass(Projectile.class, p.getBoundingBox().inflate(PERMAFROST_RADIUS),
                 x -> x.getOwner() != p && !x.onGround())) {
             shot.setDeltaMovement(shot.getDeltaMovement().scale(PERMAFROST_SHOT_SLOW));
@@ -266,26 +265,53 @@ public final class VerdureSets {
     }
 
     // ---- what you mine ----------------------------------------------------------------------------------------------
-    /** Emberbark Cowl: Smelter's Touch, blocks you break drop what a furnace would make of them. */
-    @SubscribeEvent
-    public static void drops(BlockDropsEvent e) {
-        if (!(e.getBreaker() instanceof Player p) || VerdureGear.set(p) != Herb.MOONFLARE) return;
-        ServerLevel level = e.getLevel();
-        boolean smelted = false;
-        for (var drop : e.getDrops()) {
-            ItemStack out = smelt(level, drop.getItem());
-            if (!out.isEmpty()) {
-                drop.setItem(out);
-                smelted = true;
-            }
+    /**
+     * Emberbark Cowl: Smelter's Touch, blocks you break drop what a furnace would make of them. 1.20.1: a global loot
+     * modifier on block loot (data/forge/loot_modifiers), where 26.1 edits the drops in BlockDropsEvent.
+     */
+    public static final net.minecraftforge.registries.DeferredRegister<com.mojang.serialization.Codec<? extends net.minecraftforge.common.loot.IGlobalLootModifier>> LOOT_MODIFIERS =
+            net.minecraftforge.registries.DeferredRegister.create(net.minecraftforge.registries.ForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, FloraFerox.MODID);
+    public static final net.minecraftforge.registries.RegistryObject<com.mojang.serialization.Codec<SmeltDrops>> SMELTERS_TOUCH =
+            LOOT_MODIFIERS.register("smelters_touch", () -> SmeltDrops.CODEC);
+
+    public static final class SmeltDrops extends net.minecraftforge.common.loot.LootModifier {
+        static final com.mojang.serialization.Codec<SmeltDrops> CODEC =
+                com.mojang.serialization.codecs.RecordCodecBuilder.create(i -> codecStart(i).apply(i, SmeltDrops::new));
+
+        public SmeltDrops(net.minecraft.world.level.storage.loot.predicates.LootItemCondition[] conditions) {
+            super(conditions);
         }
-        if (smelted) level.sendParticles(ParticleTypes.FLAME, e.getPos().getX() + 0.5, e.getPos().getY() + 0.5, e.getPos().getZ() + 0.5, 6, 0.3, 0.3, 0.3, 0.01);
+
+        @Override
+        protected it.unimi.dsi.fastutil.objects.ObjectArrayList<ItemStack> doApply(it.unimi.dsi.fastutil.objects.ObjectArrayList<ItemStack> loot,
+                net.minecraft.world.level.storage.loot.LootContext ctx) {
+            if (!ctx.hasParam(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_STATE)
+                    || !(ctx.getParamOrNull(net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY) instanceof Player p)
+                    || VerdureGear.set(p) != Herb.MOONFLARE) return loot;
+            ServerLevel level = ctx.getLevel();
+            boolean smelted = false;
+            for (int i = 0; i < loot.size(); i++) {
+                ItemStack out = smelt(level, loot.get(i));
+                if (!out.isEmpty()) {
+                    loot.set(i, out);
+                    smelted = true;
+                }
+            }
+            Vec3 at = ctx.getParamOrNull(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN);
+            if (smelted && at != null) level.sendParticles(ParticleTypes.FLAME, at.x, at.y, at.z, 6, 0.3, 0.3, 0.3, 0.01);
+            return loot;
+        }
+
+        @Override
+        public com.mojang.serialization.Codec<? extends net.minecraftforge.common.loot.IGlobalLootModifier> codec() {
+            return SMELTERS_TOUCH.get();
+        }
     }
 
     static ItemStack smelt(ServerLevel level, ItemStack in) {
-        SingleRecipeInput input = new SingleRecipeInput(in);
-        return level.recipeAccess().getRecipeFor(RecipeType.SMELTING, input, level)
-                .map(h -> h.value().assemble(input).copyWithCount(in.getCount()))
+        net.minecraft.world.SimpleContainer input = new net.minecraft.world.SimpleContainer(in);
+        return level.getRecipeManager().getRecipeFor(RecipeType.SMELTING, input, level)
+                .map(r -> r.assemble(input, level.registryAccess()).copyWithCount(in.getCount()))
                 .orElse(ItemStack.EMPTY);
     }
 

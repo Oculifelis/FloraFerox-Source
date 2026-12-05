@@ -17,11 +17,16 @@ public class GraftingMenu extends ItemCombinerMenu {
     }
 
     public GraftingMenu(int id, Inventory inventory, ContainerLevelAccess access) {
-        super(VerdureBlocks.GRAFTING_MENU.get(), id, inventory, access, ItemCombinerMenuSlotDefinition.create()
+        super(VerdureBlocks.GRAFTING_MENU.get(), id, inventory, access);
+    }
+
+    @Override
+    protected ItemCombinerMenuSlotDefinition createInputSlotDefinitions() {
+        return ItemCombinerMenuSlotDefinition.create()
                 .withSlot(0, 27, 47, s -> true)
                 .withSlot(1, 76, 47, s -> true)
                 .withResultSlot(2, 134, 47)
-                .build());
+                .build();
     }
 
     @Override
@@ -31,7 +36,7 @@ public class GraftingMenu extends ItemCombinerMenu {
 
     @Override
     protected void onTake(Player player, ItemStack carried) {
-        carried.onCraftedBy(player, carried.getCount());
+        carried.onCraftedBy(player.level(), player, carried.getCount());
         inputSlots.removeItem(0, 1);
         inputSlots.removeItem(1, 1);
         access.execute((level, pos) -> level.playSound(null, pos, SoundEvents.COMPOSTER_FILL_SUCCESS, SoundSource.BLOCKS, 1F, 1.2F));

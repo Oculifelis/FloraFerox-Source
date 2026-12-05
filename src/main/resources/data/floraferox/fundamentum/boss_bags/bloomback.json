@@ -1,0 +1,8 @@
+{
+  "entities": [
+    "floraferox:bloomback"
+  ],
+  "loot_table": "floraferox:entities/bloomback",
+  "xp": true,
+  "own_seconds": 60
+}

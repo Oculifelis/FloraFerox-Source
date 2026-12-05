@@ -12,18 +12,16 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.util.Mth;
-import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.entity.HumanoidArm;
-import net.neoforged.fml.common.asm.enumextension.EnumProxy;
-import net.neoforged.neoforge.client.IArmPoseTransformer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraftforge.client.IArmPoseTransformer;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * 1.11, a seed gun's hold and kick, read from assets/floraferox/gun_anim/&lt;gun&gt;.json (tools/gen, art.gun_anim), a
@@ -31,13 +29,23 @@ import org.jspecify.annotations.Nullable;
  * UR guns have kinda"). Each shot turns the gun muzzle-up about its grip and slides it back along the barrel, snapping
  * in over kick_ticks and settling (quartic) over recover_ticks; in first person the kick is put on the hand, so the arm
  * Fundamentum draws on the grip (FirstPersonHands, "gun") recoils with it. In third person the gun is held one handed
- * ({@link #PISTOL}, Fundamentum's pistol hold) and the arm rises arm_rise degrees with the kick.
+ * ({@link #pistol()}, Fundamentum's pistol hold) and the arm rises arm_rise degrees with the kick.
  */
 public final class GunAnim {
-    /** The third-person arm's kick, 0 to arm_rise degrees, set on the local player's render state (GunHandling). */
-    public static final ContextKey<Float> ARM_KICK = new ContextKey<>(FloraFerox.id("gun_arm_kick"));
-    /** One arm up along the head's look, the other hand free; the arm kicks up with each shot. */
-    public static final EnumProxy<HumanoidModel.ArmPose> PISTOL = new EnumProxy<>(HumanoidModel.ArmPose.class, false, false, (IArmPoseTransformer) GunAnim::pistol);
+    /**
+     * One arm up along the head's look, the other hand free; the arm kicks up with each shot. 1.20.1: Forge extends the
+     * enum at runtime, made on first use.
+     */
+    private static volatile HumanoidModel.ArmPose pistolPose;
+
+    public static HumanoidModel.ArmPose pistol() {
+        if (pistolPose == null) {
+            synchronized (GunAnim.class) {
+                if (pistolPose == null) pistolPose = HumanoidModel.ArmPose.create("FLORAFEROX_PISTOL", false, (IArmPoseTransformer) GunAnim::pistol);
+            }
+        }
+        return pistolPose;
+    }
 
     private static final Map<String, Optional<GunAnim>> CACHE = new ConcurrentHashMap<>();
 
@@ -111,7 +119,7 @@ public final class GunAnim {
             .translate(-this.grip.x / 16.0F, -this.grip.y / 16.0F, -this.grip.z / 16.0F)
             .translate(-this.kick * a / 16.0F, 0.0F, 0.0F);
         Matrix4f inv = new Matrix4f(m).invert();
-        pose.mulPose(m.mul(k).mul(inv));
+        pose.mulPoseMatrix(m.mul(k).mul(inv));
     }
 
     /**
@@ -124,7 +132,7 @@ public final class GunAnim {
         pose.translate(p.x, p.y, p.z);
         pose.mulPose(new Quaternionf().rotationXYZ((float) Math.toRadians(this.fpDisplay[3]), (float) Math.toRadians(s * this.fpDisplay[4]),
             (float) Math.toRadians(s * this.fpDisplay[5])));
-        pose.mulPose(new Matrix4f(0.0F, 0.0F, 1.0F, 0.0F, 1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F));
+        pose.mulPoseMatrix(new Matrix4f(0.0F, 0.0F, 1.0F, 0.0F, 1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F));
     }
 
     /** The model's first-person display transform, as ItemTransform.apply makes it, with the -0.5 centring. */
@@ -139,9 +147,9 @@ public final class GunAnim {
     }
 
     /** Fundamentum's pistol hold (one arm along the look) with the shot's kick lifting it. */
-    private static void pistol(HumanoidModel<?> model, HumanoidRenderState state, HumanoidArm arm) {
+    private static void pistol(HumanoidModel<?> model, LivingEntity entity, HumanoidArm arm) {
         ModelPart a = arm == HumanoidArm.RIGHT ? model.rightArm : model.leftArm;
-        Float kick = state.getRenderData(ARM_KICK);
+        Float kick = GunHandling.armKick(entity);
         a.xRot = model.head.xRot - Mth.HALF_PI - (kick == null ? 0.0F : kick * Mth.DEG_TO_RAD);
         a.yRot = model.head.yRot + (arm == HumanoidArm.RIGHT ? -0.08F : 0.08F);
         a.zRot = 0.0F;

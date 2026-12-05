@@ -761,8 +761,11 @@
           "texture": "#0"
         }
       },
-      "light_emission": 15,
-      "shade": false
+      "shade": false,
+      "forge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
     },
     {
       "from": [
@@ -1770,5 +1773,19 @@
       ]
     }
   },
-  "gui_light": "front"
+  "gui_light": "front",
+  "overrides": [
+    {
+      "predicate": {
+        "floraferox:enchanted": 1
+      },
+      "model": "floraferox:item/scorch_spitter_enchanted"
+    },
+    {
+      "predicate": {
+        "floraferox:sight": 1
+      },
+      "model": "floraferox:item/scorch_spitter_sight"
+    }
+  ]
 }

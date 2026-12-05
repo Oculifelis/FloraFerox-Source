@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "T": {
+      "item": "minecraft:rose_bush"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "R": {
+      "item": "minecraft:hanging_roots"
+    }
+  },
+  "pattern": [
+    "  T",
+    " S ",
+    "R  "
+  ],
+  "result": {
+    "count": 1,
+    "item": "floraferox:thorn_javelin"
+  }
+}

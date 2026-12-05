@@ -1,0 +1,26 @@
+{
+  "variants": {
+    "stage=0": [
+      {
+        "model": "floraferox:block/yam_sapling"
+      },
+      {
+        "model": "floraferox:block/yam_sapling_2"
+      },
+      {
+        "model": "floraferox:block/yam_sapling_3"
+      }
+    ],
+    "stage=1": [
+      {
+        "model": "floraferox:block/yam_sapling"
+      },
+      {
+        "model": "floraferox:block/yam_sapling_2"
+      },
+      {
+        "model": "floraferox:block/yam_sapling_3"
+      }
+    ]
+  }
+}

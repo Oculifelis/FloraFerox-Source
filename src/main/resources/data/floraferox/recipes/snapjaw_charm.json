@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "floraferox:dusk_charm"
+    },
+    {
+      "item": "floraferox:snapjaw_petal"
+    },
+    {
+      "item": "floraferox:snapjaw_petal"
+    },
+    {
+      "item": "floraferox:snapjaw_petal"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "item": "floraferox:snapjaw_charm"
+  }
+}

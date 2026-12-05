@@ -1,0 +1,52 @@
+{
+  "category": "pulseroot",
+  "title": "Thorn Matriarch",
+  "subtitle": "Boss of the Pulseroot family",
+  "entity": "floraferox:thorn_matriarch",
+  "order": 100,
+  "facts": [
+    "Leaps at its prey and bites on landing.",
+    "Spawns by day under open sky.",
+    "Takes full damage only from ranged weapons."
+  ],
+  "health": 300,
+  "armor": 6,
+  "drops": [
+    {
+      "item": "floraferox:royal_thorns"
+    },
+    {
+      "item": "minecraft:sweet_berries"
+    },
+    {
+      "item": "minecraft:rose_bush"
+    },
+    {
+      "item": "floraferox:pulseroot_token"
+    },
+    {
+      "item": "floraferox:pulseroot_seeds"
+    },
+    {
+      "item": "floraferox:ember_graft"
+    },
+    {
+      "item": "floraferox:rime_graft"
+    }
+  ],
+  "stamps": [
+    {
+      "kind": "seen",
+      "label": "Seen"
+    },
+    {
+      "kind": "kill",
+      "label": "Beaten"
+    },
+    {
+      "kind": "kill",
+      "label": "Mastered",
+      "count": 3
+    }
+  ]
+}

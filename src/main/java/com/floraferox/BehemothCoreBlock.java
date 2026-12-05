@@ -1,7 +1,6 @@
 package com.floraferox;
 
 import com.floraferox.VerdureRules.Wild;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -9,7 +8,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -25,7 +24,6 @@ import net.minecraft.world.phys.AABB;
  * Offering wakes. Woken, it is spent and the dome is gone; MOUND_REGROW later it regrows, unless its Behemoth still lives.
  */
 public class BehemothCoreBlock extends Block {
-    public static final MapCodec<BehemothCoreBlock> CODEC = simpleCodec(BehemothCoreBlock::new);
     public static final BooleanProperty SPENT = BooleanProperty.create("spent");
     /** The dome round the core: this wide and this high. */
     public static final double DOME_RADIUS = 4.5, DOME_HEIGHT = 4.0;
@@ -33,11 +31,6 @@ public class BehemothCoreBlock extends Block {
     public BehemothCoreBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(SPENT, false));
-    }
-
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
     }
 
     @Override
@@ -51,7 +44,7 @@ public class BehemothCoreBlock extends Block {
         if (!(s.getBlock() instanceof BehemothCoreBlock) || s.getValue(SPENT)) return null;
         clear(level, pos);
         level.setBlock(pos, s.setValue(SPENT, true), Block.UPDATE_ALL);
-        var b = VerdureEntities.wild(Wild.CRIMSON_BEHEMOTH).spawn(level, pos.above(), EntitySpawnReason.TRIGGERED);
+        var b = VerdureEntities.wild(Wild.CRIMSON_BEHEMOTH).spawn(level, pos.above(), MobSpawnType.TRIGGERED);
         if (!(b instanceof CrimsonBehemoth boss)) return null;
         VerdureLooks.Look l = look == null ? null : Looks.ofKind("crimson_behemoth", look);
         if (l != null) Looks.set(boss, l.id());
@@ -75,7 +68,7 @@ public class BehemothCoreBlock extends Block {
     }
 
     @Override
-    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (!state.getValue(SPENT)) return;
         boolean alive = !level.getEntitiesOfClass(CrimsonBehemoth.class, new AABB(pos).inflate(VerdureRules.LEASH_RANGE),
                 b -> b.isAlive() && pos.equals(b.core())).isEmpty();

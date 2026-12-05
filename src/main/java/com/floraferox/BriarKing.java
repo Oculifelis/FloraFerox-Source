@@ -27,8 +27,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -47,7 +46,7 @@ public class BriarKing extends WildBoss {
     public enum Moves { IDLE, SCRAPE, CHARGE, TANGLED, BURST, UPROOT, WALLS, GLOW, STORM, REAR, STAGGER }
 
     private static final EntityDataAccessor<Integer> PHASE = SynchedEntityData.defineId(BriarKing.class, EntityDataSerializers.INT);
-    private static final DustParticleOptions GREEN = new DustParticleOptions(0x3F8F3A, 1.4F), ROSE = new DustParticleOptions(0xD8354F, 1.2F);
+    private static final DustParticleOptions GREEN = new DustParticleOptions(Port120.dust(0x3F8F3A), 1.4F), ROSE = new DustParticleOptions(Port120.dust(0xD8354F), 1.2F);
     /** How long his thorn walls stand. */
     private static final int WALL_LIFE = 300;
     /** Ticks his antler crown takes to flower or wither, and his great roses to open or shut. */
@@ -72,9 +71,9 @@ public class BriarKing extends WildBoss {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder b) {
-        super.defineSynchedData(b);
-        b.define(PHASE, 0);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(PHASE, 0);
     }
 
     @Override
@@ -255,7 +254,7 @@ public class BriarKing extends WildBoss {
                 getNavigation().stop();
                 if (moveTicks % 4 == 0) level.sendParticles(GREEN, getX(), getY() + getBbHeight() + 0.5, getZ(), 8, 0.8, 0.3, 0.8, 0);
                 if (moveTicks >= KNUCKLE_TELL) {
-                    playSound(SoundEvents.GENERIC_EXPLODE.value(), 1.4F, 0.8F);
+                    playSound(SoundEvents.GENERIC_EXPLODE, 1.4F, 0.8F);
                     shockwave(level, position(), KNUCKLE_RADIUS, Attack.SLAM, KNUCKLE_SHARE);
                     move(Moves.IDLE);
                 }
@@ -390,7 +389,7 @@ public class BriarKing extends WildBoss {
         double r = KING_RING;
         level.sendParticles(ParticleTypes.CHERRY_LEAVES, getX(), getY() + 3, getZ(), 60, r * 0.5, 2, r * 0.5, 0.05);
         for (LivingEntity e : foes(level, getBoundingBox().inflate(r, 6, r)))
-            if (level.canSeeSky(e.blockPosition().above())) e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 30, 1), this);
+            if (level.canSeeSky(e.blockPosition().above())) e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 1), this);
     }
 
     // ---- what WildBoss asks ----
@@ -425,7 +424,7 @@ public class BriarKing extends WildBoss {
 
     /** He sinks back into his throne at sunrise. */
     @Override
-    protected boolean leaves(ServerLevel level) { return level.isBrightOutside(); }
+    protected boolean leaves(ServerLevel level) { return level.isDay(); }
 
     @Override
     protected void fall(ServerLevel level) {
@@ -446,24 +445,24 @@ public class BriarKing extends WildBoss {
     }
 
     @Override
-    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+    public boolean hurt(DamageSource source, float amount) {
         boolean staggered = false;
         if (phase.is(Phase.WILD_ROSE) && roses != 0 && behind(source)) {
             amount *= 2;                                                               // a rose on his back takes double, once each
             staggered = true;
         }
-        boolean hurt = super.hurtServer(level, source, amount);
+        boolean hurt = super.hurt(source, amount);
         if (!hurt) return false;
         if (staggered) {
             roses &= roses - 1;                                                        // that rose is gone
-            level.sendParticles(ROSE, getX(), getY() + getBbHeight() * 0.8, getZ(), 30, 0.5, 0.4, 0.5, 0.1);
+            ((ServerLevel) level()).sendParticles(ROSE, getX(), getY() + getBbHeight() * 0.8, getZ(), 30, 0.5, 0.4, 0.5, 0.1);
             playSound(SoundEvents.SWEET_BERRY_BUSH_BREAK, 2F, 1.4F);
             if (act() == Act.CHARGE) charging(null, 0);
             tangle(ROSE_STAGGER);
             move = Moves.STAGGER;
         }
         if (phase.isAny(Phase.THORNCOURT, Phase.WILD_ROSE) && source.getDirectEntity() instanceof LivingEntity a && a != this && distanceTo(a) < 4.0)
-            a.hurtServer(level, damageSources().thorns(this), THORNS);                // his thorns prick his strikers
+            a.hurt(damageSources().thorns(this), THORNS);                // his thorns prick his strikers
         return true;
     }
 
@@ -478,26 +477,26 @@ public class BriarKing extends WildBoss {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput out) {
+    public void addAdditionalSaveData(CompoundTag out) {
         super.addAdditionalSaveData(out);
         phase.save(out, "phase");
         out.putInt("Roses", roses);
         out.putBoolean("Grubs", grubs);
         out.putInt("KingCooldown", chargeCooldown);
-        out.store("WallA", BlockPos.CODEC.listOf(), wallA);
-        out.store("WallB", BlockPos.CODEC.listOf(), wallB);
+        Port120.putPositions(out, "WallA", wallA);
+        Port120.putPositions(out, "WallB", wallB);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput in) {
+    public void readAdditionalSaveData(CompoundTag in) {
         super.readAdditionalSaveData(in);
         phase.load(in, "phase");
-        roses = in.getIntOr("Roses", 0b111);
-        grubs = in.getBooleanOr("Grubs", false);
-        chargeCooldown = in.getIntOr("KingCooldown", 0);
+        roses = NbtOr.intOr(in, "Roses", 0b111);
+        grubs = NbtOr.boolOr(in, "Grubs", false);
+        chargeCooldown = NbtOr.intOr(in, "KingCooldown", 0);
         wallA.clear();
         wallB.clear();
-        wallA.addAll(in.read("WallA", BlockPos.CODEC.listOf()).orElse(List.of()));
-        wallB.addAll(in.read("WallB", BlockPos.CODEC.listOf()).orElse(List.of()));
+        wallA.addAll(Port120.positions(in, "WallA"));
+        wallB.addAll(Port120.positions(in, "WallB"));
     }
 }

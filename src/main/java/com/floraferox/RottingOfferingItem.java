@@ -1,11 +1,9 @@
 package com.floraferox;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.UseOnContext;
 
 /**
@@ -26,12 +24,12 @@ public class RottingOfferingItem extends Item {
         if (!state.is(VerdureBlocks.BEHEMOTH_MOUND.get()) && !state.is(VerdureBlocks.BEHEMOTH_CORE.get())) return InteractionResult.PASS;
         if (!(ctx.getLevel() instanceof ServerLevel level)) return InteractionResult.SUCCESS;
         BlockPos core = BehemothCoreBlock.near(level, ctx.getClickedPos(), REACH);
-        if (core == null || BehemothCoreBlock.wake(level, core, look(ctx.getItemInHand().get(DataComponents.CUSTOM_DATA))) == null) return InteractionResult.FAIL;
+        if (core == null || BehemothCoreBlock.wake(level, core, look(ctx.getItemInHand().getTag())) == null) return InteractionResult.FAIL;
         if (ctx.getPlayer() == null || !ctx.getPlayer().getAbilities().instabuild) ctx.getItemInHand().shrink(1);
-        return InteractionResult.SUCCESS_SERVER;
+        return InteractionResult.CONSUME;
     }
 
-    static String look(CustomData data) {
-        return data == null ? null : data.copyTag().getString("look").orElse(null);
+    static String look(net.minecraft.nbt.CompoundTag data) {
+        return data == null || !data.contains("look", net.minecraft.nbt.Tag.TAG_STRING) ? null : data.getString("look");
     }
 }

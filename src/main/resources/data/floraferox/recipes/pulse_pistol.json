@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "H": {
+      "item": "floraferox:pulseroot"
+    },
+    "T": {
+      "item": "floraferox:pulseroot_token"
+    }
+  },
+  "pattern": [
+    "IHH",
+    "  T"
+  ],
+  "result": {
+    "count": 1,
+    "item": "floraferox:pulse_pistol"
+  }
+}

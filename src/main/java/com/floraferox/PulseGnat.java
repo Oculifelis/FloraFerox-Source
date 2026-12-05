@@ -16,7 +16,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.FlyingMoveControl;
@@ -37,7 +37,20 @@ import net.minecraft.world.phys.Vec3;
  * The Pulse Gnat (docs/DESIGN.md, section 2.1): the Pulseroot come alive. A flier that never lands, it orbits its
  * prey and darts through it in a "heart shot" (PulseGnatBrain). Weak to ranged attacks.
  */
-public class PulseGnat extends Monster {
+public class PulseGnat extends Monster implements Looks.Wearer {
+    /** 1.20.1: the look rides on the mob's synced data (26.1 kept it in an attachment). */
+    private static final net.minecraft.network.syncher.EntityDataAccessor<String> LOOK_DATA =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(PulseGnat.class, net.minecraft.network.syncher.EntityDataSerializers.STRING);
+
+    @Override
+    public net.minecraft.network.syncher.EntityDataAccessor<String> lookData() { return LOOK_DATA; }
+
+    /** 1.20.1 has no eye height on the type: the 26.1 eye height as a share of the hitbox. */
+    @Override
+    protected float getStandingEyeHeight(net.minecraft.world.entity.Pose pose, net.minecraft.world.entity.EntityDimensions dims) {
+        return VerdureEntities.eye(getType(), dims);
+    }
+
     /** Its blows are of its element (VerdureElements). */
     private VerdureElements.Sources sources;
 
@@ -76,9 +89,10 @@ public class PulseGnat extends Monster {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder b) {
-        super.defineSynchedData(b);
-        b.define(ANIM, 0);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(LOOK_DATA, "");
+        this.entityData.define(ANIM, 0);
     }
 
     /** The brain's state and its ticks, synced for the renderer: state * 1000 + ticks. */
@@ -92,8 +106,9 @@ public class PulseGnat extends Monster {
     }
 
     @Override
-    protected void customServerAiStep(net.minecraft.server.level.ServerLevel serverLevel) {
-        super.customServerAiStep(serverLevel);
+    protected void customServerAiStep() {
+        net.minecraft.server.level.ServerLevel serverLevel = (net.minecraft.server.level.ServerLevel) level();
+        super.customServerAiStep();
         LivingEntity t = getTarget();
         boolean prey = t != null && t.isAlive();
         double d = prey ? distanceTo(t) : Double.MAX_VALUE;
@@ -125,7 +140,7 @@ public class PulseGnat extends Monster {
                 setYRot((float) (Mth.atan2(dart.z, dart.x) * Mth.RAD_TO_DEG) - 90F);
                 yBodyRot = getYRot();
                 if (prey && getBoundingBox().inflate(0.25).intersects(t.getBoundingBox())) {
-                    if (doHurtTarget((net.minecraft.server.level.ServerLevel) level(), t)) hits++;
+                    if (doHurtTarget(t)) hits++;
                     brain.struck();
                 }
             }
@@ -139,12 +154,12 @@ public class PulseGnat extends Monster {
     }
 
     @Override
-    public boolean hurtServer(net.minecraft.server.level.ServerLevel level, DamageSource source, float amount) {
-        return super.hurtServer(level, source, VerdureDamage.scale(Kind.PULSE_GNAT, source, amount));
+    public boolean hurt(DamageSource source, float amount) {
+        return super.hurt(source, VerdureDamage.scale(Kind.PULSE_GNAT, source, amount));
     }
 
     @Override
-    public boolean causeFallDamage(double dist, float mult, DamageSource src) { return false; }
+    public boolean causeFallDamage(float dist, float mult, DamageSource src) { return false; }
 
     @Override
     protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) { }
@@ -162,9 +177,9 @@ public class PulseGnat extends Monster {
     public int getAmbientSoundInterval() { return 120; }
 
     /** Natural spawns: by day, under open sky, on the ground it lifts off from (the source's day-slime spawns). */
-    public static boolean checkSpawn(EntityType<PulseGnat> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos, RandomSource r) {
-        if (reason == EntitySpawnReason.SPAWNER) return level.getDifficulty() != Difficulty.PEACEFUL;
-        return level.getDifficulty() != Difficulty.PEACEFUL && level.getLevel().isBrightOutside() && level.canSeeSky(pos)
+    public static boolean checkSpawn(EntityType<PulseGnat> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource r) {
+        if (reason == MobSpawnType.SPAWNER) return level.getDifficulty() != Difficulty.PEACEFUL;
+        return level.getDifficulty() != Difficulty.PEACEFUL && level.getLevel().isDay() && level.canSeeSky(pos)
                 && checkMobSpawnRules(type, level, reason, pos, r);
     }
 
@@ -184,5 +199,17 @@ public class PulseGnat extends Monster {
             Vec3 p = HoverRandomPos.getPos(PulseGnat.this, 8, 4, view.x, view.z, (float) (Math.PI / 2), 3, 1);
             if (p != null) getNavigation().moveTo(getNavigation().createPath(BlockPos.containing(p), 1), 1.0);
         }
+    }
+
+    @Override
+    public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag out) {
+        super.addAdditionalSaveData(out);
+        Looks.save(this, out);
+    }
+
+    @Override
+    public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag in) {
+        super.readAdditionalSaveData(in);
+        Looks.load(this, in);
     }
 }

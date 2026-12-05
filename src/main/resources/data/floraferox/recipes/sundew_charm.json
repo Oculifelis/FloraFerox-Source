@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "floraferox:mire_charm"
+    },
+    {
+      "item": "floraferox:sundew_glue"
+    },
+    {
+      "item": "floraferox:sundew_glue"
+    },
+    {
+      "item": "floraferox:sundew_glue"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "item": "floraferox:sundew_charm"
+  }
+}

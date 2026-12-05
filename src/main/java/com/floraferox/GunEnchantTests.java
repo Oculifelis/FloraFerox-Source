@@ -1,42 +1,35 @@
 package com.floraferox;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.ResourceKey;
+import net.minecraftforge.registries.RegistryObject;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.animal.pig.Pig;
-import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.PlayerTeam;
-import net.neoforged.neoforge.common.util.FakePlayer;
+import net.minecraftforge.common.util.FakePlayer;
 
 /** 1.8: the seed guns' enchantments (GunEnchants). Registered with the rest (VerdureGameTests.TESTS). */
 final class GunEnchantTests {
     private GunEnchantTests() { }
 
-    private static final BlockPos MIDDLE = new BlockPos(16, 1, 16);
-
-    private static Holder<Enchantment> holder(ServerLevel level, ResourceKey<Enchantment> key) {
-        return level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(key);
-    }
+    private static final BlockPos MIDDLE = Port120.arena(16, 1, 16);
 
     private static ItemStack gun(ServerLevel level, int tier, Object... enchants) {
         ItemStack gun = new ItemStack(VerdureItems.WEAPONS.get(tier == 1 ? Herb.PULSEROOT : tier == 2 ? Herb.of(VerdureRules.Kind.PULSE_GNAT, 2) : Herb.of(VerdureRules.Kind.PULSE_GNAT, 3)).get());
         for (int i = 0; i < enchants.length; i += 2) {
-            @SuppressWarnings("unchecked") ResourceKey<Enchantment> key = (ResourceKey<Enchantment>) enchants[i];
-            gun.enchant(holder(level, key), (Integer) enchants[i + 1]);
+            @SuppressWarnings("unchecked") RegistryObject<Enchantment> key = (RegistryObject<Enchantment>) enchants[i];
+            gun.enchant(key.get(), (Integer) enchants[i + 1]);
         }
         return gun;
     }
@@ -59,26 +52,25 @@ final class GunEnchantTests {
     static void gunEnchantmentsAreData(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         ItemStack gun = gun(level, 1);
-        for (ResourceKey<Enchantment> k : java.util.List.of(GunEnchants.HEARTSIGHT, GunEnchants.SEED_HOPPER, GunEnchants.WEEDKILLER,
+        for (RegistryObject<Enchantment> k : java.util.List.of(GunEnchants.HEARTSIGHT, GunEnchants.SEED_HOPPER, GunEnchants.WEEDKILLER,
                 GunEnchants.QUICKDRAW, GunEnchants.BLOOM_SHOT, GunEnchants.HEARTMEND, GunEnchants.INFINITY)) {
-            h.assertTrue(holder(level, k).value().canEnchant(gun), k + " goes on the Pulse Pistol");
+            h.assertTrue(k.get().canEnchant(gun), k + " goes on the Pulse Pistol");
         }
-        h.assertFalse(holder(level, Enchantments.POWER).value().canEnchant(gun), "Power doesn't go on a seed gun");
-        h.assertFalse(Enchantment.areCompatible(holder(level, GunEnchants.QUICKDRAW), holder(level, GunEnchants.BLOOM_SHOT)), "Quickdraw and Bloom Shot exclude each other");
-        for (ResourceKey<Enchantment> k : java.util.List.of(GunEnchants.SEED_HOPPER, GunEnchants.WEEDKILLER, GunEnchants.BLOOM_SHOT, GunEnchants.HEARTMEND)) {
-            h.assertFalse(Enchantment.areCompatible(holder(level, GunEnchants.INFINITY), holder(level, k)), "Infinity excludes " + k);
+        h.assertFalse(Enchantments.POWER_ARROWS.canEnchant(gun), "Power doesn't go on a seed gun");
+        h.assertFalse(GunEnchants.QUICKDRAW.get().isCompatibleWith(GunEnchants.BLOOM_SHOT.get()), "Quickdraw and Bloom Shot exclude each other");
+        for (RegistryObject<Enchantment> k : java.util.List.of(GunEnchants.SEED_HOPPER, GunEnchants.WEEDKILLER, GunEnchants.BLOOM_SHOT, GunEnchants.HEARTMEND)) {
+            h.assertFalse(GunEnchants.INFINITY.get().isCompatibleWith(k.get()), "Infinity excludes " + k);
         }
-        h.assertTrue(Enchantment.areCompatible(holder(level, GunEnchants.INFINITY), holder(level, GunEnchants.HEARTSIGHT)), "Infinity goes with Heartsight");
-        h.assertTrue(Enchantment.areCompatible(holder(level, GunEnchants.INFINITY), holder(level, GunEnchants.QUICKDRAW)), "Infinity goes with Quickdraw");
+        h.assertTrue(GunEnchants.INFINITY.get().isCompatibleWith(GunEnchants.HEARTSIGHT.get()), "Infinity goes with Heartsight");
+        h.assertTrue(GunEnchants.INFINITY.get().isCompatibleWith(GunEnchants.QUICKDRAW.get()), "Infinity goes with Quickdraw");
         ItemStack shiny = gun(level, 1, GunEnchants.HEARTSIGHT, 1);
         h.assertFalse(shiny.hasFoil(), "an enchanted seed gun has no item glint (only its heart shimmers)");
         ItemStack weed = gun(level, 1, GunEnchants.WEEDKILLER, 3);
         FakePlayer fp = VerdureGearTests.player(h, new Vec3(0, 0, -4), 0F, 0F);
         Zombie zombie = VerdureGearTests.mob(h, EntityType.ZOMBIE, new Vec3(2, 0, 0));
         Mob plant = VerdureGearTests.mob(h, VerdureEntities.PULSE_GNAT.get(), new Vec3(-2, 0, 0));
-        var src = level.damageSources().playerAttack(fp);
-        float onPlant = EnchantmentHelper.modifyDamage(level, weed, plant, src, 5F);
-        float onZombie = EnchantmentHelper.modifyDamage(level, weed, zombie, src, 5F);
+        float onPlant = GunEnchants.damage(weed, plant, 5F);
+        float onZombie = GunEnchants.damage(weed, zombie, 5F);
         h.assertTrue(Math.abs(onPlant - 12.5F) < 0.01F, "Weedkiller III: 5 + 7.5 against a Pulse Gnat, got " + onPlant);
         h.assertTrue(onZombie == 5F, "Weedkiller does nothing to a zombie, got " + onZombie);
         zombie.discard();
@@ -172,7 +164,7 @@ final class GunEnchantTests {
         clearShots(h);
         GunTrigger.set(fp, true);
         h.assertTrue(lastShot(h) != null, "the trigger fires a shot");
-        h.assertTrue(fp.getCooldowns().isOnCooldown(gun), "and starts the cooldown");
+        h.assertTrue(fp.getCooldowns().isOnCooldown(gun.getItem()), "and starts the cooldown");
         int id = lastShot(h).getId();
         GunTrigger.set(fp, true);
         h.assertTrue(lastShot(h).getId() == id, "no second shot during the cooldown");

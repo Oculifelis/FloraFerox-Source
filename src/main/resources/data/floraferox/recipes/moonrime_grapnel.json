@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "floraferox:moonflare_grapnel"
+    },
+    {
+      "item": "floraferox:moonrime"
+    },
+    {
+      "item": "floraferox:moonrime"
+    },
+    {
+      "item": "floraferox:rime_graft"
+    },
+    {
+      "tag": "floraferox:trophies/lunar"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "item": "floraferox:moonrime_grapnel"
+  }
+}

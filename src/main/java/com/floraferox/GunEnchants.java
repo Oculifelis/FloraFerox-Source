@@ -1,9 +1,9 @@
 package com.floraferox;
 
-import it.unimi.dsi.fastutil.objects.Object2IntMap;
-import net.minecraft.core.Holder;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraftforge.registries.RegistryObject;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
@@ -17,13 +17,13 @@ import net.minecraft.world.item.enchantment.Enchantment;
 public final class GunEnchants {
     private GunEnchants() { }
 
-    public static final ResourceKey<Enchantment> HEARTSIGHT = key("heartsight");
-    public static final ResourceKey<Enchantment> SEED_HOPPER = key("seed_hopper");
-    public static final ResourceKey<Enchantment> WEEDKILLER = key("weedkiller");
-    public static final ResourceKey<Enchantment> QUICKDRAW = key("quickdraw");
-    public static final ResourceKey<Enchantment> BLOOM_SHOT = key("bloom_shot");
-    public static final ResourceKey<Enchantment> HEARTMEND = key("heartmend");
-    public static final ResourceKey<Enchantment> INFINITY = key("infinity");
+    public static final RegistryObject<Enchantment> HEARTSIGHT = VerdureEnchantments.HEARTSIGHT;
+    public static final RegistryObject<Enchantment> SEED_HOPPER = VerdureEnchantments.SEED_HOPPER;
+    public static final RegistryObject<Enchantment> WEEDKILLER = VerdureEnchantments.WEEDKILLER;
+    public static final RegistryObject<Enchantment> QUICKDRAW = VerdureEnchantments.QUICKDRAW;
+    public static final RegistryObject<Enchantment> BLOOM_SHOT = VerdureEnchantments.BLOOM_SHOT;
+    public static final RegistryObject<Enchantment> HEARTMEND = VerdureEnchantments.HEARTMEND;
+    public static final RegistryObject<Enchantment> INFINITY = VerdureEnchantments.INFINITY;
 
     /** Who a Heartmend shot may heal, beyond the shooter's team and its own tamed or owned mobs. */
     public static final TagKey<EntityType<?>> HEAL_TARGETS = TagKey.create(Registries.ENTITY_TYPE, FloraFerox.id("heal_targets"));
@@ -40,20 +40,22 @@ public final class GunEnchants {
     public static final float SIGHT_FOV = 0.6F;
     public static final int SIGHT_TICKS = 4;
 
-    private static ResourceKey<Enchantment> key(String id) {
-        return ResourceKey.create(Registries.ENCHANTMENT, FloraFerox.id(id));
-    }
-
     /** The enchantment's level on the stack, 0 if it has none. */
-    public static int level(ItemStack stack, ResourceKey<Enchantment> key) {
+    public static int level(ItemStack stack, RegistryObject<Enchantment> key) {
         if (stack.isEmpty()) return 0;
-        for (Object2IntMap.Entry<Holder<Enchantment>> e : stack.getEnchantments().entrySet()) {
-            if (e.getKey().is(key)) return e.getIntValue();
-        }
-        return 0;
+        return EnchantmentHelper.getItemEnchantmentLevel(key.get(), stack);
     }
 
-    public static boolean has(ItemStack stack, ResourceKey<Enchantment> key) {
+    public static boolean has(ItemStack stack, RegistryObject<Enchantment> key) {
         return level(stack, key) > 0;
     }
+
+    /** Weedkiller: 2.5 a level more against plant creatures (26.1: the enchantment's damage effect). */
+    public static float damage(ItemStack weapon, Entity target, float damage) {
+        int lv = level(weapon, WEEDKILLER);
+        if (lv > 0 && target.getType().is(PLANT_CREATURES)) damage += 2.5F * lv;
+        return damage;
+    }
+
+    public static final TagKey<EntityType<?>> PLANT_CREATURES = TagKey.create(Registries.ENTITY_TYPE, FloraFerox.id("plant_creatures"));
 }

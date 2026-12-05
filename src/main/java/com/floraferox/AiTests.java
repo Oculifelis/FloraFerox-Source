@@ -5,17 +5,17 @@ import com.floraferox.VerdureRules.Wild;
 import java.util.List;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.animal.pig.Pig;
+import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.util.FakePlayer;
+import net.minecraftforge.common.util.FakePlayer;
 
 /**
  * 1.5's own ways and the Peace Lily Charm (docs/DESIGN.md, section 11): the charm spares its wearer till struck, the
@@ -36,7 +36,7 @@ public final class AiTests {
             if (m instanceof BriarKing k) k.phase.to(BriarKing.Phase.COURT);           // past his immune rise
             m.setTarget(pig);
             h.assertTrue(m.getTarget() == null, type + " leaves the charm's wearer be");
-            m.hurtServer(level, level.damageSources().mobAttack(pig), 1F);
+            m.hurt(level.damageSources().mobAttack(pig), 1F);
             m.setTarget(pig);
             h.assertTrue(m.getTarget() == pig, type + " fights back once struck");
             m.discard();
@@ -47,7 +47,7 @@ public final class AiTests {
         h.assertTrue(m.getTarget() == pig, "without the charm it hunts as ever");
         m.discard();
         Item charm = VerdureItems.PEACE_LILY_CHARM.get();
-        TagKey<Item> slot = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("curios", "charm"));
+        TagKey<Item> slot = TagKey.create(Registries.ITEM, new ResourceLocation("curios", "charm"));
         h.assertTrue(charm.builtInRegistryHolder().is(slot), "the charm goes in a Curios charm slot");
         pig.discard();
         h.succeed();
@@ -67,8 +67,8 @@ public final class AiTests {
         under.putInt("BurrowCooldown", 0);
         load(level, grub, under);
         h.assertTrue(grub.act() == WildMob.Act.BURROW && grub.isInvisible(), "a saved burrow comes back under the ground, unseen");
-        h.assertTrue(!grub.hurtServer(level, level.damageSources().generic(), 1F), "and unhurt");
-        h.assertTrue(save(grub).getIntOr("ActTicks", -1) == 7, "with its ticks under");
+        h.assertTrue(!grub.hurt(level.damageSources().generic(), 1F), "and unhurt");
+        h.assertTrue(NbtOr.intOr(save(grub), "ActTicks", -1) == 7, "with its ticks under");
 
         WildMob king = VerdureGameTests.spawn(h, VerdureEntities.wild(Wild.BRIAR_KING), new Vec3(4, 0, 0));
         net.minecraft.nbt.CompoundTag charging = new net.minecraft.nbt.CompoundTag();
@@ -82,19 +82,19 @@ public final class AiTests {
         charging.putLong("Lair", new net.minecraft.core.BlockPos(3, 64, -2).asLong());
         load(level, king, charging);
         net.minecraft.nbt.CompoundTag back = save(king);
-        h.assertTrue(king.act() == WildMob.Act.CHARGE && "charge".equals(back.getStringOr("Act", "")), "a charge comes back a charge");
+        h.assertTrue(king.act() == WildMob.Act.CHARGE && "charge".equals(NbtOr.stringOr(back, "Act", "")), "a charge comes back a charge");
         for (String k : List.of("ActTicks", "ChargeCooldown", "Brood")) {
-            h.assertTrue(back.getIntOr(k, -9) == charging.getIntOr(k, -8), k + " round trips");
+            h.assertTrue(NbtOr.intOr(back, k, -9) == NbtOr.intOr(charging, k, -8), k + " round trips");
         }
-        h.assertTrue(back.getDoubleOr("ChargeX", 0) == 0.6 && back.getDoubleOr("ChargeZ", 0) == 0.8, "with its heading");
-        h.assertTrue(back.getBooleanOr("Flared", false) && back.getLongOr("Lair", 0L) == charging.getLongOr("Lair", 1L), "flare and lair kept");
+        h.assertTrue(NbtOr.doubleOr(back, "ChargeX", 0) == 0.6 && NbtOr.doubleOr(back, "ChargeZ", 0) == 0.8, "with its heading");
+        h.assertTrue(NbtOr.boolOr(back, "Flared", false) && NbtOr.longOr(back, "Lair", 0L) == NbtOr.longOr(charging, "Lair", 1L), "flare and lair kept");
 
         WildMob lost = VerdureGameTests.spawn(h, VerdureEntities.wild(Wild.BRIAR_KING), new Vec3(-4, 0, 0));
         net.minecraft.nbt.CompoundTag half = new net.minecraft.nbt.CompoundTag();
         half.putString("Act", "charge");
         half.putInt("ActTicks", 12);
         load(level, lost, half);
-        h.assertTrue(lost.act() == WildMob.Act.NONE && save(lost).getIntOr("ActTicks", -1) == 0, "a charge with no heading is none");
+        h.assertTrue(lost.act() == WildMob.Act.NONE && NbtOr.intOr(save(lost), "ActTicks", -1) == 0, "a charge with no heading is none");
         grub.discard();
         king.discard();
         lost.discard();
@@ -102,15 +102,13 @@ public final class AiTests {
     }
 
     private static void load(ServerLevel level, WildMob mob, net.minecraft.nbt.CompoundTag tag) {
-        mob.readAdditionalSaveData(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING,
-                level.registryAccess(), tag));
+        mob.readAdditionalSaveData(tag);
     }
 
     private static net.minecraft.nbt.CompoundTag save(WildMob mob) {
-        net.minecraft.world.level.storage.TagValueOutput out = net.minecraft.world.level.storage.TagValueOutput.createWithContext(
-                net.minecraft.util.ProblemReporter.DISCARDING, mob.registryAccess());
+        net.minecraft.nbt.CompoundTag out = new net.minecraft.nbt.CompoundTag();
         mob.addAdditionalSaveData(out);
-        return out.buildResult();
+        return out;
     }
 
     static void rootGrubBurrowsAndErupts(GameTestHelper h) {
@@ -122,7 +120,7 @@ public final class AiTests {
             if (g.act() == WildMob.Act.BURROW) {
                 went[0] = true;
                 h.assertTrue(g.isInvisible(), "under the ground it is not seen");
-                h.assertTrue(!g.hurtServer(h.getLevel(), h.getLevel().damageSources().generic(), 1F), "nor hurt");
+                h.assertTrue(!g.hurt(h.getLevel().damageSources().generic(), 1F), "nor hurt");
             }
         });
         h.succeedWhen(() -> {
@@ -155,8 +153,8 @@ public final class AiTests {
         WildMob b = VerdureGameTests.spawn(h, VerdureEntities.wild(Wild.POLLEN_PUFF), new Vec3(-2, 1, 0));
         FeroxMob c = VerdureGameTests.spawn(h, VerdureEntities.ferox(Ferox.DEW_CRAB), new Vec3(2, 0, 3));
         FeroxMob d = VerdureGameTests.spawn(h, VerdureEntities.ferox(Ferox.DEW_CRAB), new Vec3(-2, 0, 3));
-        a.hurtServer(level, level.damageSources().mobAttack(pig), 1F);
-        c.hurtServer(level, level.damageSources().mobAttack(pig), 1F);
+        a.hurt(level.damageSources().mobAttack(pig), 1F);
+        c.hurt(level.damageSources().mobAttack(pig), 1F);
         h.assertTrue(b.getTarget() == pig, "a struck Pollen Puff calls the others");
         h.assertTrue(d.getTarget() == pig, "a struck Dew Crab calls the others");
         for (Mob m : new Mob[] {a, b, c, d, pig}) m.discard();

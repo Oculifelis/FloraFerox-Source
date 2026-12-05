@@ -1,0 +1,42 @@
+{
+  "category": "duskpetal",
+  "title": "Dusk Sprig",
+  "subtitle": "Duskpetal family",
+  "entity": "floraferox:dusk_sprig",
+  "order": 0,
+  "facts": [
+    "Wakes when a grown duskpetal herb is picked.",
+    "Takes full damage only from magic."
+  ],
+  "health": 24,
+  "armor": 4,
+  "drops": [
+    {
+      "item": "minecraft:yellow_dye",
+      "chance": "30%"
+    },
+    {
+      "item": "floraferox:duskpetal_token",
+      "chance": "50%"
+    },
+    {
+      "item": "floraferox:duskpetal_seeds",
+      "chance": "30%"
+    }
+  ],
+  "stamps": [
+    {
+      "kind": "seen",
+      "label": "Seen"
+    },
+    {
+      "kind": "kill",
+      "label": "Beaten"
+    },
+    {
+      "kind": "kill",
+      "label": "Mastered",
+      "count": 10
+    }
+  ]
+}

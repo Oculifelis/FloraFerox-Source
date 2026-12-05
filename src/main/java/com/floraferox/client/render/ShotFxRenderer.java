@@ -1,11 +1,6 @@
 package com.floraferox.client.render;
 
 import com.floraferox.Seedshot;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.ColorTargetState;
-import com.mojang.blaze3d.pipeline.DepthStencilState;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.platform.CompareOp;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -13,17 +8,15 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.Camera;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderStateShard;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.rendertype.RenderSetup;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
@@ -47,24 +40,10 @@ import org.joml.Vector3f;
  * colour, its vein, cracks or frost in the second, a white-hot thorn point, a halo and the heart's two-tone streak.</li>
  * </ul>
  * Which look a shot takes comes from its sprite item's id (VerdureItems.SHOTS); textures are in
- * textures/entity/shot/. Register {@link #GLOW} in RegisterRenderPipelinesEvent.
+ * textures/entity/shot/. On 1.20.1 the glow is an additive RenderType ({@link #glow}).
  */
-public class ShotFxRenderer extends EntityRenderer<Seedshot, ShotFxRenderer.State> {
-    public static final RenderPipeline GLOW = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
-        .withLocation(Identifier.fromNamespaceAndPath("floraferox", "pipeline/shot_glow"))
-        .withVertexShader("core/entity")
-        .withFragmentShader("core/entity")
-        .withShaderDefine("EMISSIVE")
-        .withShaderDefine("NO_OVERLAY")
-        .withShaderDefine("NO_CARDINAL_LIGHTING")
-        .withSampler("Sampler0")
-        .withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))
-        .withCull(false)
-        .withVertexFormat(DefaultVertexFormat.ENTITY, VertexFormat.Mode.QUADS)
-        .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
-        .build();
-
-    private static final Map<Identifier, RenderType> TYPES = new ConcurrentHashMap<>();
+public class ShotFxRenderer extends EntityRenderer<Seedshot> {
+    private static final Map<ResourceLocation, RenderType> TYPES = new ConcurrentHashMap<>();
     private static final int FULL_BRIGHT = 15728880;
     private static final int ARC = 0, MOTE = 1, DART = 2, HEART = 3, SEED = 4;
     private static final int FRAMES = 8;
@@ -93,7 +72,9 @@ public class ShotFxRenderer extends EntityRenderer<Seedshot, ShotFxRenderer.Stat
     /** 1.8: a Heartmend shot, which heals. */
     private static final Look MEND = new Look(MOTE, 0x7CFF9A, 0xFF8AC8, 0.2F);
 
-    public static class State extends EntityRenderState {
+    public static class State {
+        public double x, y, z;
+        public float boundingBoxHeight;
         public String shot = "";
         public Look look = FALLBACK;
         public Vec3 velocity = Vec3.ZERO;
@@ -106,13 +87,17 @@ public class ShotFxRenderer extends EntityRenderer<Seedshot, ShotFxRenderer.Stat
     }
 
     @Override
-    public State createRenderState() {
-        return new State();
+    public ResourceLocation getTextureLocation(Seedshot e) {
+        return tex("halo");
     }
 
     @Override
-    public void extractRenderState(Seedshot e, State s, float pt) {
-        super.extractRenderState(e, s, pt);
+    public void render(Seedshot e, float yaw, float pt, PoseStack pose, MultiBufferSource buffers, int light) {
+        State s = new State();
+        s.x = Mth.lerp(pt, e.xo, e.getX());
+        s.y = Mth.lerp(pt, e.yo, e.getY());
+        s.z = Mth.lerp(pt, e.zo, e.getZ());
+        s.boundingBoxHeight = e.getBbHeight();
         s.shot = BuiltInRegistries.ITEM.getKey(e.getItem().getItem()).getPath();
         s.look = switch (e.mode()) {
             case Seedshot.BLOOM -> BLOOMS.getOrDefault(s.shot, FALLBACK);
@@ -122,29 +107,26 @@ public class ShotFxRenderer extends EntityRenderer<Seedshot, ShotFxRenderer.Stat
         s.velocity = e.getDeltaMovement();
         s.age = e.tickCount + pt;
         s.seed = e.getId();
-    }
-
-    @Override
-    public void submit(State s, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+        Camera camera = this.entityRenderDispatcher.camera;
         pose.pushPose();
         pose.translate(0.0F, s.boundingBoxHeight * 0.5F, 0.0F);
         switch (s.look.kind) {
-            case ARC -> this.arc(s, pose, collector, camera);
-            case DART -> this.dart(s, pose, collector, camera);
-            case HEART -> this.heart(s, pose, collector, camera);
-            case SEED -> this.seed(s, pose, collector, camera);
-            default -> this.mote(s, pose, collector, camera);
+            case ARC -> this.arc(s, pose, buffers, camera);
+            case DART -> this.dart(s, pose, buffers, camera);
+            case HEART -> this.heart(s, pose, buffers, camera);
+            case SEED -> this.seed(s, pose, buffers, camera);
+            default -> this.mote(s, pose, buffers, camera);
         }
         pose.popPose();
-        super.submit(s, pose, collector, camera);
+        super.render(e, yaw, pt, pose, buffers, light);
     }
 
     // ---------------------------------------------------------------------------------------------------- the looks
 
     /** UR's FluxSlash: the crescent flipbook laid in the plane of the cut, sweeping open, then held while it flies. */
-    private void arc(State s, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+    private void arc(State s, PoseStack pose, MultiBufferSource buffers, Camera camera) {
         Look l = s.look;
-        this.billboard(pose, collector, camera, tex("halo"), l.size * 2.2F, argb(70, l.color), 0.0F);
+        this.billboard(pose, buffers, camera, tex("halo"), l.size * 2.2F, argb(70, l.color), 0.0F);
         pose.pushPose();
         Vec3 v = s.velocity.lengthSqr() < 1.0E-6 ? new Vec3(0, 0, 1) : s.velocity.normalize();
         pose.mulPose(Axis.YP.rotationDegrees((float) Math.toDegrees(Math.atan2(v.x, v.z))));
@@ -158,17 +140,19 @@ public class ShotFxRenderer extends EntityRenderer<Seedshot, ShotFxRenderer.Stat
         float hh = hw * 0.5F;
         int a = (int) (235 + 20 * Mth.sin(s.age * 1.3F));
         int white = argb(a, 0xFFFFFF);
-        collector.submitCustomGeometry(pose, glow(tex(s.shot)), (p, b) -> {
+        {
+            PoseStack.Pose p = pose.last();
+            VertexConsumer b = buffers.getBuffer(glow(tex(s.shot)));
             v(b, p, -hw, 0.0F, hh, 0.0F, v0, white);
             v(b, p, hw, 0.0F, hh, 1.0F, v0, white);
             v(b, p, hw, 0.0F, -hh, 1.0F, v1, white);
             v(b, p, -hw, 0.0F, -hh, 0.0F, v1, white);
-        });
+        }
         pose.popPose();
     }
 
     /** UR's glow bolt with a petal turning in it. */
-    private void mote(State s, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+    private void mote(State s, PoseStack pose, MultiBufferSource buffers, Camera camera) {
         Look l = s.look;
         float pulse = 1.0F + 0.12F * Mth.sin(s.age * 1.7F);
         Vec3 side = side(s, camera);
@@ -179,20 +163,22 @@ public class ShotFxRenderer extends EntityRenderer<Seedshot, ShotFxRenderer.Stat
             Vector3f c = new Vector3f();
             Vector3f wide = new Vector3f((float) side.x, (float) side.y, (float) side.z).mul(l.size * 1.1F);
             Vector3f thin = new Vector3f(wide).mul(0.45F);
-            collector.submitCustomGeometry(pose, glow(tex("streak")), (p, b) -> {
+            {
+                PoseStack.Pose p = pose.last();
+                VertexConsumer b = buffers.getBuffer(glow(tex("streak")));
                 ribbon(b, p, a, c, wide, 0.0F, 1.0F, argb(150, l.color2));
                 ribbon(b, p, a, c, thin, 0.0F, 1.0F, argb(220, l.color));
-            });
+            }
         }
         float spin = s.age * 14.0F + s.seed * 47.0F;
-        this.billboard(pose, collector, camera, tex("halo"), l.size * 3.4F, argb(80, l.color2), 0.0F);
-        this.billboard(pose, collector, camera, tex("halo"), l.size * 2.0F * pulse, argb(170, l.color), 0.0F);
-        this.billboard(pose, collector, camera, tex("petal"), l.size * 1.6F, argb(255, l.color), spin);
-        this.billboard(pose, collector, camera, tex("core"), l.size * 0.55F, argb(245, 0xFFFFFF), 0.0F);
+        this.billboard(pose, buffers, camera, tex("halo"), l.size * 3.4F, argb(80, l.color2), 0.0F);
+        this.billboard(pose, buffers, camera, tex("halo"), l.size * 2.0F * pulse, argb(170, l.color), 0.0F);
+        this.billboard(pose, buffers, camera, tex("petal"), l.size * 1.6F, argb(255, l.color), spin);
+        this.billboard(pose, buffers, camera, tex("core"), l.size * 0.55F, argb(245, 0xFFFFFF), 0.0F);
     }
 
     /** UR's dart streak: a sliver of light along the flight, white at its core, a glowing seed at its head. */
-    private void dart(State s, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+    private void dart(State s, PoseStack pose, MultiBufferSource buffers, Camera camera) {
         Look l = s.look;
         Vec3 side = side(s, camera);
         if (side != null) {
@@ -202,14 +188,16 @@ public class ShotFxRenderer extends EntityRenderer<Seedshot, ShotFxRenderer.Stat
             Vector3f c = new Vector3f((float) (v.x * len * 0.25F), (float) (v.y * len * 0.25F), (float) (v.z * len * 0.25F));
             Vector3f wide = new Vector3f((float) side.x, (float) side.y, (float) side.z).mul(l.size * 0.9F);
             Vector3f thin = new Vector3f(wide).mul(0.35F);
-            collector.submitCustomGeometry(pose, glow(tex("streak")), (p, b) -> {
+            {
+                PoseStack.Pose p = pose.last();
+                VertexConsumer b = buffers.getBuffer(glow(tex("streak")));
                 ribbon(b, p, a, c, wide, 0.0F, 1.0F, argb(200, l.color));
                 ribbon(b, p, a, c, thin, 0.0F, 1.0F, argb(255, l.color2));
-            });
+            }
         }
-        this.billboard(pose, collector, camera, tex("halo"), l.size * 1.8F, argb(120, l.color), 0.0F);
-        this.billboard(pose, collector, camera, tex("core"), l.size * 0.8F, argb(255, l.color2), 0.0F);
-        this.billboard(pose, collector, camera, tex("core"), l.size * 0.4F, argb(240, 0xFFFFFF), 0.0F);
+        this.billboard(pose, buffers, camera, tex("halo"), l.size * 1.8F, argb(120, l.color), 0.0F);
+        this.billboard(pose, buffers, camera, tex("core"), l.size * 0.8F, argb(255, l.color2), 0.0F);
+        this.billboard(pose, buffers, camera, tex("core"), l.size * 0.4F, argb(240, 0xFFFFFF), 0.0F);
     }
 
     /**
@@ -217,21 +205,21 @@ public class ShotFxRenderer extends EntityRenderer<Seedshot, ShotFxRenderer.Stat
      * strain's vein (pulse), cracks (scorch) or frost (rime) over it in the second colour, a white-hot thorn point, in
      * its halo with the heart's two-tone streak behind.
      */
-    private void seed(State s, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+    private void seed(State s, PoseStack pose, MultiBufferSource buffers, Camera camera) {
         Look l = s.look;
         float pulse = 1.0F + 0.08F * Mth.sin(s.age * 1.9F + s.seed);
         int veinA = (int) (215 + 40 * Mth.sin(s.age * 1.9F + s.seed));
         RenderType vein = glow(tex(VEINS.getOrDefault(s.shot, "seed_vein_pulse")));
-        this.billboard(pose, collector, camera, tex("halo"), l.size * 2.4F * pulse, argb(85, l.color), 0.0F);
+        this.billboard(pose, buffers, camera, tex("halo"), l.size * 2.4F * pulse, argb(85, l.color), 0.0F);
         Vec3 side = side(s, camera);
         float r = l.size * 1.25F;
         if (side == null) {                                    // flying straight at the eye (or still): face on
             pose.pushPose();
-            pose.mulPose(camera.orientation);
-            collector.submitCustomGeometry(pose, glow(tex("seed_glow")), (p, b) -> quad(b, p, r, argb(255, l.color)));
-            collector.submitCustomGeometry(pose, vein, (p, b) -> quad(b, p, r, argb(veinA, l.color2)));
+            pose.mulPose(camera.rotation());
+            draw(buffers, pose, glow(tex("seed_glow")), (p, b) -> quad(b, p, r, argb(255, l.color)));
+            draw(buffers, pose, vein, (p, b) -> quad(b, p, r, argb(veinA, l.color2)));
             pose.popPose();
-            this.billboard(pose, collector, camera, tex("core"), l.size * 0.18F, argb(230, 0xFFFFFF), 0.0F);
+            this.billboard(pose, buffers, camera, tex("core"), l.size * 0.18F, argb(230, 0xFFFFFF), 0.0F);
             return;
         }
         Vec3 dir = s.velocity.normalize();
@@ -240,7 +228,7 @@ public class ShotFxRenderer extends EntityRenderer<Seedshot, ShotFxRenderer.Stat
         Vector3f mid = new Vector3f((float) (-dir.x * r * 0.8F), (float) (-dir.y * r * 0.8F), (float) (-dir.z * r * 0.8F));
         Vector3f wide = new Vector3f((float) side.x, (float) side.y, (float) side.z).mul(l.size * 0.55F);
         Vector3f thin = new Vector3f(wide).mul(0.4F);
-        collector.submitCustomGeometry(pose, glow(tex("streak")), (p, b) -> {
+        draw(buffers, pose, glow(tex("streak")), (p, b) -> {
             ribbon(b, p, tail, mid, wide, 0.0F, 1.0F, argb(130, l.color));
             ribbon(b, p, tail, mid, thin, 0.0F, 1.0F, argb(200, l.color2));
         });
@@ -248,15 +236,20 @@ public class ShotFxRenderer extends EntityRenderer<Seedshot, ShotFxRenderer.Stat
         Vector3f back = new Vector3f((float) (-dir.x * r), (float) (-dir.y * r), (float) (-dir.z * r));
         Vector3f front = new Vector3f((float) (dir.x * r), (float) (dir.y * r), (float) (dir.z * r));
         Vector3f across = new Vector3f((float) side.x, (float) side.y, (float) side.z).mul(r);
-        collector.submitCustomGeometry(pose, glow(tex("seed_glow")), (p, b) -> along(b, p, back, front, across, argb(255, l.color)));
-        collector.submitCustomGeometry(pose, vein, (p, b) -> along(b, p, back, front, across, argb(veinA, l.color2)));
+        draw(buffers, pose, glow(tex("seed_glow")), (p, b) -> along(b, p, back, front, across, argb(255, l.color)));
+        draw(buffers, pose, vein, (p, b) -> along(b, p, back, front, across, argb(veinA, l.color2)));
         pose.pushPose();                                       // the thorn's white-hot point
         pose.translate(front.x * 0.9F, front.y * 0.9F, front.z * 0.9F);
-        this.billboard(pose, collector, camera, tex("core"), l.size * 0.18F, argb(230, 0xFFFFFF), 0.0F);
+        this.billboard(pose, buffers, camera, tex("core"), l.size * 0.18F, argb(230, 0xFFFFFF), 0.0F);
         pose.popPose();
     }
 
     /** A square mask of half size {@code r} facing +z (under the camera's orientation, the eye). */
+    /** 1.20.1: the quads go straight into the buffer (26.1 hands them to a submit collector). */
+    private static void draw(MultiBufferSource buffers, PoseStack pose, RenderType type, java.util.function.BiConsumer<PoseStack.Pose, VertexConsumer> quads) {
+        quads.accept(pose.last(), buffers.getBuffer(type));
+    }
+
     private static void quad(VertexConsumer b, PoseStack.Pose p, float r, int argb) {
         v(b, p, -r, -r, 0, 0, 1, argb);
         v(b, p, r, -r, 0, 1, 1, argb);
@@ -273,7 +266,7 @@ public class ShotFxRenderer extends EntityRenderer<Seedshot, ShotFxRenderer.Stat
     }
 
     /** A glowing heart, upright and rocking, in its halo, with a short streak behind it. */
-    private void heart(State s, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+    private void heart(State s, PoseStack pose, MultiBufferSource buffers, Camera camera) {
         Look l = s.look;
         Vec3 side = side(s, camera);
         if (side != null) {
@@ -283,52 +276,75 @@ public class ShotFxRenderer extends EntityRenderer<Seedshot, ShotFxRenderer.Stat
             Vector3f c = new Vector3f();
             Vector3f wide = new Vector3f((float) side.x, (float) side.y, (float) side.z).mul(l.size * 0.6F);
             Vector3f thin = new Vector3f(wide).mul(0.4F);
-            collector.submitCustomGeometry(pose, glow(tex("streak")), (p, b) -> {
+            {
+                PoseStack.Pose p = pose.last();
+                VertexConsumer b = buffers.getBuffer(glow(tex("streak")));
                 ribbon(b, p, a, c, wide, 0.0F, 1.0F, argb(140, l.color));
                 ribbon(b, p, a, c, thin, 0.0F, 1.0F, argb(220, l.color2));
-            });
+            }
         }
         float pulse = 1.0F + 0.1F * Mth.sin(s.age * 1.9F);
         float rock = 14.0F * Mth.sin(s.age * 0.9F + s.seed);
-        this.billboard(pose, collector, camera, tex("halo"), l.size * 2.6F, argb(90, l.color), 0.0F);
-        this.billboard(pose, collector, camera, tex("petal"), l.size * 1.5F * pulse, argb(255, l.color), rock);
-        this.billboard(pose, collector, camera, tex("petal"), l.size * 0.8F * pulse, argb(220, l.color2), rock);
-        this.billboard(pose, collector, camera, tex("core"), l.size * 0.35F, argb(230, 0xFFFFFF), 0.0F);
+        this.billboard(pose, buffers, camera, tex("halo"), l.size * 2.6F, argb(90, l.color), 0.0F);
+        this.billboard(pose, buffers, camera, tex("petal"), l.size * 1.5F * pulse, argb(255, l.color), rock);
+        this.billboard(pose, buffers, camera, tex("petal"), l.size * 0.8F * pulse, argb(220, l.color2), rock);
+        this.billboard(pose, buffers, camera, tex("core"), l.size * 0.35F, argb(230, 0xFFFFFF), 0.0F);
     }
 
     // ------------------------------------------------------------------------------------------------- the drawing
 
     /** Across the flight as the camera sees it, or null for a shot standing still or flying straight at the eye. */
-    private static Vec3 side(State s, CameraRenderState camera) {
+    private static Vec3 side(State s, Camera camera) {
         if (s.velocity.lengthSqr() < 1.0E-4) {
             return null;
         }
-        Vec3 toCam = camera.pos.subtract(s.x, s.y + s.boundingBoxHeight * 0.5, s.z).normalize();
+        Vec3 toCam = camera.getPosition().subtract(s.x, s.y + s.boundingBoxHeight * 0.5, s.z).normalize();
         Vec3 side = s.velocity.normalize().cross(toCam);
         return side.lengthSqr() < 1.0E-6 ? new Vec3(0, 1, 0) : side.normalize();
     }
 
-    private void billboard(PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera, Identifier tex, float r, int argb, float roll) {
+    private void billboard(PoseStack pose, MultiBufferSource buffers, Camera camera, ResourceLocation tex, float r, int argb, float roll) {
         pose.pushPose();
-        pose.mulPose(camera.orientation);
+        pose.mulPose(camera.rotation());
         if (roll != 0.0F) {
             pose.mulPose(Axis.ZP.rotationDegrees(roll));
         }
-        collector.submitCustomGeometry(pose, glow(tex), (p, b) -> {
+        {
+            PoseStack.Pose p = pose.last();
+            VertexConsumer b = buffers.getBuffer(glow(tex));
             v(b, p, -r, -r, 0, 0, 1, argb);
             v(b, p, r, -r, 0, 1, 1, argb);
             v(b, p, r, r, 0, 1, 0, argb);
             v(b, p, -r, r, 0, 0, 0, argb);
-        });
+        }
         pose.popPose();
     }
 
-    public static RenderType glow(Identifier texture) {
-        return TYPES.computeIfAbsent(texture, t -> RenderType.create("floraferox_shot_glow", RenderSetup.builder(GLOW).withTexture("Sampler0", t).sortOnUpload().createRenderSetup()));
+    public static RenderType glow(ResourceLocation texture) {
+        return TYPES.computeIfAbsent(texture, Types::glow);
     }
 
-    private static Identifier tex(String name) {
-        return Identifier.fromNamespaceAndPath("floraferox", "textures/entity/shot/" + name + ".png");
+    /** Additive, full-bright, double-sided (26.1's shot_glow pipeline); a subclass only to reach RenderType's shards. */
+    private abstract static class Types extends RenderType {
+        private Types() {
+            super("", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 0, false, false, () -> { }, () -> { });
+        }
+
+        static RenderType glow(ResourceLocation t) {
+            return RenderType.create("floraferox_shot_glow", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, false, true,
+                RenderType.CompositeState.builder()
+                    .setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_EMISSIVE_SHADER)
+                    .setTextureState(new RenderStateShard.TextureStateShard(t, false, false))
+                    .setTransparencyState(LIGHTNING_TRANSPARENCY)
+                    .setCullState(NO_CULL)
+                    .setWriteMaskState(COLOR_WRITE)
+                    .setOverlayState(OVERLAY)
+                    .createCompositeState(false));
+        }
+    }
+
+    private static ResourceLocation tex(String name) {
+        return new ResourceLocation("floraferox", "textures/entity/shot/" + name + ".png");
     }
 
     private static int argb(int alpha, int rgb) {
@@ -343,6 +359,7 @@ public class ShotFxRenderer extends EntityRenderer<Seedshot, ShotFxRenderer.Stat
     }
 
     private static void v(VertexConsumer b, PoseStack.Pose p, float x, float y, float z, float u, float v, int argb) {
-        b.addVertex(p, x, y, z).setColor(argb).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(p, 0.0F, 1.0F, 0.0F);
+        b.vertex(p.pose(), x, y, z).color((argb >> 16) & 255, (argb >> 8) & 255, argb & 255, (argb >>> 24) & 255).uv(u, v)
+            .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(FULL_BRIGHT).normal(p.normal(), 0.0F, 1.0F, 0.0F).endVertex();
     }
 }

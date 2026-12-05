@@ -16,7 +16,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -36,7 +36,20 @@ import net.minecraft.world.phys.Vec3;
  * night, rears back and gapes (the tell), lunges and snaps; by day, with no prey, it roots in place (DuskSprigBrain).
  * Weak to magic.
  */
-public class DuskSprig extends Monster {
+public class DuskSprig extends Monster implements Looks.Wearer {
+    /** 1.20.1: the look rides on the mob's synced data (26.1 kept it in an attachment). */
+    private static final net.minecraft.network.syncher.EntityDataAccessor<String> LOOK_DATA =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(DuskSprig.class, net.minecraft.network.syncher.EntityDataSerializers.STRING);
+
+    @Override
+    public net.minecraft.network.syncher.EntityDataAccessor<String> lookData() { return LOOK_DATA; }
+
+    /** 1.20.1 has no eye height on the type: the 26.1 eye height as a share of the hitbox. */
+    @Override
+    protected float getStandingEyeHeight(net.minecraft.world.entity.Pose pose, net.minecraft.world.entity.EntityDimensions dims) {
+        return VerdureEntities.eye(getType(), dims);
+    }
+
     /** Its blows are of its element (VerdureElements). */
     private VerdureElements.Sources sources;
 
@@ -62,9 +75,10 @@ public class DuskSprig extends Monster {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder b) {
-        super.defineSynchedData(b);
-        b.define(ANIM, 0);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(LOOK_DATA, "");
+        this.entityData.define(ANIM, 0);
     }
 
     /** The brain's state and its ticks, synced for the renderer: state * 1000 + ticks. */
@@ -72,7 +86,7 @@ public class DuskSprig extends Monster {
 
     public boolean daylight() {
         if (debugDaylight != null) return debugDaylight;
-        return level().isBrightOutside() && level().canSeeSky(blockPosition());
+        return level().isDay() && level().canSeeSky(blockPosition());
     }
 
     @Override
@@ -86,12 +100,13 @@ public class DuskSprig extends Monster {
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
         // a night bloom: it only goes hunting in the dark (hurt by day, it still answers)
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, (p, l) -> !daylight()));
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, p -> !daylight()));
     }
 
     @Override
-    protected void customServerAiStep(net.minecraft.server.level.ServerLevel serverLevel) {
-        super.customServerAiStep(serverLevel);
+    protected void customServerAiStep() {
+        net.minecraft.server.level.ServerLevel serverLevel = (net.minecraft.server.level.ServerLevel) level();
+        super.customServerAiStep();
         LivingEntity t = getTarget();
         boolean prey = t != null && t.isAlive();
         double d = prey ? Math.max(0.0, distanceTo(t) - t.getBbWidth() * 0.5) : Double.MAX_VALUE;
@@ -102,12 +117,12 @@ public class DuskSprig extends Monster {
                 Vec3 flat = new Vec3(to.x, 0, to.z);
                 flat = flat.lengthSqr() < 1.0E-4 ? getLookAngle() : flat.normalize();
                 setDeltaMovement(flat.x * SPROUT_LEAP_SPEED, SPROUT_LEAP_UP, flat.z * SPROUT_LEAP_SPEED);
-                needsSync = true;
+                hurtMarked = true;
                 playSound(SoundEvents.GRASS_BREAK, 1.0F, 0.8F);
             }
             case BITE -> {
                 playSound(SoundEvents.FOX_BITE, 1.2F, 0.7F);
-                if (prey && d <= SPROUT_BITE_REACH + 0.6 && doHurtTarget((net.minecraft.server.level.ServerLevel) level(), t)) bites++;
+                if (prey && d <= SPROUT_BITE_REACH + 0.6 && doHurtTarget(t)) bites++;
             }
             default -> { }
         }
@@ -120,8 +135,8 @@ public class DuskSprig extends Monster {
     }
 
     @Override
-    public boolean hurtServer(net.minecraft.server.level.ServerLevel level, DamageSource source, float amount) {
-        return super.hurtServer(level, source, VerdureDamage.scale(Kind.DUSK_SPRIG, source, amount));
+    public boolean hurt(DamageSource source, float amount) {
+        return super.hurt(source, VerdureDamage.scale(Kind.DUSK_SPRIG, source, amount));
     }
 
     @Override
@@ -139,8 +154,8 @@ public class DuskSprig extends Monster {
     }
 
     /** Natural spawns: at night, on grass or dirt under open sky, where monsters may. */
-    public static boolean checkSpawn(EntityType<DuskSprig> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos, RandomSource r) {
-        if (reason == EntitySpawnReason.SPAWNER) return level.getDifficulty() != Difficulty.PEACEFUL;
+    public static boolean checkSpawn(EntityType<DuskSprig> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource r) {
+        if (reason == MobSpawnType.SPAWNER) return level.getDifficulty() != Difficulty.PEACEFUL;
         return checkMonsterSpawnRules(type, level, reason, pos, r) && level.canSeeSky(pos) && level.getBlockState(pos.below()).is(BlockTags.DIRT);
     }
 
@@ -171,5 +186,17 @@ public class DuskSprig extends Monster {
             }
             if (onGround() && getNavigation().isInProgress() && random.nextInt(10) == 0) getJumpControl().jump();
         }
+    }
+
+    @Override
+    public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag out) {
+        super.addAdditionalSaveData(out);
+        Looks.save(this, out);
+    }
+
+    @Override
+    public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag in) {
+        super.readAdditionalSaveData(in);
+        Looks.load(this, in);
     }
 }

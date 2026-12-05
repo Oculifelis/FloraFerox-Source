@@ -1,7 +1,6 @@
 package com.floraferox;
 
 import com.floraferox.VerdureRules.Wild;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -9,7 +8,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -27,7 +26,6 @@ import net.minecraft.world.phys.AABB;
  * HOME_REST later.
  */
 public class CarrionBudBlock extends Block {
-    public static final MapCodec<CarrionBudBlock> CODEC = simpleCodec(CarrionBudBlock::new);
     public static final BooleanProperty SPENT = BooleanProperty.create("spent");
     /** How far under the bud its bait may be laid, and the floor it drops to. */
     public static final int DROP = 16;
@@ -35,11 +33,6 @@ public class CarrionBudBlock extends Block {
     public CarrionBudBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(SPENT, false));
-    }
-
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
     }
 
     @Override
@@ -53,7 +46,7 @@ public class CarrionBudBlock extends Block {
         if (!(s.getBlock() instanceof CarrionBudBlock) || s.getValue(SPENT)) return null;
         BlockPos floor = floor(level, pos);
         if (floor == null) return null;
-        var b = VerdureEntities.wild(Wild.CARRION_BLOOM).spawn(level, floor, EntitySpawnReason.TRIGGERED);
+        var b = VerdureEntities.wild(Wild.CARRION_BLOOM).spawn(level, floor, MobSpawnType.TRIGGERED);
         if (!(b instanceof CarrionBloom bloom)) return null;
         rest(level, pos, true);
         bloom.wakeAt(level, pos);
@@ -72,7 +65,7 @@ public class CarrionBudBlock extends Block {
     }
 
     @Override
-    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (!state.getValue(SPENT)) return;
         boolean alive = !level.getEntitiesOfClass(CarrionBloom.class, new AABB(pos).inflate(VerdureRules.BLOOM_LEASH),
                 b -> b.isAlive() && pos.equals(b.home())).isEmpty();

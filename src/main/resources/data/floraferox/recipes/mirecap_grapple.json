@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "H": {
+      "item": "floraferox:mirecap"
+    },
+    "T": {
+      "item": "floraferox:mirecap_token"
+    },
+    "S": {
+      "item": "minecraft:string"
+    }
+  },
+  "pattern": [
+    "  H",
+    " T ",
+    "S  "
+  ],
+  "result": {
+    "count": 1,
+    "item": "floraferox:mirecap_grapple"
+  }
+}

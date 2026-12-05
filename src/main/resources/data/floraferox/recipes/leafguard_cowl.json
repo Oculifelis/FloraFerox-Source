@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "H": {
+      "item": "floraferox:moonwisp"
+    },
+    "T": {
+      "item": "floraferox:moonwisp_token"
+    }
+  },
+  "pattern": [
+    "HTH",
+    "H H"
+  ],
+  "result": {
+    "count": 1,
+    "item": "floraferox:leafguard_cowl"
+  }
+}

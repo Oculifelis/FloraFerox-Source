@@ -1,0 +1,53 @@
+{
+  "category": "mirecap",
+  "title": "Reed Wretch",
+  "subtitle": "Mirecap family",
+  "entity": "floraferox:reed_wretch",
+  "order": 10,
+  "facts": [
+    "Takes full damage only from melee weapons."
+  ],
+  "health": 24,
+  "armor": 4,
+  "drops": [
+    {
+      "item": "minecraft:sugar_cane",
+      "chance": "40%"
+    },
+    {
+      "item": "floraferox:mirecap_token",
+      "chance": "50%"
+    },
+    {
+      "item": "floraferox:mirecap_seeds",
+      "chance": "30%"
+    },
+    {
+      "item": "floraferox:cattail_fluff"
+    },
+    {
+      "item": "floraferox:mireflare_seeds"
+    },
+    {
+      "item": "floraferox:ember_graft"
+    },
+    {
+      "item": "floraferox:rime_graft"
+    }
+  ],
+  "stamps": [
+    {
+      "kind": "seen",
+      "label": "Seen"
+    },
+    {
+      "kind": "kill",
+      "label": "Beaten"
+    },
+    {
+      "kind": "kill",
+      "label": "Mastered",
+      "count": 10
+    }
+  ]
+}

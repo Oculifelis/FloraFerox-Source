@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "floraferox:mirecap_token"
+    },
+    {
+      "item": "floraferox:coil_yam"
+    },
+    {
+      "item": "floraferox:coil_yam"
+    },
+    {
+      "item": "floraferox:yam_log"
+    },
+    {
+      "item": "minecraft:hanging_roots"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "item": "floraferox:rooted_offering"
+  }
+}

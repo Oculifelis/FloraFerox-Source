@@ -1,7 +1,6 @@
 package com.floraferox;
 
 import com.floraferox.VerdureRules.Wild;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -9,7 +8,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -28,17 +27,11 @@ import net.minecraft.world.phys.AABB;
  * Thorned Rose laid on it by night raises the Briar King; one King to a throne, and a spent throne regrows HOME_REST later.
  */
 public class BriarThroneBlock extends Block {
-    public static final MapCodec<BriarThroneBlock> CODEC = simpleCodec(BriarThroneBlock::new);
     public static final BooleanProperty SPENT = BooleanProperty.create("spent");
 
     public BriarThroneBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(SPENT, false));
-    }
-
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
     }
 
     @Override
@@ -49,8 +42,8 @@ public class BriarThroneBlock extends Block {
     /** The Thorned Rose's call: by night, on a throne not spent, the King rises (null if he couldn't). */
     public static BriarKing wake(ServerLevel level, BlockPos pos) {
         BlockState s = level.getBlockState(pos);
-        if (!(s.getBlock() instanceof BriarThroneBlock) || s.getValue(SPENT) || level.isBrightOutside()) return null;
-        var k = VerdureEntities.wild(Wild.BRIAR_KING).spawn(level, pos.above(), EntitySpawnReason.TRIGGERED);
+        if (!(s.getBlock() instanceof BriarThroneBlock) || s.getValue(SPENT) || level.isDay()) return null;
+        var k = VerdureEntities.wild(Wild.BRIAR_KING).spawn(level, pos.above(), MobSpawnType.TRIGGERED);
         if (!(k instanceof BriarKing king)) return null;
         rest(level, pos, true);
         king.wakeAt(level, pos);
@@ -68,7 +61,7 @@ public class BriarThroneBlock extends Block {
     }
 
     @Override
-    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (!state.getValue(SPENT)) return;
         boolean alive = !level.getEntitiesOfClass(BriarKing.class, new AABB(pos).inflate(VerdureRules.KING_LEASH),
                 b -> b.isAlive() && pos.equals(b.home())).isEmpty();

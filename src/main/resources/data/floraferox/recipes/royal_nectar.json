@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:honey_bottle"
+    },
+    {
+      "item": "minecraft:sweet_berries"
+    },
+    {
+      "item": "minecraft:rose_bush"
+    },
+    {
+      "item": "floraferox:pulseroot_token"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "item": "floraferox:royal_nectar"
+  }
+}

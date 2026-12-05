@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "floraferox:duskpetal_token"
+    },
+    {
+      "item": "floraferox:pulseroot_token"
+    },
+    {
+      "item": "floraferox:moonwisp_token"
+    },
+    {
+      "item": "floraferox:mirecap_token"
+    },
+    {
+      "item": "minecraft:lily_of_the_valley"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "item": "floraferox:peace_lily_charm"
+  }
+}

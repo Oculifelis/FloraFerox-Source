@@ -12,7 +12,7 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.tutorial.TutorialSteps;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -27,10 +27,11 @@ import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.minecraft.world.level.GameRules;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 import org.lwjgl.glfw.GLFW;
 import top.theillusivec4.curios.api.CuriosApi;
 
@@ -40,7 +41,7 @@ import top.theillusivec4.curios.api.CuriosApi;
  * at a still iron golem (left click must fire, right click must not), throws each plant throwable, and flies each pair
  * of wings (rise, glide, land), with screenshots, then closes. Log lines start with CLIENTCHECK; the last is DONE.
  */
-@EventBusSubscriber(modid = "floraferox", value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = "floraferox", value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class ClientCheck {
     private ClientCheck() { }
 
@@ -65,9 +66,7 @@ public final class ClientCheck {
     private static float golemStart;
 
     /** Before the game handles input: keep the window unfocused and our keys pressed. */
-    @SubscribeEvent
-    public static void pre(ClientTickEvent.Pre e) {
-        if (!ON) return;
+    private static void pre() {
         Minecraft mc = Minecraft.getInstance();
         mc.mouseHandler.releaseMouse();
         mc.options.keyAttack.setDown(attack);
@@ -76,19 +75,23 @@ public final class ClientCheck {
     }
 
     @SubscribeEvent
-    public static void tick(ClientTickEvent.Post e) {
+    public static void tick(TickEvent.ClientTickEvent e) {
         if (!ON) return;
+        if (e.phase == TickEvent.Phase.START) {
+            pre();
+            return;
+        }
         Minecraft mc = Minecraft.getInstance();
         mc.mouseHandler.releaseMouse();
         if (!hidden) {
             hidden = true;
-            long handle = mc.getWindow().handle();
+            long handle = mc.getWindow().getWindow();
             GLFW.glfwSetWindowPos(handle, -4000, -4000);
             mc.options.getSoundSourceOptionInstance(SoundSource.MASTER).set(0.0);
             mc.options.pauseOnLostFocus = false;
             mc.getTutorial().setStep(TutorialSteps.NONE);
         }
-        mc.getToastManager().clear();
+        mc.getToasts().clear();
         if (mc.level == null || mc.player == null) {
             if (++waiting % 200 == 0) say("waiting, screen " + (mc.screen == null ? "none" : mc.screen.getClass().getName()));
             // the loader's warnings screen (deprecated mods.toml keys of any mod) waits for a click; go on to the title
@@ -113,7 +116,7 @@ public final class ClientCheck {
         // new floraferox/fundamentum entities seen on this client, sorted into seed shots and the rest
         for (Entity en : mc.level.entitiesForRendering()) {
             if (en == mc.player || en instanceof LivingEntity || !seen.add(en.getId())) continue;
-            Identifier key = BuiltInRegistries.ENTITY_TYPE.getKey(en.getType());
+            ResourceLocation key = BuiltInRegistries.ENTITY_TYPE.getKey(en.getType());
             if (key.getPath().equals("seedshot")) newShots++;
             else if (key.getNamespace().equals(NS) || key.getNamespace().equals("fundamentum")) {
                 newOther++;
@@ -270,7 +273,7 @@ public final class ClientCheck {
 
     private static void hold(MinecraftServer server, String id) {
         srv(server, p -> {
-            p.getInventory().setSelectedSlot(0);
+            p.getInventory().selected = 0;
             p.getInventory().setItem(0, id.equals("minecraft:air") ? ItemStack.EMPTY : stack(id));
             p.getInventory().setItem(1, stack("seed_pellet"));
             p.getInventory().getItem(1).setCount(64);
@@ -278,13 +281,13 @@ public final class ClientCheck {
     }
 
     private static ItemStack stack(String id) {
-        Identifier key = id.contains(":") ? Identifier.parse(id) : Identifier.fromNamespaceAndPath(NS, id);
+        ResourceLocation key = id.contains(":") ? new ResourceLocation(id) : new ResourceLocation(NS, id);
         Item item = BuiltInRegistries.ITEM.getOptional(key).orElse(null);
         if (item == null) {
             fail("no item " + key);
             return ItemStack.EMPTY;
         }
-        return new ItemStack(item, item.getDefaultMaxStackSize());
+        return new ItemStack(item, new ItemStack(item).getMaxStackSize());
     }
 
     private static void check(boolean ok, String what) {
@@ -307,7 +310,7 @@ public final class ClientCheck {
 
     private static void shot(Minecraft mc, String name) {
         String file = "clientcheck-" + name + ".png";
-        Screenshot.grab(mc.gameDirectory, file, mc.getMainRenderTarget(), 1, msg -> say("saved " + file));
+        Screenshot.grab(mc.gameDirectory, file, mc.getMainRenderTarget(), msg -> say("saved " + file));
     }
 
     private static void fail(String why) {
@@ -323,9 +326,8 @@ public final class ClientCheck {
         say("creating a flat world");
         String name = "clientcheck" + System.currentTimeMillis() / 1000;
         LevelSettings settings = new LevelSettings(name, GameType.SURVIVAL,
-            new LevelSettings.DifficultySettings(Difficulty.PEACEFUL, false, false), true, WorldDataConfiguration.DEFAULT);
+            false, Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
         mc.createWorldOpenFlows().createFreshLevel(name, settings, new WorldOptions(20261111L, false, false),
-            provider -> provider.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value().createWorldDimensions(),
-            new TitleScreen());
+            provider -> provider.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions());
     }
 }

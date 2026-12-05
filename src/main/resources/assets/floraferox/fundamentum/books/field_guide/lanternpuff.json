@@ -1,0 +1,45 @@
+{
+  "category": "moonwisp",
+  "title": "Lanternpuff",
+  "subtitle": "Moonwisp family",
+  "entity": "floraferox:lanternpuff",
+  "order": 20,
+  "facts": [
+    "Shoots from range.",
+    "Flies.",
+    "Its hits set targets alight.",
+    "Leaves players alone until hit.",
+    "Takes full damage only from summons."
+  ],
+  "health": 16,
+  "armor": 0,
+  "drops": [
+    {
+      "item": "minecraft:glowstone_dust",
+      "chance": "50%"
+    },
+    {
+      "item": "floraferox:moonwisp_token",
+      "chance": "50%"
+    },
+    {
+      "item": "floraferox:moonwisp_seeds",
+      "chance": "30%"
+    }
+  ],
+  "stamps": [
+    {
+      "kind": "seen",
+      "label": "Seen"
+    },
+    {
+      "kind": "kill",
+      "label": "Beaten"
+    },
+    {
+      "kind": "kill",
+      "label": "Mastered",
+      "count": 10
+    }
+  ]
+}

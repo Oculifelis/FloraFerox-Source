@@ -1,0 +1,46 @@
+{
+  "category": "mirecap",
+  "title": "Mire Ghast",
+  "subtitle": "Mirecap family",
+  "entity": "floraferox:mire_ghast",
+  "order": 0,
+  "facts": [
+    "Wakes when a grown mirecap herb is picked.",
+    "Takes full damage only from melee weapons."
+  ],
+  "health": 24,
+  "armor": 4,
+  "drops": [
+    {
+      "item": "minecraft:mud",
+      "chance": "50%"
+    },
+    {
+      "item": "minecraft:stick",
+      "chance": "50%"
+    },
+    {
+      "item": "floraferox:mirecap_token",
+      "chance": "50%"
+    },
+    {
+      "item": "floraferox:mirecap_seeds",
+      "chance": "30%"
+    }
+  ],
+  "stamps": [
+    {
+      "kind": "seen",
+      "label": "Seen"
+    },
+    {
+      "kind": "kill",
+      "label": "Beaten"
+    },
+    {
+      "kind": "kill",
+      "label": "Mastered",
+      "count": 10
+    }
+  ]
+}

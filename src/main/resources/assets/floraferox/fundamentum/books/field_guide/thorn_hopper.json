@@ -1,0 +1,43 @@
+{
+  "category": "pulseroot",
+  "title": "Thorn Hopper",
+  "subtitle": "Pulseroot family",
+  "entity": "floraferox:thorn_hopper",
+  "order": 20,
+  "facts": [
+    "Leaps at its prey and bites on landing.",
+    "Spawns by day under open sky.",
+    "Takes full damage only from ranged weapons."
+  ],
+  "health": 20,
+  "armor": 2,
+  "drops": [
+    {
+      "item": "minecraft:sweet_berries",
+      "chance": "40%"
+    },
+    {
+      "item": "floraferox:pulseroot_token",
+      "chance": "50%"
+    },
+    {
+      "item": "floraferox:pulseroot_seeds",
+      "chance": "30%"
+    }
+  ],
+  "stamps": [
+    {
+      "kind": "seen",
+      "label": "Seen"
+    },
+    {
+      "kind": "kill",
+      "label": "Beaten"
+    },
+    {
+      "kind": "kill",
+      "label": "Mastered",
+      "count": 10
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "block": "floraferox:bog_reed",
+  "effects": [
+    {
+      "effect": "minecraft:slowness",
+      "duration": 60,
+      "amplifier": 1
+    }
+  ],
+  "every": 20
+}

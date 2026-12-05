@@ -1,0 +1,57 @@
+{
+  "category": "mirecap",
+  "title": "Dew Crab",
+  "subtitle": "Mirecap family",
+  "entity": "floraferox:dew_crab",
+  "order": 10,
+  "facts": [
+    "Takes full damage only from melee weapons."
+  ],
+  "health": 24,
+  "armor": 4,
+  "drops": [
+    {
+      "item": "minecraft:slime_ball",
+      "chance": "25%"
+    },
+    {
+      "item": "minecraft:red_dye",
+      "chance": "30%"
+    },
+    {
+      "item": "floraferox:mirecap_token",
+      "chance": "50%"
+    },
+    {
+      "item": "floraferox:mirecap_seeds",
+      "chance": "30%"
+    },
+    {
+      "item": "floraferox:sundew_glue"
+    },
+    {
+      "item": "floraferox:mireflare_seeds"
+    },
+    {
+      "item": "floraferox:ember_graft"
+    },
+    {
+      "item": "floraferox:rime_graft"
+    }
+  ],
+  "stamps": [
+    {
+      "kind": "seen",
+      "label": "Seen"
+    },
+    {
+      "kind": "kill",
+      "label": "Beaten"
+    },
+    {
+      "kind": "kill",
+      "label": "Mastered",
+      "count": 10
+    }
+  ]
+}

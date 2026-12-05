@@ -1,0 +1,48 @@
+{
+  "category": "moonwisp",
+  "title": "Bell Stalker",
+  "subtitle": "Moonwisp family",
+  "entity": "floraferox:bell_stalker",
+  "order": 20,
+  "facts": [
+    "Strikes at close range.",
+    "Its hits slow.",
+    "Spawns in the dark.",
+    "Takes full damage only from summons."
+  ],
+  "health": 22,
+  "armor": 2,
+  "drops": [
+    {
+      "item": "minecraft:amethyst_shard",
+      "chance": "25%"
+    },
+    {
+      "item": "minecraft:string",
+      "chance": "40%"
+    },
+    {
+      "item": "floraferox:moonwisp_token",
+      "chance": "50%"
+    },
+    {
+      "item": "floraferox:moonwisp_seeds",
+      "chance": "30%"
+    }
+  ],
+  "stamps": [
+    {
+      "kind": "seen",
+      "label": "Seen"
+    },
+    {
+      "kind": "kill",
+      "label": "Beaten"
+    },
+    {
+      "kind": "kill",
+      "label": "Mastered",
+      "count": 10
+    }
+  ]
+}

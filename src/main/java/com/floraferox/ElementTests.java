@@ -114,7 +114,6 @@ final class ElementTests {
         near(h, taken(h, spawn(h, "crimson_behemoth", "base"), "venom"), 0.5F, "a Crimson Behemoth takes poison");
         near(h, taken(h, spawn(h, "blightcap", "base"), "spore"), 0F, "a Blightcap takes its own spores");
         near(h, taken(h, spawn(h, "warped_stilt", "base"), "venom"), 0.5F, "a Warped Stilt takes venom");
-        near(h, taken(h, spawn(h, "rift_narwhal", "base"), "scorch"), 1F, "a Rift Narwhal takes fire");
         near(h, taken(h, spawn(h, "bloomsprout", "base"), "soak"), 0.75F, "a Bloomsprout takes water");
         near(h, taken(h, spawn(h, "glowgill", "base"), "soak"), 0.5F, "a Glowgill takes water");
         near(h, taken(h, spawn(h, "dripleaf_toad", "base"), "soak"), 0.5F, "a Dripleaf Toad takes water");

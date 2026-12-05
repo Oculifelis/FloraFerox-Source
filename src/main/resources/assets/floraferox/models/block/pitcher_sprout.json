@@ -1,0 +1,8 @@
+{
+  "parent": "floraferox:block/cross_emissive",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "cross": "floraferox:block/pitcher_sprout",
+    "glow": "floraferox:block/pitcher_sprout_emissive"
+  }
+}

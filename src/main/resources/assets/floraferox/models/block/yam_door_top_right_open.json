@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_top_right_open",
+  "textures": {
+    "bottom": "floraferox:block/yam_door_bottom",
+    "top": "floraferox:block/yam_door_top"
+  }
+}

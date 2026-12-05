@@ -31,8 +31,9 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import org.lwjgl.glfw.GLFW;
+import org.lwjgl.sdl.SDLVideo;
 import top.theillusivec4.curios.api.CuriosApi;
+import net.minecraft.world.entity.EntityTypes;
 
 /**
  * Dev client check, compiled only with {@code gradlew runClient -Pclientcheck} (its own source set, never in a jar):
@@ -83,20 +84,20 @@ public final class ClientCheck {
         if (!hidden) {
             hidden = true;
             long handle = mc.getWindow().handle();
-            GLFW.glfwSetWindowPos(handle, -4000, -4000);
+            SDLVideo.SDL_SetWindowPosition(handle, -4000, -4000);
             mc.options.getSoundSourceOptionInstance(SoundSource.MASTER).set(0.0);
             mc.options.pauseOnLostFocus = false;
             mc.getTutorial().setStep(TutorialSteps.NONE);
         }
-        mc.getToastManager().clear();
+        mc.gui.toastManager().clear();
         if (mc.level == null || mc.player == null) {
-            if (++waiting % 200 == 0) say("waiting, screen " + (mc.screen == null ? "none" : mc.screen.getClass().getName()));
+            if (++waiting % 200 == 0) say("waiting, screen " + (mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getName()));
             // the loader's warnings screen (deprecated mods.toml keys of any mod) waits for a click; go on to the title
-            if (!started && mc.screen != null && mc.screen.getClass().getSimpleName().equals("LoadingErrorScreen")) {
+            if (!started && mc.gui.screen() != null && mc.gui.screen().getClass().getSimpleName().equals("LoadingErrorScreen")) {
                 say("skipping the mod loading warnings screen");
-                mc.setScreen(new TitleScreen());
+                mc.gui.setScreen(new TitleScreen());
             }
-            if (!started && mc.screen instanceof TitleScreen) {
+            if (!started && mc.gui.screen() instanceof TitleScreen) {
                 started = true;
                 create(mc);
             }
@@ -106,10 +107,10 @@ public final class ClientCheck {
         if (server == null) return;
         if (!built) {
             built = true;
-            if (mc.screen != null) mc.setScreen(null);
+            if (mc.gui.screen() != null) mc.gui.setScreen(null);
             script(mc, server);
         }
-        if (mc.screen != null && !(mc.screen instanceof TitleScreen)) mc.setScreen(null);
+        if (mc.gui.screen() != null && !(mc.gui.screen() instanceof TitleScreen)) mc.gui.setScreen(null);
         // new floraferox/fundamentum entities seen on this client, sorted into seed shots and the rest
         for (Entity en : mc.level.entitiesForRendering()) {
             if (en == mc.player || en instanceof LivingEntity || !seen.add(en.getId())) continue;
@@ -255,14 +256,14 @@ public final class ClientCheck {
 
     private static String golemPos(MinecraftServer server) {
         for (Entity en : server.overworld().getAllEntities()) {
-            if (en.getType() == net.minecraft.world.entity.EntityType.IRON_GOLEM) return en.position().toString();
+            if (en.getType() == net.minecraft.world.entity.EntityTypes.IRON_GOLEM) return en.position().toString();
         }
         return "none";
     }
 
     private static float golemHealth(MinecraftServer server) {
         for (Entity en : server.overworld().getAllEntities()) {
-            if (en.getType() == net.minecraft.world.entity.EntityType.IRON_GOLEM && en.isAlive()) return ((LivingEntity) en).getHealth();
+            if (en.getType() == net.minecraft.world.entity.EntityTypes.IRON_GOLEM && en.isAlive()) return ((LivingEntity) en).getHealth();
         }
         fail("no golem");
         return 0F;
@@ -307,7 +308,7 @@ public final class ClientCheck {
 
     private static void shot(Minecraft mc, String name) {
         String file = "clientcheck-" + name + ".png";
-        Screenshot.grab(mc.gameDirectory, file, mc.getMainRenderTarget(), 1, msg -> say("saved " + file));
+        Screenshot.grab(mc.gameDirectory, file, mc.gameRenderer.mainRenderTarget(), 1, msg -> say("saved " + file));
     }
 
     private static void fail(String why) {

@@ -1,0 +1,13 @@
+{
+  "biome": "floraferox:carnivorous_bog",
+  "dimension": "minecraft:overworld",
+  "share": {
+    "with": "minecraft:lush_caves",
+    "axis": "weirdness",
+    "side": "high"
+  },
+  "weight": 0.3,
+  "requires": [
+    "floraferox"
+  ]
+}

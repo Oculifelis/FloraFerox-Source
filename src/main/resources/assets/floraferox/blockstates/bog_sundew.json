@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "floraferox:block/bog_sundew"
+      },
+      {
+        "model": "floraferox:block/bog_sundew_2"
+      },
+      {
+        "model": "floraferox:block/bog_sundew_3"
+      }
+    ]
+  }
+}

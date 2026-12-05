@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "#floraferox:yam_logs"
+  ],
+  "result": {
+    "count": 4,
+    "id": "floraferox:yam_planks"
+  }
+}

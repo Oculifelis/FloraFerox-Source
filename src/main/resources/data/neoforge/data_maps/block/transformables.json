@@ -1,0 +1,60 @@
+{
+  "values": {
+    "floraferox:yam_log": {
+      "transformers": {
+        "minecraft:axe": {
+          "block_state_provider": {
+            "type": "minecraft:rule_based",
+            "rules": [
+              {
+                "if_true": {
+                  "type": "minecraft:matching_blocks",
+                  "blocks": "floraferox:yam_log"
+                },
+                "then": {
+                  "type": "minecraft:copy_properties",
+                  "source": {
+                    "id": "floraferox:stripped_yam_log",
+                    "properties": {
+                      "axis": "y"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "item_damage_per_use": 1,
+          "sound": "minecraft:item.axe.strip"
+        }
+      }
+    },
+    "floraferox:yam_wood": {
+      "transformers": {
+        "minecraft:axe": {
+          "block_state_provider": {
+            "type": "minecraft:rule_based",
+            "rules": [
+              {
+                "if_true": {
+                  "type": "minecraft:matching_blocks",
+                  "blocks": "floraferox:yam_wood"
+                },
+                "then": {
+                  "type": "minecraft:copy_properties",
+                  "source": {
+                    "id": "floraferox:stripped_yam_wood",
+                    "properties": {
+                      "axis": "y"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "item_damage_per_use": 1,
+          "sound": "minecraft:item.axe.strip"
+        }
+      }
+    }
+  }
+}

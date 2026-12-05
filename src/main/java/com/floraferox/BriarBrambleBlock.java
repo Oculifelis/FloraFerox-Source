@@ -16,16 +16,10 @@ import net.minecraft.world.phys.Vec3;
  * Like a berry bush, but thicker: what pushes through is slowed hard and pricked; the King and his court walk it freely.
  */
 public class BriarBrambleBlock extends Block {
-    public static final MapCodec<BriarBrambleBlock> CODEC = simpleCodec(BriarBrambleBlock::new);
-
     public BriarBrambleBlock(Properties properties) {
         super(properties);
     }
 
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
-    }
 
     @Override
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effects, boolean precise) {

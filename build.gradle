@@ -8,11 +8,11 @@ tasks.named('wrapper', Wrapper).configure {
     distributionType = Wrapper.DistributionType.BIN
 }
 
-version = mod_version
+version = "${mod_version}+${minecraft_version}-neoforge"
 group = mod_group_id
 
 base {
-    archivesName = "${mod_id}-${minecraft_version}"
+    archivesName = mod_id
 }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
@@ -109,7 +109,7 @@ repositories {
     }
     maven {
         name = 'Fundamentum (the shared core mod, local repo)'
-        url = 'file:///H:/AI_MC_Modding/Fundamentum/repo'
+        url = uri(providers.gradleProperty('fundamentum_repo').getOrElse('repo'))
         content { includeGroup 'com.fundamentum' }
     }
 }
@@ -117,8 +117,8 @@ repositories {
 dependencies {
     implementation "com.fundamentum:fundamentum-neoforge:${fundamentum_version}"
     // 1.9: JEI is optional; compat/VerdureJeiPlugin only loads when JEI finds it (API jar as in Automagy and Aromara).
-    compileOnly files('libs/jei-26.1.2-common-api-29.47.0.111.jar')
-    if (providers.gradleProperty('withJei').isPresent()) localRuntime "mezz.jei:jei-26.1.2-neoforge:29.47.0.111"
+    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    if (providers.gradleProperty('withJei').isPresent()) localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
     compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
     localRuntime "top.theillusivec4.curios:curios-neoforge:${curios_version}"
     // -PextraModsDir=<folder>: dev runs also load every jar there (e.g. Boss Checklist for its GameTest)

@@ -1,0 +1,53 @@
+{
+  "category": "duskpetal",
+  "title": "Snap Drake",
+  "subtitle": "Duskpetal family",
+  "entity": "floraferox:snap_drake",
+  "order": 10,
+  "facts": [
+    "Takes full damage only from magic."
+  ],
+  "health": 24,
+  "armor": 4,
+  "drops": [
+    {
+      "item": "minecraft:orange_dye",
+      "chance": "30%"
+    },
+    {
+      "item": "floraferox:duskpetal_token",
+      "chance": "50%"
+    },
+    {
+      "item": "floraferox:duskpetal_seeds",
+      "chance": "30%"
+    },
+    {
+      "item": "floraferox:snapjaw_petal"
+    },
+    {
+      "item": "floraferox:duskflare_seeds"
+    },
+    {
+      "item": "floraferox:ember_graft"
+    },
+    {
+      "item": "floraferox:rime_graft"
+    }
+  ],
+  "stamps": [
+    {
+      "kind": "seen",
+      "label": "Seen"
+    },
+    {
+      "kind": "kill",
+      "label": "Beaten"
+    },
+    {
+      "kind": "kill",
+      "label": "Mastered",
+      "count": 10
+    }
+  ]
+}

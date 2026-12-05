@@ -255,7 +255,7 @@ public final class VerdureRules {
      * blow and armour, its speed, its tell, strike and recovery in ticks and the cooldown after, the reach that starts
      * the tell (a shooter's range) and the reach its blow lands in (a burst's radius), what its hits do, when it spawns,
      * its hitbox (from its model, tools/gen/verdure/wild.py), and flags: a miniboss (tougher, never despawns), neutral (it fights
-     * back only), tameable (the Rift Narwhal), an ambusher (it waits hidden), a blinker (the Pearl Pod).
+     * back only), an ambusher (it waits hidden), a blinker (the Pearl Pod).
      */
     public enum Wild implements StrikeBrain.Timing {
         THORN_HOPPER("thorn_hopper", Kind.PULSE_GNAT, Move.GROUND, Style.LEAP, 20, 4, 2, 0.27, 10, 10, 14, 30, 5.0, 2.0, Mark.NONE, When.DAY, 0.9F, 1.15F, HOP),
@@ -270,7 +270,6 @@ public final class VerdureRules {
         CRIMSON_BEHEMOTH("crimson_behemoth", Kind.MIRE_GHAST, Move.GROUND, Style.BURST, 420, 10, 10, 0.22, 20, 6, 22, 40, 4.0, 5.0, Mark.BURN, When.ANY, 4.0F, 4.6F, BOSS),
         PEARL_POD("pearl_pod", Kind.DUSK_SPRIG, Move.FLY, Style.BURST, 16, 4, 2, 0.25, 12, 6, 14, 30, 2.5, 3.0, Mark.NONE, When.ANY, 0.7F, 1.2F, BLINK),
         VOID_JELLY("void_jelly", Kind.DUSK_SPRIG, Move.FLY, Style.MELEE, 20, 4, 0, 0.25, 12, 6, 16, 24, 2.4, 3.0, Mark.POISON, When.ANY, 0.7F, 1.6F, 0),
-        RIFT_NARWHAL("rift_narwhal", Kind.MOON_TICK, Move.FLY, Style.LUNGE, 80, 7, 6, 0.35, 16, 8, 18, 40, 5.0, 3.5, Mark.NONE, When.ANY, 4.0F, 2.7F, NEUTRAL | TAME),
         WARTBACK("wartback", Kind.MIRE_GHAST, Move.GROUND, Style.LUNGE, 26, 5, 4, 0.25, 12, 10, 16, 30, 5.0, 2.4, Mark.NONE, When.ANY, 1.35F, 1.4F, 0),
         WARPED_STILT("warped_stilt", Kind.DUSK_SPRIG, Move.GROUND, Style.BURST, 22, 3, 2, 0.22, 14, 6, 16, 36, 2.8, 3.2, Mark.POISON, When.ANY, 0.8F, 2.0F, NEUTRAL),
         SOULWICK("soulwick", Kind.PULSE_GNAT, Move.GROUND, Style.LEAP, 20, 4, 2, 0.26, 12, 8, 14, 28, 4.5, 2.2, Mark.BURN, When.ANY, 1.0F, 1.5F, 0),
@@ -279,9 +278,13 @@ public final class VerdureRules {
         NYLIUM_LURKER("nylium_lurker", Kind.MIRE_GHAST, Move.GROUND, Style.LUNGE, 22, 5, 4, 0.28, 8, 8, 14, 24, 4.0, 2.4, Mark.NONE, When.ANY, 1.8F, 0.8F, AMBUSH),
         // the four new species (section 12 rule 3), each only in its own biome, its family and drops its relative's
         WARPED_WARTBACK("warped_wartback", Kind.MIRE_GHAST, Move.GROUND, Style.LUNGE, 26, 5, 4, 0.25, 12, 10, 16, 30, 5.0, 2.4, Mark.NONE, When.ANY, 1.35F, 1.6F, 0),
-        SNARLSTUMP("snarlstump", Kind.MOON_TICK, Move.GROUND, Style.MELEE, 22, 5, 3, 0.22, 14, 6, 16, 24, 2.8, 3.2, Mark.SLOW, When.ANY, 0.75F, 1.55F, 0),
+        SNARLSTUMP("snarlstump", Kind.MOON_TICK, Move.GROUND, Style.MELEE, 22, 5, 3, 0.22, 14, 6, 16, 24, 2.8, 3.2, Mark.SLOW, When.ANY, 0.9F, 2.0F, 0),
         BLIGHTCAP("blightcap", Kind.DUSK_SPRIG, Move.GROUND, Style.BURST, 18, 3, 2, 0.22, 14, 6, 16, 36, 2.8, 3.2, Mark.POISON, When.ANY, 0.75F, 1.2F, NEUTRAL),
-        GLISTERLURE("glisterlure", Kind.MIRE_GHAST, Move.GROUND, Style.LUNGE, 20, 5, 2, 0.24, 12, 8, 14, 26, 4.0, 2.4, Mark.NONE, When.ANY, 0.9F, 1.55F, 0);
+        GLISTERLURE("glisterlure", Kind.MIRE_GHAST, Move.GROUND, Style.LUNGE, 20, 5, 2, 0.24, 12, 8, 14, 26, 4.0, 2.4, Mark.NONE, When.ANY, 0.9F, 1.55F, 0),
+        // The deep grotto bosses (docs/DESIGN.md section 18): summoned only, by an offering at their lair mound.
+        TUBERHORN("tuberhorn", Kind.MIRE_GHAST, Move.GROUND, Style.MELEE, 360, 9, 8, 0.22, 18, 6, 20, 32, 3.4, 4.0, Mark.SLOW, When.ANY, 3.2F, 2.4F, BOSS),
+        BLOOMBACK("bloomback", Kind.DUSK_SPRIG, Move.GROUND, Style.BURST, 320, 7, 6, 0.24, 16, 6, 18, 30, 3.2, 3.8, Mark.WEAKNESS, When.ANY, 3.0F, 2.2F, BOSS),
+        SNAREMAW("snaremaw", Kind.MOON_TICK, Move.GROUND, Style.LUNGE, 340, 8, 7, 0.26, 14, 8, 16, 28, 4.0, 3.6, Mark.POISON, When.ANY, 3.4F, 2.0F, BOSS);
 
         public final String id;
         public final Kind kind;
@@ -319,8 +322,8 @@ public final class VerdureRules {
 
         public boolean is(int flag) { return (flags & flag) != 0; }
 
-        /** The End fliers roam in open air, including over gaps between islands. */
-        public boolean fliesFreely() { return this == VOID_JELLY || this == RIFT_NARWHAL; }
+        /** The End flier roams in open air, including over gaps between islands. */
+        public boolean fliesFreely() { return this == VOID_JELLY; }
 
         /** The Nether's take no harm from fire or lava's heat. */
         public boolean fireproof() {
@@ -341,7 +344,7 @@ public final class VerdureRules {
         @Override public float strikeEnd() { return WILD_STRIKE_END; }
     }
 
-    public static final int BOSS = 1, NEUTRAL = 2, TAME = 4, AMBUSH = 8, BLINK = 16, HOP = 32;
+    public static final int BOSS = 1, NEUTRAL = 2, AMBUSH = 8, BLINK = 16, HOP = 32;
     /** A hopper (the Thorn Hopper) gets about by hops, as a grasshopper does: this far forward and up, this often. */
     public static final double HOP_SPEED = 0.42, HOP_UP = 0.46;
     public static final int HOP_REST = 8;
@@ -357,9 +360,6 @@ public final class VerdureRules {
     public static final double BOSS_KNOCKBACK_RESISTANCE = 0.9;
     /** The ambusher only wakes to prey this close; the blinker jumps this far after its burst. */
     public static final double AMBUSH_RANGE = 6.0, BLINK_RANGE = 6.0;
-    /** The Rift Narwhal: one chorus fruit in this many tames it; ridden, it flies this fast. */
-    public static final int NARWHAL_TAME_ONE_IN = 4;
-    public static final double NARWHAL_RIDE_SPEED = 0.12;
     /** A flier drifts this high over the ground when it has nothing to chase. */
     public static final double WILD_HOVER = 1.5;
 
@@ -368,8 +368,8 @@ public final class VerdureRules {
     public static final double ALERT_RANGE = 16.0;
     /** Shooters back off from prey closer than this share of their range. */
     public static final double KITE_SHARE = 0.35;
-    /** After a blow the Thorn Hopper springs away, the Pollen Puff drifts off, the narwhal wheels round: this long. */
-    public static final int HOP_AWAY_TICKS = 20, PUFF_FLEE_TICKS = 60, NARWHAL_WHEEL_TICKS = 30, LEECH_FLEE_TICKS = 30;
+    /** After a blow the Thorn Hopper springs away, the Pollen Puff drifts off: this long. */
+    public static final int HOP_AWAY_TICKS = 20, PUFF_FLEE_TICKS = 60, LEECH_FLEE_TICKS = 30;
     /** The Root Grub burrows to prey farther than this, erupts under it, and waits this long to burrow again. */
     public static final double BURROW_FROM = 5.0, ERUPT_REACH = 1.6, ERUPT_UP = 0.7;
     public static final int BURROW_MAX_TICKS = 200, BURROW_COOLDOWN = 100;
@@ -462,7 +462,7 @@ public final class VerdureRules {
     public static final int POD_DODGE_ONE_IN = 2;
     /** The Void Jelly's every other sting lifts its prey (Levitation) this long. */
     public static final int JELLY_LIFT_TICKS = 30;
-    /** The narwhal's gore and the Wartback's toss. */
+    /** The Crimson Behemoth's gore and the Wartback's toss. */
     public static final double GORE_KNOCKBACK = 1.6, TOSS_UP = 0.6;
     /** The Soulwick flares once, under this share of its health, in a burst this wide. */
     public static final float FLARE_AT = 0.3F;

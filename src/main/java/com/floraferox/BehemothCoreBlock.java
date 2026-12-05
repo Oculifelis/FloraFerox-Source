@@ -16,16 +16,15 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 
 /**
  * The heart of the Dormant Behemoth (docs/DESIGN.md section 14): a glowing core under a dome of wart that a Rotting
  * Offering wakes. Woken, it is spent and the dome is gone; MOUND_REGROW later it regrows, unless its Behemoth still lives.
  */
 public class BehemothCoreBlock extends Block {
-    public static final MapCodec<BehemothCoreBlock> CODEC = simpleCodec(BehemothCoreBlock::new);
     public static final BooleanProperty SPENT = BooleanProperty.create("spent");
     /** The dome round the core: this wide and this high. */
     public static final double DOME_RADIUS = 4.5, DOME_HEIGHT = 4.0;
@@ -35,10 +34,6 @@ public class BehemothCoreBlock extends Block {
         registerDefaultState(stateDefinition.any().setValue(SPENT, false));
     }
 
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
-    }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
@@ -116,15 +111,17 @@ public class BehemothCoreBlock extends Block {
     }
 
     /** Worldgen: the dormant mound, on crimson or warped nylium with room above it. */
-    public static final class MoundFeature extends Feature<NoneFeatureConfiguration> {
-        public MoundFeature() {
-            super(NoneFeatureConfiguration.CODEC);
+    public record MoundFeature() implements Feature {
+        public static final MapCodec<MoundFeature> CODEC = MapCodec.unit(MoundFeature::new);
+
+        @Override
+        public MapCodec<MoundFeature> codec() {
+            return CODEC;
         }
 
         @Override
-        public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
-            var level = ctx.level();
-            BlockPos at = ctx.origin();
+        public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource random, BlockPos origin) {
+            BlockPos at = origin;
             if (!level.getBlockState(at.below()).is(BlockTags.NYLIUM)) return false;
             for (int dy = 1; dy <= 5; dy++) if (!level.getBlockState(at.above(dy)).isAir() && !level.getBlockState(at.above(dy)).canBeReplaced()) return false;
             level.setBlock(at, VerdureBlocks.BEHEMOTH_CORE.get().defaultBlockState(), 2);

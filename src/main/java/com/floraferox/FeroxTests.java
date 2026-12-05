@@ -32,6 +32,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.registries.DeferredItem;
+import net.minecraft.world.entity.EntityTypes;
 
 /**
  * 1.2's six (docs/DESIGN.md, section 8): the strike brain's cadence for each, each taking full damage only from its
@@ -93,12 +94,12 @@ public final class FeroxTests {
 
     /** Each one's plant, as tools/gen/verdure/data.py DROPS writes its loot table, with its family's token and seeds. */
     private static final Map<Ferox, Set<Item>> PLANT = Map.of(
-            Ferox.SNAP_DRAKE, Set.of(Items.ORANGE_DYE),
+            Ferox.SNAP_DRAKE, Set.of(Items.DYE.orange()),
             Ferox.REED_WRETCH, Set.of(Items.SUGAR_CANE),
             Ferox.LANTERN_LEECH, Set.of(Items.GLOW_BERRIES),
             Ferox.BURR_CRAWLER, Set.of(Items.WHEAT_SEEDS),
-            Ferox.ORCHID_MANTIS, Set.of(Items.WHITE_DYE),
-            Ferox.DEW_CRAB, Set.of(Items.SLIME_BALL, Items.RED_DYE));
+            Ferox.ORCHID_MANTIS, Set.of(Items.DYE.white()),
+            Ferox.DEW_CRAB, Set.of(Items.SLIME_BALL, Items.DYE.red()));
 
     static void eachDropsALittleOfItsPlant(GameTestHelper h) {
         ServerLevel level = h.getLevel();
@@ -172,7 +173,7 @@ public final class FeroxTests {
     }
 
     private static boolean slowedBy(GameTestHelper h, FakePlayer fp, DamageClass cls, Vec3 at) {
-        Pig pig = VerdureGearTests.mob(h, EntityType.PIG, at);
+        Pig pig = VerdureGearTests.mob(h, EntityTypes.PIG, at);
         pig.hurtServer(h.getLevel(), VerdureDamage.source(h.getLevel(), cls, fp, fp), 1F);
         return pig.hasEffect(MobEffects.SLOWNESS);
     }

@@ -17,9 +17,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 
 /**
  * The Carrion Bud (docs/DESIGN.md section 15.3): a great closed bud hanging from a lush cave's ceiling over moss. Carrion
@@ -27,7 +27,6 @@ import net.minecraft.world.phys.AABB;
  * HOME_REST later.
  */
 public class CarrionBudBlock extends Block {
-    public static final MapCodec<CarrionBudBlock> CODEC = simpleCodec(CarrionBudBlock::new);
     public static final BooleanProperty SPENT = BooleanProperty.create("spent");
     /** How far under the bud its bait may be laid, and the floor it drops to. */
     public static final int DROP = 16;
@@ -37,10 +36,6 @@ public class CarrionBudBlock extends Block {
         registerDefaultState(stateDefinition.any().setValue(SPENT, false));
     }
 
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
-    }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
@@ -102,15 +97,17 @@ public class CarrionBudBlock extends Block {
     }
 
     /** Worldgen: a bud under a lush cave's ceiling, over a moss floor with room for the Bloom between. */
-    public static final class BudFeature extends Feature<NoneFeatureConfiguration> {
-        public BudFeature() {
-            super(NoneFeatureConfiguration.CODEC);
+    public record BudFeature() implements Feature {
+        public static final MapCodec<BudFeature> CODEC = MapCodec.unit(BudFeature::new);
+
+        @Override
+        public MapCodec<BudFeature> codec() {
+            return CODEC;
         }
 
         @Override
-        public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
-            var level = ctx.level();
-            BlockPos at = ctx.origin();
+        public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource random, BlockPos origin) {
+            BlockPos at = origin;
             if (!level.getBlockState(at).isAir()) return false;
             BlockPos floor = null, ceiling = null;
             for (int dy = 0; dy <= 12 && floor == null; dy++) if (!level.getBlockState(at.below(dy + 1)).isAir()) floor = at.below(dy);

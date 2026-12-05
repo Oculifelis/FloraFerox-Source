@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": {
+          "id": "floraferox:bog_sundew"
+        },
+        "weight": 4
+      },
+      {
+        "data": {
+          "id": "floraferox:bog_reed"
+        },
+        "weight": 4
+      },
+      {
+        "data": {
+          "id": "floraferox:pitcher_sprout"
+        },
+        "weight": 3
+      },
+      {
+        "data": {
+          "id": "minecraft:short_grass"
+        },
+        "weight": 3
+      }
+    ]
+  }
+}

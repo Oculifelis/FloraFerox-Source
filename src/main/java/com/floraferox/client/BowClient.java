@@ -30,7 +30,7 @@ public final class BowClient {
         IClientItemExtensions hold = new IClientItemExtensions() {
             @Override
             public HumanoidModel.ArmPose getArmPose(LivingEntity entity, InteractionHand hand, ItemStack stack) {
-                return !entity.swinging && CrossbowItem.isCharged(stack) ? HumanoidModel.ArmPose.CROSSBOW_HOLD : null;
+                return !entity.isSwinging() && CrossbowItem.isCharged(stack) ? HumanoidModel.ArmPose.CROSSBOW_HOLD : null;
             }
         };
         VerdureItems.CROSSBOWS.values().forEach(i -> e.registerItem(hold, i.get()));

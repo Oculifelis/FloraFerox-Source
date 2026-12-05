@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "floraferox:block/foxglove_petal_shingles_5"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "floraferox:block/bog_reed"
+      },
+      {
+        "model": "floraferox:block/bog_reed_2"
+      },
+      {
+        "model": "floraferox:block/bog_reed_3"
+      }
+    ]
+  }
+}

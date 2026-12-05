@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "floraferox:block/yam_slab"
+    },
+    "type=double": {
+      "model": "floraferox:block/yam_planks"
+    },
+    "type=top": {
+      "model": "floraferox:block/yam_slab_top"
+    }
+  }
+}

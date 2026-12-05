@@ -1,0 +1,428 @@
+{
+  "variants": {
+    "spent=false": [
+      {
+        "model": "floraferox:block/bloomback_lair"
+      },
+      {
+        "model": "floraferox:block/bloomback_lair",
+        "y": 90
+      },
+      {
+        "model": "floraferox:block/bloomback_lair",
+        "y": 180
+      },
+      {
+        "model": "floraferox:block/bloomback_lair",
+        "y": 270
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_2"
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_2",
+        "y": 90
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_2",
+        "y": 180
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_2",
+        "y": 270
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_3"
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_3",
+        "y": 90
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_3",
+        "y": 180
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_3",
+        "y": 270
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_4"
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_4",
+        "y": 90
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_4",
+        "y": 180
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_4",
+        "y": 270
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_5"
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_5",
+        "y": 90
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_5",
+        "y": 180
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_5",
+        "y": 270
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_6"
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_6",
+        "y": 90
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_6",
+        "y": 180
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_6",
+        "y": 270
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_7"
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_7",
+        "y": 90
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_7",
+        "y": 180
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_7",
+        "y": 270
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_8"
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_8",
+        "y": 90
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_8",
+        "y": 180
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_8",
+        "y": 270
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_9"
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_9",
+        "y": 90
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_9",
+        "y": 180
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_9",
+        "y": 270
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_10"
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_10",
+        "y": 90
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_10",
+        "y": 180
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_10",
+        "y": 270
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_11"
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_11",
+        "y": 90
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_11",
+        "y": 180
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_11",
+        "y": 270
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_12"
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_12",
+        "y": 90
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_12",
+        "y": 180
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_12",
+        "y": 270
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_13"
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_13",
+        "y": 90
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_13",
+        "y": 180
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_13",
+        "y": 270
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_14"
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_14",
+        "y": 90
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_14",
+        "y": 180
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_14",
+        "y": 270
+      }
+    ],
+    "spent=true": [
+      {
+        "model": "floraferox:block/bloomback_lair_spent"
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_spent",
+        "y": 90
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_spent",
+        "y": 180
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_spent",
+        "y": 270
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_2_spent"
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_2_spent",
+        "y": 90
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_2_spent",
+        "y": 180
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_2_spent",
+        "y": 270
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_3_spent"
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_3_spent",
+        "y": 90
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_3_spent",
+        "y": 180
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_3_spent",
+        "y": 270
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_4_spent"
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_4_spent",
+        "y": 90
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_4_spent",
+        "y": 180
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_4_spent",
+        "y": 270
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_5_spent"
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_5_spent",
+        "y": 90
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_5_spent",
+        "y": 180
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_5_spent",
+        "y": 270
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_6_spent"
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_6_spent",
+        "y": 90
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_6_spent",
+        "y": 180
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_6_spent",
+        "y": 270
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_7_spent"
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_7_spent",
+        "y": 90
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_7_spent",
+        "y": 180
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_7_spent",
+        "y": 270
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_8_spent"
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_8_spent",
+        "y": 90
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_8_spent",
+        "y": 180
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_8_spent",
+        "y": 270
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_9_spent"
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_9_spent",
+        "y": 90
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_9_spent",
+        "y": 180
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_9_spent",
+        "y": 270
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_10_spent"
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_10_spent",
+        "y": 90
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_10_spent",
+        "y": 180
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_10_spent",
+        "y": 270
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_11_spent"
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_11_spent",
+        "y": 90
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_11_spent",
+        "y": 180
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_11_spent",
+        "y": 270
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_12_spent"
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_12_spent",
+        "y": 90
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_12_spent",
+        "y": 180
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_12_spent",
+        "y": 270
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_13_spent"
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_13_spent",
+        "y": 90
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_13_spent",
+        "y": 180
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_13_spent",
+        "y": 270
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_14_spent"
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_14_spent",
+        "y": 90
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_14_spent",
+        "y": 180
+      },
+      {
+        "model": "floraferox:block/bloomback_lair_14_spent",
+        "y": 270
+      }
+    ]
+  }
+}

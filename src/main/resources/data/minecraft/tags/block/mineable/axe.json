@@ -1,5 +1,19 @@
 {
   "values": [
-    "floraferox:grafting_bench"
+    "floraferox:grafting_bench",
+    "floraferox:yam_log",
+    "floraferox:yam_wood",
+    "floraferox:stripped_yam_log",
+    "floraferox:stripped_yam_wood",
+    "floraferox:yam_planks",
+    "floraferox:yam_stairs",
+    "floraferox:yam_slab",
+    "floraferox:yam_fence",
+    "floraferox:yam_fence_gate",
+    "floraferox:yam_door",
+    "floraferox:yam_trapdoor",
+    "floraferox:yam_button",
+    "floraferox:yam_pressure_plate",
+    "floraferox:flower_stalk"
   ]
 }

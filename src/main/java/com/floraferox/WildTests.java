@@ -34,7 +34,7 @@ import net.neoforged.neoforge.common.util.FakePlayer;
 /**
  * 1.4's wild mobs (docs/DESIGN.md, section 10): each brain's cadence, each taking full damage only from its family's
  * class, each landing its blow (or shot, or burst) on a still pig with its mark, each one's drops, the Nether's
- * fireproof, the Lanternpuff leaving players be, and the Rift Narwhal taken with chorus fruit and mounted. 2.2's summoned
+ * fireproof and the Lanternpuff leaving players be. 2.2's summoned
  * three (section 15): their thresholds, their arenas rising and falling with them, their spoils and trophies.
  */
 public final class WildTests {
@@ -50,7 +50,7 @@ public final class WildTests {
             h.assertTrue(at == w.tell, w + " strikes as the tell ends, at " + at);
             for (int i = 0; i < w.strike + w.recover; i++) b.tick(true, w.reach);
             h.assertTrue(b.state() == StrikeBrain.State.WALK, w + " recovers and walks again");
-            h.assertTrue(VerdureModels.clips(w.id) != null && VerdureModels.clips(w.id).length >= 2, w + " has its walk and attack baked (and its idle, once picked)");
+            h.assertTrue(GrottoModels.clips(w.id) != null && GrottoModels.clips(w.id).length >= 2, w + " has its walk and attack baked (and its idle, once picked)");
         }
         h.succeed();
     }
@@ -131,11 +131,11 @@ public final class WildTests {
     /** What a magic hit of this much takes off it now (its health put back after). */
     private static float took(CrimsonBehemoth b, ServerLevel level, float amount) {
         b.setHealth(b.getMaxHealth());
-        b.invulnerableTime = 0;
+        b.damageCooldownTime = 0;
         b.hurtServer(level, level.damageSources().magic(), amount);
         float took = b.getMaxHealth() - b.getHealth();
         b.setHealth(b.getMaxHealth());
-        b.invulnerableTime = 0;
+        b.damageCooldownTime = 0;
         return took;
     }
 
@@ -205,11 +205,10 @@ public final class WildTests {
         });
     }
 
-    /** Both End fliers can climb while crossing open air far above the arena floor. */
+    /** The End flier can climb while crossing open air far above the arena floor. */
     static void endFliersCrossAir(GameTestHelper h) {
-        WildMob jelly = VerdureGameTests.spawn(h, VerdureEntities.wild(Wild.VOID_JELLY), new Vec3(0, 8, -4));
-        WildMob narwhal = VerdureGameTests.spawn(h, VerdureEntities.wild(Wild.RIFT_NARWHAL), new Vec3(0, 8, 4));
-        List<WildMob> fliers = List.of(jelly, narwhal);
+        WildMob jelly = VerdureGameTests.spawn(h, VerdureEntities.wild(Wild.VOID_JELLY), new Vec3(0, 8, 0));
+        List<WildMob> fliers = List.of(jelly);
         double startY = jelly.getY();
         double startX = jelly.getX();
         for (WildMob flier : fliers) {
@@ -223,30 +222,6 @@ public final class WildTests {
                         flier.getType().toShortString() + " climbed while crossing open air");
             }
         });
-    }
-
-    /** Chorus fruit tames it now and then; tamed it stays, never turns on anyone, and carries its rider. */
-    static void riftNarwhalTamesAndRides(GameTestHelper h) {
-        FakePlayer fp = VerdureGearTests.player(h, new Vec3(0, 0, -4), 0F, 0F);
-        RiftNarwhal n = (RiftNarwhal) VerdureGameTests.spawn(h, VerdureEntities.wild(Wild.RIFT_NARWHAL), new Vec3(0, 0, 2));
-        h.assertTrue(!n.canAddPassenger(fp), "a wild one carries no one");
-        fp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.CHORUS_FRUIT, 64));
-        int fed = 0;
-        while (!n.tamed() && fed < 64) {
-            n.mobInteract(fp, InteractionHand.MAIN_HAND);
-            fed++;
-        }
-        h.assertTrue(n.tamed(), "chorus fruit tamed it, after " + fed);
-        h.assertTrue(fed > 0 && fp.getMainHandItem().getCount() == 64 - fed, "each try eats a fruit");
-        h.assertTrue(n.isPersistenceRequired(), "a tamed one stays");
-        n.setTarget(fp);
-        h.assertTrue(!n.hunts(), "and never fights");
-        fp.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        // a FakePlayer may not ride (FakePlayer.startRiding), so this checks the way on, not the ride
-        h.assertTrue(n.canAddPassenger(fp), "a tamed one takes a rider");
-        h.assertTrue(n.mobInteract(fp, InteractionHand.MAIN_HAND).consumesAction(), "an empty hand climbs on");
-        n.discard();
-        h.succeed();
     }
 
     // ---- 2.2: the summoned three (DESIGN.md section 15) ----
@@ -304,6 +279,7 @@ public final class WildTests {
         ServerLevel level = h.getLevel();
         BlockPos den = h.absolutePos(new BlockPos(16, 0, 16));
         level.setBlock(den, VerdureBlocks.HOPPER_DEN.get().defaultBlockState(), 3);
+        for (BlockPos g : BlockPos.betweenClosed(den.offset(-24, -1, -24), den.offset(24, -1, 24))) if (level.getBlockState(g).isAir()) level.setBlock(g, Blocks.GRASS_BLOCK.defaultBlockState(), 2);
         ThornMatriarch b = (ThornMatriarch) VerdureGameTests.spawn(h, VerdureEntities.wild(Wild.THORN_MATRIARCH), Vec3.ZERO);
         HopperDenBlock.rest(level, den, true);
         b.wakeAt(level, den);

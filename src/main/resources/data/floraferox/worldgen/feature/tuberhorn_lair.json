@@ -1,0 +1,10 @@
+{
+  "type": "floraferox:grotto_lair",
+  "state": {
+    "id": "floraferox:tuberhorn_lair",
+    "properties": {
+      "spent": "false",
+      "regrowing": "false"
+    }
+  }
+}

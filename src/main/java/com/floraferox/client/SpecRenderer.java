@@ -39,6 +39,8 @@ public class SpecRenderer<T extends Mob> extends MobRenderer<T, SpecRenderState,
     private final float scale;
     private int minBlockLight;
     private final BiConsumer<T, AnimState> extractor;
+    /** It has a baked death clip, which replaces the vanilla sideways tip-over. */
+    private final boolean ownDeath;
 
     /** own: a look's own model by its key ("mob/look"). */
     public SpecRenderer(EntityRendererProvider.Context ctx, SpecModel model, String name, float shadow, float scale, BiConsumer<T, AnimState> extractor,
@@ -47,6 +49,8 @@ public class SpecRenderer<T extends Mob> extends MobRenderer<T, SpecRenderState,
         this.texture = FloraFerox.id("textures/entity/" + name + ".png");
         this.scale = scale;
         this.extractor = extractor;
+        VerdureModels.Extra ex = VerdureModels.extra(name);
+        this.ownDeath = ex != null && ex.death() != null;
         this.glow = RenderTypes.eyes(FloraFerox.id("textures/entity/" + name + "_glow.png"));
         this.base = model;
         Look[] looks = Looks.of(name);
@@ -74,7 +78,7 @@ public class SpecRenderer<T extends Mob> extends MobRenderer<T, SpecRenderState,
                 int g = Math.round(Math.max(0F, Math.min(1F, state.anim.glow)) * 255F);
                 if (g == 0) return;
                 collector.order(1).submitModel(getParentModel(), state, pose, glowType(state), light, OverlayTexture.NO_OVERLAY,
-                        0xFF000000 | g << 16 | g << 8 | g, null, state.outlineColor, null);
+                        0xFF000000 | g << 16 | g << 8 | g, null, state.outlineColor);
             }
 
             @Override
@@ -117,6 +121,8 @@ public class SpecRenderer<T extends Mob> extends MobRenderer<T, SpecRenderState,
         a.headYaw = state.yRot * DEG;
         a.headPitch = state.xRot * DEG;
         extractor.accept(entity, a);
+        if (entity.hurtTime > 0) a.hurt = Math.min(1F, (10 - entity.hurtTime + partial) / 10F);
+        if (entity.deathTime > 0) a.death = Math.min(1F, (entity.deathTime + partial) / 20F);
         state.look = index.getOrDefault(entity.getData(Looks.LOOK), 0);
     }
 
@@ -126,6 +132,9 @@ public class SpecRenderer<T extends Mob> extends MobRenderer<T, SpecRenderState,
         super.submit(state, pose, collector, camera);
         this.model = base;
     }
+
+    @Override
+    protected float getFlipDegrees() { return ownDeath ? 0F : super.getFlipDegrees(); }
 
     @Override
     public Identifier getTextureLocation(SpecRenderState state) { return textures[phase(state)][state.look]; }

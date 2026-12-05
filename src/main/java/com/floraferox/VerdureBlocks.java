@@ -13,6 +13,7 @@ import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import com.mojang.serialization.MapCodec;
 
 /** Flora Ferox's blocks: the twelve herbs' crops, the Grafting Bench with its menu, and the Thorn Hopper's den with its worldgen. */
 public final class VerdureBlocks {
@@ -27,13 +28,13 @@ public final class VerdureBlocks {
     static {
         for (Herb h : Herb.values()) {
             CROPS.put(h, BLOCKS.registerBlock(h.id, p -> new HerbCropBlock(h, p), () -> BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.PLANT).noCollision().randomTicks().instabreak().sound(SoundType.CROP).pushReaction(PushReaction.DESTROY)));
+                    .mapColor(MapColor.PLANT).noCollision().randomTicks().instabreak().sound(SoundType.CROP).pushReaction(PushReaction.POPPED)));
         }
     }
 
     /** The Coil Snail's yam crop (its item, the yam, is its seed). */
     public static final DeferredBlock<CoilYamBlock> COIL_YAMS = BLOCKS.registerBlock("coil_yams", CoilYamBlock::new, () -> BlockBehaviour.Properties.of()
-            .mapColor(MapColor.PLANT).noCollision().randomTicks().instabreak().sound(SoundType.CROP).pushReaction(PushReaction.DESTROY));
+            .mapColor(MapColor.PLANT).noCollision().randomTicks().instabreak().sound(SoundType.CROP).pushReaction(PushReaction.POPPED));
     public static final DeferredBlock<GraftingBenchBlock> GRAFTING_BENCH = BLOCKS.registerBlock("grafting_bench", GraftingBenchBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD));
 
@@ -56,16 +57,16 @@ public final class VerdureBlocks {
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).strength(-1F, 3600000F).sound(SoundType.WOOD).noLootTable());
     public static final DeferredBlock<BriarBrambleBlock> BRIAR_BRAMBLE = BLOCKS.registerBlock("briar_bramble", BriarBrambleBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().noOcclusion().strength(-1F, 3600000F).sound(SoundType.SWEET_BERRY_BUSH)
-                    .pushReaction(PushReaction.BLOCK).noLootTable());
+                    .pushReaction(PushReaction.IMMOVEABLE).noLootTable());
     public static final DeferredBlock<CarrionBudBlock> CARRION_BUD = BLOCKS.registerBlock("carrion_bud", CarrionBudBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_MAGENTA).noCollision().noOcclusion().strength(-1F, 3600000F).sound(SoundType.SPORE_BLOSSOM)
                     .lightLevel(s -> s.getValue(CarrionBudBlock.SPENT) ? 0 : 6).noLootTable());
 
-    public static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(Registries.FEATURE, FloraFerox.MODID);
-    public static final DeferredHolder<Feature<?>, HopperDenBlock.DenFeature> DEN_FEATURE = FEATURES.register("thorn_hopper_den", HopperDenBlock.DenFeature::new);
-    public static final DeferredHolder<Feature<?>, BehemothCoreBlock.MoundFeature> MOUND_FEATURE = FEATURES.register("behemoth_mound", BehemothCoreBlock.MoundFeature::new);
-    public static final DeferredHolder<Feature<?>, BriarThroneBlock.ThroneFeature> THRONE_FEATURE = FEATURES.register("briar_throne", BriarThroneBlock.ThroneFeature::new);
-    public static final DeferredHolder<Feature<?>, CarrionBudBlock.BudFeature> BUD_FEATURE = FEATURES.register("carrion_bud", CarrionBudBlock.BudFeature::new);
+    public static final DeferredRegister<MapCodec<? extends Feature>> FEATURES = DeferredRegister.create(Registries.FEATURE_TYPE, FloraFerox.MODID);
+    public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<HopperDenBlock.DenFeature>> DEN_FEATURE = FEATURES.register("thorn_hopper_den", () -> HopperDenBlock.DenFeature.CODEC);
+    public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<BehemothCoreBlock.MoundFeature>> MOUND_FEATURE = FEATURES.register("behemoth_mound", () -> BehemothCoreBlock.MoundFeature.CODEC);
+    public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<BriarThroneBlock.ThroneFeature>> THRONE_FEATURE = FEATURES.register("briar_throne", () -> BriarThroneBlock.ThroneFeature.CODEC);
+    public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<CarrionBudBlock.BudFeature>> BUD_FEATURE = FEATURES.register("carrion_bud", () -> CarrionBudBlock.BudFeature.CODEC);
 
     public static final DeferredHolder<MenuType<?>, MenuType<GraftingMenu>> GRAFTING_MENU = MENUS.register("grafting_bench",
             () -> new MenuType<>(GraftingMenu::new, FeatureFlags.DEFAULT_FLAGS));

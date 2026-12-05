@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "end": "floraferox:block/stripped_yam_log_top",
+    "side": "floraferox:block/stripped_yam_log"
+  }
+}

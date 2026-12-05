@@ -6,7 +6,10 @@
   "spawners": {
     "type": "floraferox:dripleaf_toad",
     "weight": 3,
-    "minCount": 2,
-    "maxCount": 3
+    "count": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 2,
+      "max_inclusive": 3
+    }
   }
 }

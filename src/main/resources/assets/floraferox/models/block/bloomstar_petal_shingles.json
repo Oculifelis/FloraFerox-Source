@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "floraferox:block/bloomstar_petal_shingles"
+  }
+}

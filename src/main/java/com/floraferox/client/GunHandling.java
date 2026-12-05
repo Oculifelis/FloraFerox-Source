@@ -113,7 +113,7 @@ public final class GunHandling {
                 drawAt = clock;
             }
         }
-        boolean want = mc.screen == null && p != null && p.isAlive() && !p.isSpectator() && holdingTrigger(p) && mc.options.keyAttack.isDown();
+        boolean want = mc.gui.screen() == null && p != null && p.isAlive() && !p.isSpectator() && holdingTrigger(p) && mc.options.keyAttack.isDown();
         if (want && down && (p.getMainHandItem().getItem() != pulledItem || p.getInventory().getSelectedSlot() != pulledSlot)) send(false);    // swapped guns while firing: let go first
         if (want != down) send(want);
         // a shot starts the gun's cooldown: that is when the camera kicks
@@ -269,7 +269,7 @@ public final class GunHandling {
     static void hud(GuiGraphicsExtractor g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         Player p = mc.player;
-        if (p == null || mc.options.hideGui || !holdingGun(p)) return;
+        if (p == null || mc.gui.hud.isHidden() || !holdingGun(p)) return;
         ItemStack gun = p.getMainHandItem();
         ItemStack next = VerdureWeapons.BloomGun.ammo(p);
         boolean infinite = p.hasInfiniteMaterials() || GunEnchants.has(gun, GunEnchants.INFINITY);

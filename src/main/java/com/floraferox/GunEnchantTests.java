@@ -21,6 +21,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.PlayerTeam;
 import net.neoforged.neoforge.common.util.FakePlayer;
+import net.minecraft.world.entity.EntityTypes;
 
 /** 1.8: the seed guns' enchantments (GunEnchants). Registered with the rest (VerdureGameTests.TESTS). */
 final class GunEnchantTests {
@@ -74,7 +75,7 @@ final class GunEnchantTests {
         h.assertFalse(shiny.hasFoil(), "an enchanted seed gun has no item glint (only its heart shimmers)");
         ItemStack weed = gun(level, 1, GunEnchants.WEEDKILLER, 3);
         FakePlayer fp = VerdureGearTests.player(h, new Vec3(0, 0, -4), 0F, 0F);
-        Zombie zombie = VerdureGearTests.mob(h, EntityType.ZOMBIE, new Vec3(2, 0, 0));
+        Zombie zombie = VerdureGearTests.mob(h, EntityTypes.ZOMBIE, new Vec3(2, 0, 0));
         Mob plant = VerdureGearTests.mob(h, VerdureEntities.PULSE_GNAT.get(), new Vec3(-2, 0, 0));
         var src = level.damageSources().playerAttack(fp);
         float onPlant = EnchantmentHelper.modifyDamage(level, weed, plant, src, 5F);
@@ -134,8 +135,8 @@ final class GunEnchantTests {
         fp.getInventory().add(new ItemStack(VerdureItems.SEED_PELLET.get(), 1));
         ((VerdureWeapons.BloomGun) mend.getItem()).shoot(level, fp, InteractionHand.MAIN_HAND);
         Seedshot m = lastShot(h);
-        Zombie zombie = VerdureGearTests.mob(h, EntityType.ZOMBIE, new Vec3(2, 0, 0));
-        Pig pig = VerdureGearTests.mob(h, EntityType.PIG, new Vec3(-2, 0, 0));
+        Zombie zombie = VerdureGearTests.mob(h, EntityTypes.ZOMBIE, new Vec3(2, 0, 0));
+        Pig pig = VerdureGearTests.mob(h, EntityTypes.PIG, new Vec3(-2, 0, 0));
         PlayerTeam team = level.getScoreboard().addPlayerTeam("ff_heartmend");
         level.getScoreboard().addPlayerToTeam(fp.getScoreboardName(), team);
         level.getScoreboard().addPlayerToTeam(pig.getStringUUID(), team);

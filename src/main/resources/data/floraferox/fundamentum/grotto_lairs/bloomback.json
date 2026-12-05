@@ -1,0 +1,12 @@
+{
+  "boss": "floraferox:bloomback",
+  "biome": "floraferox:flower_grotto",
+  "offering": "floraferox:blossom_offering",
+  "regrow_ticks": 72000,
+  "needs_offering": true,
+  "enraged_phases": [
+    "enraged"
+  ],
+  "enraged_speed": 0.25,
+  "enraged_damage": 0.3
+}

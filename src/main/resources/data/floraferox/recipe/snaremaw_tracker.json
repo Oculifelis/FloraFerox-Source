@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "minecraft:compass",
+    "T": "floraferox:moonwisp_token",
+    "P": "floraferox:bog_sundew"
+  },
+  "pattern": [
+    " P ",
+    "TCT",
+    " P "
+  ],
+  "result": {
+    "count": 1,
+    "id": "floraferox:snaremaw_tracker"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "floraferox:grotto_lair",
+  "config": {
+    "state": {
+      "Name": "floraferox:bloomback_lair",
+      "Properties": {
+        "spent": "false",
+        "regrowing": "false"
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "block": "floraferox:bog_water",
+  "effects": [
+    {
+      "effect": "minecraft:poison",
+      "duration": 100,
+      "amplifier": 0
+    },
+    {
+      "effect": "minecraft:nausea",
+      "duration": 120,
+      "amplifier": 0
+    }
+  ],
+  "every": 20
+}

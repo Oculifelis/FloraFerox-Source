@@ -327,7 +327,7 @@ public class CrimsonBehemoth extends WildMob {
         if (moveTicks % 3 == 0) level.sendParticles(ParticleTypes.CRIMSON_SPORE, getX(), getY() + 0.3, getZ(), 8, 0.8, 0.2, 0.8, 0.02);
         for (LivingEntity e : foes(level, getBoundingBox().inflate(0.6))) {
             if (struck.add(e.getId()) && hit(level, e, Attack.MAIN, GORE_SHARE)) {
-                e.knockback(GORE_KNOCKBACK, -goreDir.x, -goreDir.z);
+                e.knockback(GORE_KNOCKBACK, -goreDir.x, -goreDir.z, damageSources().mobAttack(this), 0F);
                 e.hurtMarked = true;
             }
         }
@@ -468,7 +468,7 @@ public class CrimsonBehemoth extends WildMob {
         playSound(SoundEvents.RAVAGER_ROAR, 3F, 0.5F);
         level.sendParticles(ParticleTypes.CRIMSON_SPORE, getX(), getY() + 2, getZ(), 120, 3, 1.5, 3, 0.1);
         for (LivingEntity e : foes(level, getBoundingBox().inflate(6))) {
-            e.knockback(2.0, getX() - e.getX(), getZ() - e.getZ());
+            e.knockback(2.0, getX() - e.getX(), getZ() - e.getZ(), damageSources().mobAttack(this), 0F);
             e.hurtMarked = true;
         }
     }

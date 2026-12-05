@@ -1,0 +1,42 @@
+{
+  "category": "mirecap",
+  "title": "Warped Wartback",
+  "subtitle": "Mirecap family",
+  "entity": "floraferox:warped_wartback",
+  "order": 20,
+  "facts": [
+    "Lunges forward and bites on contact.",
+    "Takes full damage only from melee weapons."
+  ],
+  "health": 26,
+  "armor": 4,
+  "drops": [
+    {
+      "item": "minecraft:nether_wart",
+      "chance": "50%"
+    },
+    {
+      "item": "floraferox:mirecap_token",
+      "chance": "50%"
+    },
+    {
+      "item": "floraferox:mirecap_seeds",
+      "chance": "30%"
+    }
+  ],
+  "stamps": [
+    {
+      "kind": "seen",
+      "label": "Seen"
+    },
+    {
+      "kind": "kill",
+      "label": "Beaten"
+    },
+    {
+      "kind": "kill",
+      "label": "Mastered",
+      "count": 10
+    }
+  ]
+}

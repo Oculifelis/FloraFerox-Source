@@ -87,7 +87,7 @@ public final class VerdureThrown {
                 double dx = e.getX() - getX(), dz = e.getZ() - getZ();
                 double d = Math.max(0.3, Math.sqrt(dx * dx + dz * dz));
                 double push = RUNE_PUSH * (1.0 - 0.5 * d / RUNE_RADIUS);
-                e.knockback(push, -dx / d, -dz / d);
+                e.knockback(push, -dx / d, -dz / d, damageSources().thrown(this, getOwner()), 0F);
                 e.hurtMarked = true;
                 e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, RUNE_SLOW_TICKS, 1), owner);
             }

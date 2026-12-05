@@ -27,6 +27,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
+import net.minecraft.client.renderer.BindGroupLayouts;
+import com.mojang.blaze3d.PrimitiveTopology;
 
 /**
  * Flora Ferox's shots drawn as glowing effects instead of flat item sprites, ported from Ultima Ratio's projectile looks
@@ -57,11 +59,11 @@ public class ShotFxRenderer extends EntityRenderer<Seedshot, ShotFxRenderer.Stat
         .withShaderDefine("EMISSIVE")
         .withShaderDefine("NO_OVERLAY")
         .withShaderDefine("NO_CARDINAL_LIGHTING")
-        .withSampler("Sampler0")
+        .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
         .withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))
         .withCull(false)
-        .withVertexFormat(DefaultVertexFormat.ENTITY, VertexFormat.Mode.QUADS)
-        .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
+        .withVertexBinding(0, DefaultVertexFormat.ENTITY).withPrimitiveTopology(PrimitiveTopology.QUADS)
+        .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
         .build();
 
     private static final Map<Identifier, RenderType> TYPES = new ConcurrentHashMap<>();

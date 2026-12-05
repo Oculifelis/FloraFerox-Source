@@ -1,0 +1,56 @@
+{
+  "category": "mirecap",
+  "title": "Carrion Bloom",
+  "subtitle": "Boss of the Mirecap family",
+  "entity": "floraferox:carrion_bloom",
+  "order": 100,
+  "facts": [
+    "Strikes at close range.",
+    "Stays rooted where it grew.",
+    "Its hits slow.",
+    "Takes full damage only from melee weapons."
+  ],
+  "health": 340,
+  "armor": 6,
+  "drops": [
+    {
+      "item": "floraferox:carrion_petal"
+    },
+    {
+      "item": "minecraft:spore_blossom"
+    },
+    {
+      "item": "minecraft:glow_berries"
+    },
+    {
+      "item": "minecraft:moss_block"
+    },
+    {
+      "item": "floraferox:mirecap_token"
+    },
+    {
+      "item": "floraferox:mirecap_seeds"
+    },
+    {
+      "item": "floraferox:ember_graft"
+    },
+    {
+      "item": "floraferox:rime_graft"
+    }
+  ],
+  "stamps": [
+    {
+      "kind": "seen",
+      "label": "Seen"
+    },
+    {
+      "kind": "kill",
+      "label": "Beaten"
+    },
+    {
+      "kind": "kill",
+      "label": "Mastered",
+      "count": 3
+    }
+  ]
+}

@@ -70,6 +70,26 @@ public class WildFlier extends WildMob {
         else super.travel(input);
     }
 
+    /** 26.1's LivingEntity.travelFlying, as 1.21.1's FlyingMob.travel does it, with the same speed in water, lava and air. */
+    private void travelFlying(Vec3 input, float speed) {
+        if (isInWater()) {
+            moveRelative(speed, input);
+            move(net.minecraft.world.entity.MoverType.SELF, getDeltaMovement());
+            setDeltaMovement(getDeltaMovement().scale(0.8F));
+        } else if (isInLava()) {
+            moveRelative(speed, input);
+            move(net.minecraft.world.entity.MoverType.SELF, getDeltaMovement());
+            setDeltaMovement(getDeltaMovement().scale(0.5));
+        } else {
+            net.minecraft.core.BlockPos below = getBlockPosBelowThatAffectsMyMovement();
+            float friction = onGround() ? level().getBlockState(below).getFriction(level(), below, this) * 0.91F : 0.91F;
+            float accel = 0.16277137F / (friction * friction * friction);
+            moveRelative(onGround() ? speed * accel : speed, input);
+            move(net.minecraft.world.entity.MoverType.SELF, getDeltaMovement());
+            setDeltaMovement(getDeltaMovement().scale(friction));
+        }
+    }
+
     /** Picks air within reach of its current altitude, with no search for a floor below. */
     private final class AirRoamGoal extends RandomStrollGoal {
         private AirRoamGoal() { super(WildFlier.this, 0.8, 40); }
@@ -88,9 +108,10 @@ public class WildFlier extends WildMob {
     }
 
     @Override
-    protected void customServerAiStep(ServerLevel level) {
-        super.customServerAiStep(level);
-        if (!profile.fliesFreely() && getTarget() == null && getNavigation().isDone() && !isVehicle()) {
+    protected void customServerAiStep() {
+        ServerLevel level = (ServerLevel) this.level();
+        super.customServerAiStep();
+        if (!profile.fliesFreely() && getTarget() == null && getNavigation().isDone() && !isVehicle()) {     // it bobs a little over the ground where it is
             int ground = level().getHeight(Heightmap.Types.MOTION_BLOCKING, getBlockX(), getBlockZ());
             double dy = ground + WILD_HOVER - getY();
             setDeltaMovement(getDeltaMovement().multiply(0.9, 0.8, 0.9).add(0, Math.max(-0.04, Math.min(0.04, dy * 0.02)), 0));
@@ -98,7 +119,7 @@ public class WildFlier extends WildMob {
     }
 
     @Override
-    public boolean causeFallDamage(double dist, float mult, DamageSource src) { return false; }
+    public boolean causeFallDamage(float dist, float mult, DamageSource src) { return false; }
 
     @Override
     protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) { }

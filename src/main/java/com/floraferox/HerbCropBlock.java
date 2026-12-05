@@ -22,7 +22,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public class HerbCropBlock extends CropBlock {
     public static final IntegerProperty AGE = BlockStateProperties.AGE_3;
-    private static final VoxelShape[] SHAPES = Block.boxes(3, age -> Block.column(16.0, 0.0, 3 + age * 3));
+    private static final VoxelShape[] SHAPES = {Block.box(0, 0, 0, 16, 3, 16), Block.box(0, 0, 0, 16, 6, 16),
+            Block.box(0, 0, 0, 16, 9, 16), Block.box(0, 0, 0, 16, 12, 16)};   // 3 + age * 3 high
 
     public final Herb herb;
 

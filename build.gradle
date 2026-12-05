@@ -8,14 +8,14 @@ tasks.named('wrapper', Wrapper).configure {
     distributionType = Wrapper.DistributionType.BIN
 }
 
-version = mod_version
+version = "${mod_version}+${minecraft_version}-neoforge"
 group = mod_group_id
 
 base {
-    archivesName = "${mod_id}-${minecraft_version}"
+    archivesName = "${mod_id}"
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 // the dev client check (src/clientcheck) is compiled only for gradlew runClient -Pclientcheck
 if (project.hasProperty('clientcheck')) {
@@ -109,16 +109,18 @@ repositories {
     }
     maven {
         name = 'Fundamentum (the shared core mod, local repo)'
-        url = 'file:///H:/AI_MC_Modding/Fundamentum/repo'
+        url = uri(providers.gradleProperty('fundamentum_repo').getOrElse('repo'))
         content { includeGroup 'com.fundamentum' }
     }
 }
 
 dependencies {
+    // Fundamentum for 1.21.1 from the local maven repo
     implementation "com.fundamentum:fundamentum-neoforge:${fundamentum_version}"
-    // 1.9: JEI is optional; compat/VerdureJeiPlugin only loads when JEI finds it (API jar as in Automagy and Aromara).
-    compileOnly files('libs/jei-26.1.2-common-api-29.47.0.111.jar')
-    if (providers.gradleProperty('withJei').isPresent()) localRuntime "mezz.jei:jei-26.1.2-neoforge:29.47.0.111"
+    // 1.9: JEI is optional; compat/VerdureJeiPlugin only loads when JEI finds it.
+    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+    if (providers.gradleProperty('withJei').isPresent()) localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
     compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
     localRuntime "top.theillusivec4.curios:curios-neoforge:${curios_version}"
     // -PextraModsDir=<folder>: dev runs also load every jar there (e.g. Boss Checklist for its GameTest)
@@ -127,6 +129,7 @@ dependencies {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xmaxerrs', '5000']
 }
 
 // LGPL-3.0-or-later code: the licence texts and credits ship in the jar's META-INF

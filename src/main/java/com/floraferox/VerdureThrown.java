@@ -12,6 +12,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AreaEffectCloud;
@@ -58,12 +59,12 @@ public final class VerdureThrown {
         }
 
         @Override
-        public InteractionResult use(Level level, Player player, InteractionHand hand) {
-            ItemStack held = player.getItemInHand(hand);
-            Item item = held.getItem();
+        public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+            Item item = player.getItemInHand(hand).getItem();
             InteractionResult r = ThrownWeapons.throwFrom(level, player, hand, make);
-            if (cooldown > 0 && !level.isClientSide()) player.getCooldowns().addCooldown(new ItemStack(item), cooldown);
-            return r;
+            if (cooldown > 0 && !level.isClientSide()) player.getCooldowns().addCooldown(item, cooldown);
+            // what is in the hand now: handing back the old stack would put the thrown one back
+            return new InteractionResultHolder<>(r, player.getItemInHand(hand));
         }
     }
 
@@ -89,7 +90,7 @@ public final class VerdureThrown {
                 double push = RUNE_PUSH * (1.0 - 0.5 * d / RUNE_RADIUS);
                 e.knockback(push, -dx / d, -dz / d);
                 e.hurtMarked = true;
-                e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, RUNE_SLOW_TICKS, 1), owner);
+                e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, RUNE_SLOW_TICKS, 1), owner);
             }
             for (int i = 0; i < 28; i++) {                       // the rune ring, flat at the burst's height
                 double a = i * Math.PI * 2 / 28;
@@ -147,7 +148,7 @@ public final class VerdureThrown {
         protected void onStrike(ServerLevel level, Entity target, boolean hurt) {
             if (!hurt || !(target instanceof LivingEntity e)) return;
             Entity owner = getOwner();
-            e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, SNARE_TICKS, 3), owner);
+            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, SNARE_TICKS, 3), owner);
             ElementAuras.apply(e, VerdureElements.SPORE, VerdureElements.SPORE_AURA,
                 VerdureDamage.source(level, VerdureElements.type("spore"), this, owner == null ? this : owner));
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ROOTED_DIRT.defaultBlockState()),

@@ -21,7 +21,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AreaEffectCloud;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Monster;
@@ -30,8 +30,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -55,7 +53,7 @@ public class ThornMatriarch extends WildBoss {
     private static final float CREST_EASE = 8F, WINGS_EASE = 20F;
     /** Ticks the brood flaps on her abdomen take to tear open at her second phase. */
     private static final float BROOD_EASE = 14F;
-    private static final DustParticleOptions PINK = new DustParticleOptions(0xF07AB4, 1.4F), RED = new DustParticleOptions(0xC0203A, 1.2F);
+    private static final DustParticleOptions PINK = new DustParticleOptions(net.minecraft.world.phys.Vec3.fromRGB24(0xF07AB4).toVector3f(), 1.4F), RED = new DustParticleOptions(net.minecraft.world.phys.Vec3.fromRGB24(0xC0203A).toVector3f(), 1.2F);
 
     public final BossStateMachine<Phase> phase = new BossStateMachine<>(Phase.class, Phase.EMERGE)
             .allow((from, to) -> from != Phase.DYING).onChange((from, to) -> entered(from, to));
@@ -202,9 +200,9 @@ public class ThornMatriarch extends WildBoss {
     }
 
     private void hopper(ServerLevel level, Vec3 at) {
-        WildMob h = VerdureEntities.wild(Wild.THORN_HOPPER).create(level, EntitySpawnReason.MOB_SUMMONED);
+        WildMob h = VerdureEntities.wild(Wild.THORN_HOPPER).create(level);
         if (h == null) return;
-        h.snapTo(at.x + (random.nextDouble() - 0.5) * 2, at.y, at.z + (random.nextDouble() - 0.5) * 2, random.nextFloat() * 360F, 0F);
+        h.moveTo(at.x + (random.nextDouble() - 0.5) * 2, at.y, at.z + (random.nextDouble() - 0.5) * 2, random.nextFloat() * 360F, 0F);
         if (getTarget() != null) h.setTarget(getTarget());
         level.addFreshEntity(h);
         playSound(SoundEvents.SWEET_BERRY_BUSH_BREAK, 1.5F, 0.6F);
@@ -406,7 +404,7 @@ public class ThornMatriarch extends WildBoss {
         c.setRadiusPerTick(-0.02F);
         c.setDuration(BLOOM_OPEN_TICKS * 2);
         c.setWaitTime(0);
-        c.setCustomParticle(PINK);
+        c.setParticle(PINK);
         c.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, MARK_TICKS * 2, 0));
         level.addFreshEntity(c);
     }
@@ -449,25 +447,26 @@ public class ThornMatriarch extends WildBoss {
     }
 
     @Override
-    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+    public boolean hurt(DamageSource source, float amount) {
+        if (!(level() instanceof net.minecraft.server.level.ServerLevel level)) return false;
         if (move == Moves.OPEN) amount *= 2;                                          // the open bloom takes double
-        return super.hurtServer(level, source, amount);
+        return super.hurt(source, amount);
     }
 
     @Override
-    public boolean causeFallDamage(double distance, float multiplier, DamageSource source) { return false; }
+    public boolean causeFallDamage(float distance, float multiplier, DamageSource source) { return false; }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput out) {
+    public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag out) {
         super.addAdditionalSaveData(out);
         phase.save(out, "phase");
         out.putInt("DenCall", denCall);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput in) {
+    public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag in) {
         super.readAdditionalSaveData(in);
         phase.load(in, "phase");
-        denCall = in.getIntOr("DenCall", 0);
+        denCall = com.floraferox.Nbt.getIntOr(in, "DenCall", 0);
     }
 }

@@ -2,9 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "H": "#floraferox:herbs/tier1",
-    "P": "minecraft:phantom_membrane",
-    "T": "#floraferox:tokens"
+    "H": {
+      "tag": "floraferox:herbs/tier1"
+    },
+    "P": {
+      "item": "minecraft:phantom_membrane"
+    },
+    "T": {
+      "tag": "floraferox:tokens"
+    }
   },
   "pattern": [
     "HPH",

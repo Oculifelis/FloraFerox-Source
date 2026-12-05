@@ -12,7 +12,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
@@ -103,12 +103,12 @@ public final class VerdureBows {
         if (!(e.getSource().getDirectEntity() instanceof AbstractArrow arrow) || !(e.getEntity().level() instanceof ServerLevel sl)) return;
         LivingEntity target = e.getEntity();
         var tag = arrow.getPersistentData();
-        int seed = tag.getIntOr(SEED, 0), root = tag.getIntOr(ROOT, 0);
+        int seed = com.floraferox.Nbt.getIntOr(tag, SEED, 0), root = com.floraferox.Nbt.getIntOr(tag, ROOT, 0);
         if (seed > 0) {
             tag.remove(SEED);
             SEEDS.add(new Seed(sl, target, arrow.getOwner(), seed, sl.getGameTime() + SEED_DELAY, new Vec3[] {target.position()}));
         }
-        if (root > 0 && !tag.getBooleanOr(ROOTED, false)) {
+        if (root > 0 && !com.floraferox.Nbt.getBooleanOr(tag, ROOTED, false)) {
             tag.putBoolean(ROOTED, true);
             root(target, root, arrow.getOwner());
         }
@@ -116,7 +116,7 @@ public final class VerdureBows {
 
     /** Held fast for a moment: slowed past walking (vanilla's Slowness X), and the strain's mark. */
     public static void root(LivingEntity target, int tier, Entity owner) {
-        target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ROOT_TICKS[tier], 9), owner);
+        target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ROOT_TICKS[tier], 9), owner);
         Seedshot.strain(target, tier);
         if (target.level() instanceof ServerLevel sl)
             sl.sendParticles(ParticleTypes.COMPOSTER, target.getX(), target.getY(0.1), target.getZ(), 12, 0.4, 0.05, 0.4, 0.0);
@@ -140,12 +140,12 @@ public final class VerdureBows {
             double a = i * Math.PI * 2 / 20, x = at.x + Math.cos(a) * r * 0.7, z = at.z + Math.sin(a) * r * 0.7;
             if (tier == 2) sl.sendParticles(ParticleTypes.FLAME, x, at.y, z, 2, 0.05, 0.1, 0.05, 0.01);
             else if (tier == 3) sl.sendParticles(ParticleTypes.SNOWFLAKE, x, at.y, z, 2, 0.1, 0.1, 0.1, 0.02);
-            else sl.sendParticles(new DustParticleOptions(0xFF5AB4, 1.4F), x, at.y, z, 2, 0.1, 0.1, 0.1, 0.0);
+            else sl.sendParticles(new DustParticleOptions(net.minecraft.world.phys.Vec3.fromRGB24(0xFF5AB4).toVector3f(), 1.4F), x, at.y, z, 2, 0.1, 0.1, 0.1, 0.0);
         }
         sl.sendParticles(ParticleTypes.HEART, at.x, at.y, at.z, 4, 0.3, 0.3, 0.3, 0.0);
         for (LivingEntity m : sl.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(at, at).inflate(r),
                 m -> m.isAlive() && m != owner && !(owner != null && m.isAlliedTo(owner)) && m.distanceToSqr(at) <= r * r)) {
-            if (m.hurtServer(sl, VerdureDamage.source(sl, DamageClass.RANGED, null, owner), SEED_DAMAGE[tier])) Seedshot.strain(m, tier);
+            if (m.hurt(VerdureDamage.source(sl, DamageClass.RANGED, null, owner), SEED_DAMAGE[tier])) Seedshot.strain(m, tier);
         }
     }
 

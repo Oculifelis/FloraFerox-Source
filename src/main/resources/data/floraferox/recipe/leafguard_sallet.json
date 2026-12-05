@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "H": "floraferox:duskpetal",
-    "T": "floraferox:duskpetal_token"
+    "H": {
+      "item": "floraferox:duskpetal"
+    },
+    "T": {
+      "item": "floraferox:duskpetal_token"
+    }
   },
   "pattern": [
     "HTH",

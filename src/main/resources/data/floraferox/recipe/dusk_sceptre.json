@@ -2,9 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "H": "floraferox:duskpetal",
-    "S": "minecraft:stick",
-    "T": "floraferox:duskpetal_token"
+    "H": {
+      "item": "floraferox:duskpetal"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "T": {
+      "item": "floraferox:duskpetal_token"
+    }
   },
   "pattern": [
     "  H",

@@ -2,13 +2,27 @@
   "type": "minecraft:crafting_shapeless",
   "category": "equipment",
   "ingredients": [
-    "floraferox:leafwing",
-    "#floraferox:herbs/tier2",
-    "#floraferox:herbs/tier2",
-    "#floraferox:herbs/tier2",
-    "#floraferox:herbs/tier2",
-    "floraferox:ember_graft",
-    "#floraferox:trophies"
+    {
+      "item": "floraferox:leafwing"
+    },
+    {
+      "tag": "floraferox:herbs/tier2"
+    },
+    {
+      "tag": "floraferox:herbs/tier2"
+    },
+    {
+      "tag": "floraferox:herbs/tier2"
+    },
+    {
+      "tag": "floraferox:herbs/tier2"
+    },
+    {
+      "item": "floraferox:ember_graft"
+    },
+    {
+      "tag": "floraferox:trophies"
+    }
   ],
   "result": {
     "count": 1,

@@ -2,10 +2,18 @@
   "type": "minecraft:crafting_shapeless",
   "category": "equipment",
   "ingredients": [
-    "floraferox:moon_charm",
-    "floraferox:orchid_blade",
-    "floraferox:orchid_blade",
-    "floraferox:orchid_blade"
+    {
+      "item": "floraferox:moon_charm"
+    },
+    {
+      "item": "floraferox:orchid_blade"
+    },
+    {
+      "item": "floraferox:orchid_blade"
+    },
+    {
+      "item": "floraferox:orchid_blade"
+    }
   ],
   "result": {
     "count": 1,

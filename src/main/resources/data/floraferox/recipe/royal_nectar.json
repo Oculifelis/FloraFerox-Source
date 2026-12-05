@@ -2,10 +2,18 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "minecraft:honey_bottle",
-    "minecraft:sweet_berries",
-    "minecraft:rose_bush",
-    "floraferox:pulseroot_token"
+    {
+      "item": "minecraft:honey_bottle"
+    },
+    {
+      "item": "minecraft:sweet_berries"
+    },
+    {
+      "item": "minecraft:rose_bush"
+    },
+    {
+      "item": "floraferox:pulseroot_token"
+    }
   ],
   "result": {
     "count": 1,

@@ -1,0 +1,44 @@
+{
+  "category": "duskpetal",
+  "title": "Blightcap",
+  "subtitle": "Duskpetal family",
+  "entity": "floraferox:blightcap",
+  "order": 20,
+  "facts": [
+    "Bursts in a ring around itself.",
+    "Its hits poison.",
+    "Leaves players alone until hit.",
+    "Takes full damage only from magic."
+  ],
+  "health": 18,
+  "armor": 2,
+  "drops": [
+    {
+      "item": "minecraft:warped_fungus",
+      "chance": "40%"
+    },
+    {
+      "item": "floraferox:duskpetal_token",
+      "chance": "50%"
+    },
+    {
+      "item": "floraferox:duskpetal_seeds",
+      "chance": "30%"
+    }
+  ],
+  "stamps": [
+    {
+      "kind": "seen",
+      "label": "Seen"
+    },
+    {
+      "kind": "kill",
+      "label": "Beaten"
+    },
+    {
+      "kind": "kill",
+      "label": "Mastered",
+      "count": 10
+    }
+  ]
+}

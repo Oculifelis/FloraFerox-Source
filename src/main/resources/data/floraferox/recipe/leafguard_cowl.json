@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "H": "floraferox:moonwisp",
-    "T": "floraferox:moonwisp_token"
+    "H": {
+      "item": "floraferox:moonwisp"
+    },
+    "T": {
+      "item": "floraferox:moonwisp_token"
+    }
   },
   "pattern": [
     "HTH",

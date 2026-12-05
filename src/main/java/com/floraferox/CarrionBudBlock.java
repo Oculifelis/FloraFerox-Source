@@ -9,7 +9,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -53,7 +53,7 @@ public class CarrionBudBlock extends Block {
         if (!(s.getBlock() instanceof CarrionBudBlock) || s.getValue(SPENT)) return null;
         BlockPos floor = floor(level, pos);
         if (floor == null) return null;
-        var b = VerdureEntities.wild(Wild.CARRION_BLOOM).spawn(level, floor, EntitySpawnReason.TRIGGERED);
+        var b = VerdureEntities.wild(Wild.CARRION_BLOOM).spawn(level, floor, MobSpawnType.TRIGGERED);
         if (!(b instanceof CarrionBloom bloom)) return null;
         rest(level, pos, true);
         bloom.wakeAt(level, pos);

@@ -2,9 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "L": "#minecraft:leaves",
-    "G": "minecraft:gold_nugget",
-    "S": "minecraft:stick"
+    "L": {
+      "tag": "minecraft:leaves"
+    },
+    "G": {
+      "item": "minecraft:gold_nugget"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
   },
   "pattern": [
     "LGL",

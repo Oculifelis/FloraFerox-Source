@@ -10,8 +10,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.animal.pig.Pig;
-import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -42,13 +42,13 @@ final class GunEnchantTests {
     }
 
     private static Seedshot lastShot(GameTestHelper h) {
-        AABB around = new AABB(h.absolutePos(MIDDLE)).inflate(16);
+        AABB around = new AABB(VerdureGameTests.abs(h, MIDDLE)).inflate(16);
         return h.getLevel().getEntities(VerdureEntities.SHOT.get(), around, e -> true).stream()
                 .max((a, b) -> Integer.compare(a.getId(), b.getId())).orElse(null);
     }
 
     private static void clearShots(GameTestHelper h) {
-        h.getLevel().getEntities(VerdureEntities.SHOT.get(), new AABB(h.absolutePos(MIDDLE)).inflate(16), e -> true).forEach(e -> e.discard());
+        h.getLevel().getEntities(VerdureEntities.SHOT.get(), new AABB(VerdureGameTests.abs(h, MIDDLE)).inflate(16), e -> true).forEach(e -> e.discard());
     }
 
     /**
@@ -172,7 +172,7 @@ final class GunEnchantTests {
         clearShots(h);
         GunTrigger.set(fp, true);
         h.assertTrue(lastShot(h) != null, "the trigger fires a shot");
-        h.assertTrue(fp.getCooldowns().isOnCooldown(gun), "and starts the cooldown");
+        h.assertTrue(fp.getCooldowns().isOnCooldown(gun.getItem()), "and starts the cooldown");
         int id = lastShot(h).getId();
         GunTrigger.set(fp, true);
         h.assertTrue(lastShot(h).getId() == id, "no second shot during the cooldown");

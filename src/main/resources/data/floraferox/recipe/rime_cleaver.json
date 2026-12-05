@@ -2,11 +2,21 @@
   "type": "minecraft:crafting_shapeless",
   "category": "equipment",
   "ingredients": [
-    "floraferox:flare_cleaver",
-    "floraferox:mirerime",
-    "floraferox:mirerime",
-    "floraferox:rime_graft",
-    "#floraferox:trophies/bog"
+    {
+      "item": "floraferox:flare_cleaver"
+    },
+    {
+      "item": "floraferox:mirerime"
+    },
+    {
+      "item": "floraferox:mirerime"
+    },
+    {
+      "item": "floraferox:rime_graft"
+    },
+    {
+      "tag": "floraferox:trophies/bog"
+    }
   ],
   "result": {
     "count": 1,

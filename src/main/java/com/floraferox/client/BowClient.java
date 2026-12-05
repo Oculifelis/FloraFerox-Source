@@ -25,6 +25,9 @@ import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsE
 public final class BowClient {
     private BowClient() { }
 
+    /** 1.21.1: registration events are on the mod bus. */
+    @EventBusSubscriber(modid = FloraFerox.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+    public static final class ModBus {
     @SubscribeEvent
     public static void extensions(RegisterClientExtensionsEvent e) {
         IClientItemExtensions hold = new IClientItemExtensions() {
@@ -34,6 +37,7 @@ public final class BowClient {
             }
         };
         VerdureItems.CROSSBOWS.values().forEach(i -> e.registerItem(hold, i.get()));
+    }
     }
 
     @SubscribeEvent

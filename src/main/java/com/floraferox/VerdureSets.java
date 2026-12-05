@@ -65,7 +65,7 @@ public final class VerdureSets {
 
     private static final String PHOENIX_READY = FloraFerox.MODID + ":phoenix_ready", AEGIS_READY = FloraFerox.MODID + ":aegis_ready",
             HIBERNATE_READY = FloraFerox.MODID + ":hibernate_ready", FLASH_READY = FloraFerox.MODID + ":flash_ready";
-    private static final net.minecraft.resources.Identifier ROOTED = FloraFerox.id("rootbound");
+    private static final net.minecraft.resources.ResourceLocation ROOTED = FloraFerox.id("rootbound");
 
     /** A sprinter's trail (Pollen Trail, Cinderstep): where they ran and when each spot fades. */
     record Spot(Vec3 at, long until) { }
@@ -73,7 +73,7 @@ public final class VerdureSets {
     private static final Map<UUID, Deque<Spot>> TRAILS = new ConcurrentHashMap<>();
 
     static boolean ready(Player p, String key) {
-        return p.level().getGameTime() >= p.getPersistentData().getLongOr(key, 0L);
+        return p.level().getGameTime() >= com.floraferox.Nbt.getLongOr(p.getPersistentData(), key, 0L);
     }
 
     static void spend(Player p, String key, int ticks) {
@@ -124,9 +124,9 @@ public final class VerdureSets {
             case MOONRIME -> {
                 if (p.getHealth() - amount < HIBERNATE_BELOW && ready(p, HIBERNATE_READY)) {
                     spend(p, HIBERNATE_READY, HIBERNATE_COOLDOWN);
-                    p.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, HIBERNATE_TICKS, 4));
+                    p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, HIBERNATE_TICKS, 4));
                     p.addEffect(new MobEffectInstance(MobEffects.REGENERATION, HIBERNATE_TICKS, 2));
-                    p.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, HIBERNATE_TICKS, 6));
+                    p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, HIBERNATE_TICKS, 6));
                     p.setTicksFrozen(p.getTicksRequiredToFreeze());
                     burst(level, p, ParticleTypes.SNOWFLAKE, 40, 0.6);
                     level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.POWDER_SNOW_PLACE, SoundSource.PLAYERS, 1.0F, 0.7F);
@@ -177,7 +177,7 @@ public final class VerdureSets {
         long now = level.getGameTime();
         switch (s) {
             case DUSKPETAL -> {
-                if (p.tickCount % SUN_INTERVAL == 0 && level.isBrightOutside() && level.canSeeSky(p.blockPosition().above())) {
+                if (p.tickCount % SUN_INTERVAL == 0 && level.isDay() && level.canSeeSky(p.blockPosition().above())) {
                     boolean still = p.getDeltaMovement().horizontalDistanceSqr() < 1.0E-4;
                     p.heal(still ? SUN_HEAL_STILL : SUN_HEAL);
                     level.sendParticles(ParticleTypes.HAPPY_VILLAGER, p.getX(), p.getY(1.0), p.getZ(), still ? 3 : 1, 0.3, 0.3, 0.3, 0);
@@ -222,7 +222,7 @@ public final class VerdureSets {
                     x -> x instanceof Enemy && x.isAlive())) {
                 if (embers) foe.igniteForSeconds(3F);
                 else {
-                    foe.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1), p);
+                    foe.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1), p);
                     foe.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0), p);
                 }
             }
@@ -257,7 +257,7 @@ public final class VerdureSets {
 
     /** Rimebark Visor: hostiles near you slow, and shots flying at you lose speed. */
     static void permafrost(Player p, ServerLevel level) {
-        for (LivingEntity foe : near(p, PERMAFROST_RADIUS)) foe.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 20, 0), p);
+        for (LivingEntity foe : near(p, PERMAFROST_RADIUS)) foe.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 0), p);
         for (Projectile shot : level.getEntitiesOfClass(Projectile.class, p.getBoundingBox().inflate(PERMAFROST_RADIUS),
                 x -> x.getOwner() != p && !x.onGround())) {
             shot.setDeltaMovement(shot.getDeltaMovement().scale(PERMAFROST_SHOT_SLOW));
@@ -284,8 +284,8 @@ public final class VerdureSets {
 
     static ItemStack smelt(ServerLevel level, ItemStack in) {
         SingleRecipeInput input = new SingleRecipeInput(in);
-        return level.recipeAccess().getRecipeFor(RecipeType.SMELTING, input, level)
-                .map(h -> h.value().assemble(input).copyWithCount(in.getCount()))
+        return level.getRecipeManager().getRecipeFor(RecipeType.SMELTING, input, level)
+                .map(h -> h.value().assemble(input, level.registryAccess()).copyWithCount(in.getCount()))
                 .orElse(ItemStack.EMPTY);
     }
 

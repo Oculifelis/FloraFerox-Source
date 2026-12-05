@@ -2,5 +2,33 @@
   "parent": "minecraft:item/crossbow",
   "textures": {
     "layer0": "floraferox:item/pulse_arbalest"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "minecraft:pulling": 1
+      },
+      "model": "floraferox:item/pulse_arbalest_pulling_0"
+    },
+    {
+      "predicate": {
+        "minecraft:pulling": 1,
+        "minecraft:pull": 0.58
+      },
+      "model": "floraferox:item/pulse_arbalest_pulling_1"
+    },
+    {
+      "predicate": {
+        "minecraft:pulling": 1,
+        "minecraft:pull": 1.0
+      },
+      "model": "floraferox:item/pulse_arbalest_pulling_2"
+    },
+    {
+      "predicate": {
+        "minecraft:charged": 1
+      },
+      "model": "floraferox:item/pulse_arbalest_loaded"
+    }
+  ]
 }

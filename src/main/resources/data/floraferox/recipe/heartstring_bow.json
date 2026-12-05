@@ -2,9 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "H": "floraferox:pulseroot",
-    "S": "minecraft:string",
-    "T": "floraferox:pulseroot_token"
+    "H": {
+      "item": "floraferox:pulseroot"
+    },
+    "S": {
+      "item": "minecraft:string"
+    },
+    "T": {
+      "item": "floraferox:pulseroot_token"
+    }
   },
   "pattern": [
     " HS",

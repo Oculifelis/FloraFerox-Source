@@ -1,0 +1,16 @@
+{
+  "block": "floraferox:pitcher_sprout",
+  "effects": [
+    {
+      "effect": "minecraft:poison",
+      "duration": 60,
+      "amplifier": 0
+    },
+    {
+      "effect": "minecraft:weakness",
+      "duration": 100,
+      "amplifier": 0
+    }
+  ],
+  "every": 20
+}

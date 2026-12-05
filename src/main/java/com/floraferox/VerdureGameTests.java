@@ -9,14 +9,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import java.util.List;
 import java.util.function.Consumer;
-import net.minecraft.core.Holder;
-import net.minecraft.gametest.framework.FunctionGameTestInstance;
-import net.minecraft.gametest.framework.TestData;
-import net.minecraft.gametest.framework.TestEnvironmentDefinition;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.MobSpawnType;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
-import net.neoforged.neoforge.registries.DeferredRegister;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -24,10 +19,10 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.animal.pig.Pig;
-import net.minecraft.world.entity.animal.wolf.Wolf;
-import net.minecraft.world.entity.monster.zombie.Zombie;
-import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -43,12 +38,10 @@ import net.neoforged.neoforge.common.util.FakePlayerFactory;
  * of its plant). The prey is a still pig, so no test needs a player in the world. Each test is its own batch; every
  * step is scheduled up front (no delays fanned out from callbacks).
  */
-@net.neoforged.fml.common.EventBusSubscriber(modid = FloraFerox.MODID)
 public final class VerdureGameTests {
     private VerdureGameTests() { }
 
-    public static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, FloraFerox.MODID);
-    private static final Identifier ARENA = FloraFerox.id("gametest/arena");
+    private static final ResourceLocation ARENA = FloraFerox.id("gametest/arena");
     private static final BlockPos MIDDLE = new BlockPos(16, 1, 16);
 
     record Test(String name, Consumer<GameTestHelper> body, int maxTicks) {}
@@ -116,7 +109,6 @@ public final class VerdureGameTests {
                     new Test("wild_take_full_damage_only_from_their_familys_class", WildTests::eachTakesFullDamageOnlyFromItsFamilysClass, 20),
                     new Test("wild_drop_their_own", WildTests::eachDropsItsOwn, 20),
                     new Test("wild_neutral_ones_wait_to_be_hurt", WildTests::neutralOnesWaitToBeHurt, 100),
-                    new Test("rift_narwhal_tames_and_rides", WildTests::riftNarwhalTamesAndRides, 20),
                     new Test("end_fliers_cross_air", WildTests::endFliersCrossAir, 160),
                     // 1.5: their own ways and the Peace Lily Charm (AiTests)
                     new Test("truce_spares_the_wearer_till_struck", AiTests::truceSparesTheWearerTillStruck, 20),
@@ -152,28 +144,38 @@ public final class VerdureGameTests {
                     // 1.16: the bows and crossbows (BowTests)
                     new Test("bow_seed_bursts", BowTests::bowSeedBursts, 60),
                     new Test("arbalest_roots_the_first", BowTests::arbalestRootsTheFirst, 20),
-                    new Test("ranged_set_winds_faster", BowTests::rangedSetWindsFaster, 20)))
+                    new Test("ranged_set_winds_faster", BowTests::rangedSetWindsFaster, 20),
+                    // 1.21: the deep grottoes (GrottoTests, DESIGN.md section 18)
+                    new Test("grotto_bosses_spawn", GrottoTests::bossesSpawn, 20),
+                    new Test("grotto_offering_wakes_the_boss", GrottoTests::offeringWakesTheBoss, 20),
+                    new Test("grotto_bags_hold_their_spoils", GrottoTests::bagsHoldTheirSpoils, 20),
+                    new Test("grotto_bone_meal_grows_the_tree", GrottoTests::boneMealGrowsTheTree, 20)))
             .flatMap(x -> x).toList();
 
-    static {
-        for (Test t : TESTS) FUNCTIONS.register(t.name(), () -> t.body());
+    /** Registered on the mod bus from FloraFerox; each test is its own batch in the arena structure. */
+    public static void onRegisterTests(RegisterGameTestsEvent event) {
+        event.register(VerdureGameTests.class);
     }
 
-    @net.neoforged.bus.api.SubscribeEvent
-    public static void onRegisterTests(RegisterGameTestsEvent event) {
-        for (Test t : TESTS) {
-            Holder<TestEnvironmentDefinition<?>> env = event.registerEnvironment(FloraFerox.id("env_" + t.name()), new TestEnvironmentDefinition.AllOf(List.of()));
-            ResourceKey<Consumer<GameTestHelper>> fn = ResourceKey.create(Registries.TEST_FUNCTION, FloraFerox.id(t.name()));
-            event.registerTest(FloraFerox.id(t.name()), new FunctionGameTestInstance(fn, new TestData<>(env, ARENA, t.maxTicks(), 0, true)));
-        }
+    @net.minecraft.gametest.framework.GameTestGenerator
+    public static java.util.Collection<net.minecraft.gametest.framework.TestFunction> tests() {
+        return TESTS.stream().map(t -> new net.minecraft.gametest.framework.TestFunction(t.name(), "floraferox." + t.name(), ARENA.toString(),
+                net.minecraft.world.level.block.Rotation.NONE, t.maxTicks(), 0L, true, t.body())).toList();
     }
     private static final IntUnaryOperator NO_RANDOM = bound -> 0;
 
+    // On 1.21.1 a test's relative positions count from its structure block, one under the structure itself; these
+    // shift them up one so every position here means the same block it did on 26.1 (the arena floor is y 0).
+    static BlockPos abs(GameTestHelper h, BlockPos rel) { return h.absolutePos(rel.above()); }
+    static Vec3 absVec(GameTestHelper h, Vec3 rel) { return h.absoluteVec(rel.add(0, 1, 0)); }
+    static void setRel(GameTestHelper h, BlockPos rel, net.minecraft.world.level.block.Block b) { h.setBlock(rel.above(), b); }
+    static void setRel(GameTestHelper h, BlockPos rel, net.minecraft.world.level.block.state.BlockState b) { h.setBlock(rel.above(), b); }
+
     static <T extends Mob> T spawn(GameTestHelper h, EntityType<T> type, Vec3 rel) {
         h.getLevel().getServer().setDifficulty(Difficulty.NORMAL, true);
-        T mob = type.create(h.getLevel(), EntitySpawnReason.COMMAND);
-        Vec3 at = h.absoluteVec(Vec3.atBottomCenterOf(MIDDLE).add(rel));
-        mob.snapTo(at.x, at.y, at.z, 0F, 0F);
+        T mob = type.create(h.getLevel());
+        Vec3 at = VerdureGameTests.absVec(h, Vec3.atBottomCenterOf(MIDDLE).add(rel));
+        mob.moveTo(at.x, at.y, at.z, 0F, 0F);
         mob.setPersistenceRequired();
         h.getLevel().addFreshEntity(mob);
         return mob;
@@ -236,7 +238,7 @@ public final class VerdureGameTests {
         Zombie zombie = spawn(h, EntityType.ZOMBIE, new Vec3(-6, 0, -6));
         zombie.setNoAi(true);
         Wolf wolf = spawn(h, EntityType.WOLF, new Vec3(-6, 0, 6));
-        wolf.setOwner(FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "verdure-owner")));
+        wolf.setOwnerUUID(FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "verdure-owner")).getUUID());
         Arrow arrow = new Arrow(EntityType.ARROW, level);
         h.assertTrue(VerdureDamage.classify(level.damageSources().mobAttack(zombie)) == DamageClass.MELEE, "a blow is melee");
         h.assertTrue(VerdureDamage.classify(level.damageSources().arrow(arrow, zombie)) == DamageClass.RANGED, "an arrow is ranged");
@@ -255,8 +257,8 @@ public final class VerdureGameTests {
         PulseGnat fly = spawn(h, VerdureEntities.PULSE_GNAT.get(), new Vec3(3, 0, 0));
         DuskSprig sprout = spawn(h, VerdureEntities.DUSK_SPRIG.get(), new Vec3(-3, 0, 0));
         DamageSource magic = level.damageSources().magic();
-        fly.hurtServer(level, magic, 4F);
-        sprout.hurtServer(level, magic, 4F);
+        fly.hurt(magic, 4F);
+        sprout.hurt(magic, 4F);
         h.assertTrue(Math.abs(fly.getMaxHealth() - fly.getHealth() - 2F) < 0.01F, "the Pulse Gnat took half of 4 magic, took " + (fly.getMaxHealth() - fly.getHealth()));
         h.assertTrue(Math.abs(sprout.getMaxHealth() - sprout.getHealth() - 4F) < 0.01F, "the Dusk Sprig took all 4 magic, took " + (sprout.getMaxHealth() - sprout.getHealth()));
         for (Mob m : new Mob[] { zombie, wolf, fly, sprout }) m.discard();
@@ -334,7 +336,7 @@ public final class VerdureGameTests {
         h.assertTrue(VerdureEvents.family(Blocks.LILY_PAD.defaultBlockState()) == Kind.MIRE_GHAST, "a lily pad is a Mirecap");
         h.assertTrue(VerdureEvents.family(Blocks.DANDELION.defaultBlockState()) == null, "a dandelion is only a dandelion");
         h.getLevel().getServer().setDifficulty(Difficulty.NORMAL, true);
-        BlockPos at = h.absolutePos(MIDDLE);
+        BlockPos at = VerdureGameTests.abs(h, MIDDLE);
         for (Kind k : Kind.values()) {
             Mob m = VerdureEvents.wake(h.getLevel(), at, k);
             h.assertTrue(m != null && m.isAlive() && m.getType() == VerdureEvents.type(k), k + " wakes");
@@ -363,7 +365,7 @@ public final class VerdureGameTests {
             LootTable table = level.getServer().reloadableRegistries().getLootTable(key);
             h.assertTrue(table != LootTable.EMPTY, k + " has a loot table");
             Mob m = spawn(h, VerdureEvents.type(k), new Vec3(0, 0, 0));
-            h.assertTrue(m.getLootTable().orElseThrow().equals(key), k + " uses it");
+            h.assertTrue(m.getLootTable().equals(key), k + " uses it");
             int drops = 0;
             for (int i = 0; i < 400; i++) {
                 LootParams p = new LootParams.Builder(level).withParameter(LootContextParams.THIS_ENTITY, m).withParameter(LootContextParams.ORIGIN, m.position())

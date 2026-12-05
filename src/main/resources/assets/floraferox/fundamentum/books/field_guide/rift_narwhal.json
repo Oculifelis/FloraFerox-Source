@@ -1,0 +1,49 @@
+{
+  "category": "moonwisp",
+  "title": "Rift Narwhal",
+  "subtitle": "Moonwisp family",
+  "entity": "floraferox:rift_narwhal",
+  "order": 20,
+  "facts": [
+    "Lunges forward and bites on contact.",
+    "Flies.",
+    "Leaves players alone until hit.",
+    "Can be tamed.",
+    "Takes full damage only from summons."
+  ],
+  "health": 80,
+  "armor": 6,
+  "drops": [
+    {
+      "item": "minecraft:chorus_fruit",
+      "chance": "60%"
+    },
+    {
+      "item": "minecraft:phantom_membrane",
+      "chance": "30%"
+    },
+    {
+      "item": "floraferox:moonwisp_token",
+      "chance": "50%"
+    },
+    {
+      "item": "floraferox:moonwisp_seeds",
+      "chance": "30%"
+    }
+  ],
+  "stamps": [
+    {
+      "kind": "seen",
+      "label": "Seen"
+    },
+    {
+      "kind": "kill",
+      "label": "Beaten"
+    },
+    {
+      "kind": "kill",
+      "label": "Mastered",
+      "count": 10
+    }
+  ]
+}

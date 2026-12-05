@@ -14,20 +14,18 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.storage.TagValueInput;
-import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
 
@@ -44,9 +42,9 @@ final class LookTests {
         return out;
     }
 
-    /** Each look has its texture, glow and model. Glowgill and Dripleaf Toad have base models only. */
+    /** Each look has its texture, glow and model. Glowgill, Dripleaf Toad, Coil Snail and the grotto bosses have base models only. */
     static void everyLookIsThere(GameTestHelper h) {
-        h.assertTrue(mobs().size() == 37, "expected 37 mobs, got " + mobs().size());
+        h.assertTrue(mobs().size() == 39, "expected 39 mobs, got " + mobs().size());
         for (String mob : mobs()) {
             Look[] looks = Looks.of(mob);
             h.assertTrue(looks[0].kind().equals("base"), mob + "'s first look is its base");
@@ -63,12 +61,17 @@ final class LookTests {
                     h.assertTrue(VerdureModels.clips(mob + "/" + l.id()) != null, mob + "/" + l.id() + " has its motion");
                 }
                 if (l.item() != null) {
-                    h.assertTrue(BuiltInRegistries.ITEM.containsKey(Identifier.parse(l.item())), mob + "/" + l.id() + "'s item " + l.item() + " exists");
+                    h.assertTrue(BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(l.item())), mob + "/" + l.id() + "'s item " + l.item() + " exists");
                 }
             }
-            if (mob.equals("glowgill") || mob.equals("dripleaf_toad") || mob.equals("coil_snail")) {
+            if (mob.equals("glowgill") || mob.equals("dripleaf_toad") || GrottoModels.BOSSES.contains(mob)) {
                 h.assertTrue(looks.length == 1, mob + " has just its own base look");
-                h.assertTrue(VerdureModels.clips(mob) != null, mob + " has its own motion");
+                h.assertTrue(GrottoModels.clips(mob) != null, mob + " has its own motion");
+            } else if (mob.equals("coil_snail")) {
+                // its green body is the base; the first brown body is a common look on the same model, with no herb strains
+                h.assertTrue(looks.length == 2 && looks[1].id().equals("x_brown") && looks[1].kind().equals("common") && !looks[1].model(),
+                        "coil_snail has its base and the common x_brown look on its own model");
+                h.assertTrue(GrottoModels.clips(mob) != null, mob + " has its own motion");
             } else {
                 h.assertTrue(ember == 1 && rime == 1, mob + " should have one ember look and one rime look");
             }
@@ -79,7 +82,7 @@ final class LookTests {
     /** Rule 2: natural rolls give the base and the common looks, rares about 1.5%, and never ember or rime. */
     static void naturalRollsAreWeighted(GameTestHelper h) {
         ServerLevel level = h.getLevel();
-        BlockPos at = h.absolutePos(new BlockPos(16, 1, 16));
+        BlockPos at = VerdureGameTests.abs(h, new BlockPos(16, 1, 16));
         RandomSource r = RandomSource.create(42);
         for (String mob : mobs()) {
             for (int i = 0; i < 200; i++) {
@@ -102,6 +105,9 @@ final class LookTests {
         }
         h.assertTrue(rare > n * 0.008 && rare < n * 0.025, "rares roll about 1.5%: " + rare + " in " + n);
         h.assertTrue(base > n * 0.3 && common > n * 0.5, "the base and the commons share the rest: " + base + " and " + common);
+        int brown = 0;
+        for (int i = 0; i < 1000; i++) if (Looks.roll("coil_snail", level, at, r).equals("x_brown")) brown++;
+        h.assertTrue(brown > 200 && brown < 900, "Coil Snails roll their brown body as a common look: " + brown + " in 1000");
         Mob fresh = VerdureGameTests.spawn(h, VerdureEntities.ferox(Ferox.SNAP_DRAKE), new Vec3(2, 0, 2));
         h.assertTrue(!fresh.getData(Looks.LOOK).isEmpty(), "a mob joining the world rolls its look");
         fresh.discard();
@@ -111,7 +117,7 @@ final class LookTests {
     /** Rule 1: the first strain grows the base look, the flare strain the ember look, the rime strain the rime look. */
     static void herbStrainsSetTheLook(GameTestHelper h) {
         ServerLevel level = h.getLevel();
-        BlockPos at = h.absolutePos(new BlockPos(16, 1, 16));
+        BlockPos at = VerdureGameTests.abs(h, new BlockPos(16, 1, 16));
         for (Kind k : Kind.values()) {
             for (int tier = 1; tier <= 3; tier++) {
                 for (int i = 0; i < 4; i++) {
@@ -134,21 +140,21 @@ final class LookTests {
         Mob drake = VerdureGameTests.spawn(h, VerdureEntities.ferox(Ferox.SNAP_DRAKE), new Vec3(0, 0, 0));
         Looks.set(drake, "base");
         fp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK, 4));
-        fp.interactOn(drake, InteractionHand.MAIN_HAND, fp.position());
+        fp.interactOn(drake, InteractionHand.MAIN_HAND);
         h.assertTrue(drake.getData(Looks.LOOK).equals("base") && fp.getMainHandItem().getCount() == 4, "a stick changes nothing");
         fp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.GOLD_INGOT, 4));
-        fp.interactOn(drake, InteractionHand.MAIN_HAND, fp.position());
+        fp.interactOn(drake, InteractionHand.MAIN_HAND);
         h.assertTrue(drake.getData(Looks.LOOK).equals("x_rare_gilded"), "gold gilds the Snap Drake, not " + drake.getData(Looks.LOOK));
         h.assertTrue(Looks.look(drake).sparkle(), "and the gold look sparkles");
         h.assertTrue(fp.getMainHandItem().getCount() == 3, "the ingot is used up");
-        fp.interactOn(drake, InteractionHand.MAIN_HAND, fp.position());
+        fp.interactOn(drake, InteractionHand.MAIN_HAND);
         h.assertTrue(fp.getMainHandItem().getCount() == 3, "a look it already wears costs nothing");
         fp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(VerdureItems.EMBER_GRAFT.get()));
-        fp.interactOn(drake, InteractionHand.MAIN_HAND, fp.position());
+        fp.interactOn(drake, InteractionHand.MAIN_HAND);
         h.assertTrue(Looks.look(drake).kind().equals("ember"), "an Ember Graft gives the ember look");
         fp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(VerdureItems.RIME_GRAFT.get()));
         Mob puff = VerdureGameTests.spawn(h, VerdureEntities.wild(Wild.LANTERNPUFF), new Vec3(2, 0, 0));
-        fp.interactOn(puff, InteractionHand.MAIN_HAND, fp.position());
+        fp.interactOn(puff, InteractionHand.MAIN_HAND);
         h.assertTrue(Looks.look(puff).kind().equals("rime"), "a Rime Graft gives a wild mob its rime look");
         drake.discard();
         puff.discard();
@@ -160,11 +166,9 @@ final class LookTests {
         ServerLevel level = h.getLevel();
         Mob tick = VerdureGameTests.spawn(h, VerdureEntities.MOON_TICK.get(), new Vec3(0, 0, 0));
         Looks.set(tick, "x_rare_eclipse");
-        TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
-        tick.saveWithoutId(out);
-        CompoundTag tag = out.buildResult();
-        Mob back = VerdureEntities.MOON_TICK.get().create(level, EntitySpawnReason.LOAD);
-        back.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), tag));
+        CompoundTag tag = tick.saveWithoutId(new CompoundTag());
+        Mob back = VerdureEntities.MOON_TICK.get().create(level);
+        back.load(tag);
         h.assertTrue(back.getData(Looks.LOOK).equals("x_rare_eclipse"), "the eclipse look comes back, not " + back.getData(Looks.LOOK));
         tick.discard();
         h.succeed();
@@ -199,7 +203,9 @@ final class LookTests {
         };
         var biomes = h.getLevel().registryAccess().lookupOrThrow(Registries.BIOME);
         for (String[] w : want) {
-            Holder<Biome> here = biomes.getOrThrow(ResourceKey.create(Registries.BIOME, Identifier.parse(w[1])));
+            var found = biomes.get(ResourceKey.create(Registries.BIOME, ResourceLocation.parse(w[1])));
+            if (found.isEmpty()) continue;                       // 1.21.1: no Pale Garden yet
+            Holder<Biome> here = found.get();
             List<String> got = Looks.biomeLooks(w[0], here);
             h.assertTrue(got.contains(w[2]), w[0] + " in " + w[1] + " may be " + w[2] + ", got " + got);
             Look l = find(w[0], w[2]);
@@ -208,7 +214,7 @@ final class LookTests {
                 h.assertTrue(l.model() && VerdureModels.get(w[0] + "/" + w[2]) != null, w[0] + "/" + w[2] + " has its own model");
             }
         }
-        Holder<Biome> plains = biomes.getOrThrow(ResourceKey.create(Registries.BIOME, Identifier.parse("minecraft:plains")));
+        Holder<Biome> plains = biomes.getOrThrow(ResourceKey.create(Registries.BIOME, ResourceLocation.parse("minecraft:plains")));
         h.assertTrue(Looks.biomeLooks("briar_king", plains).isEmpty() && Looks.biomeLooks("crimson_behemoth", plains).isEmpty(),
                 "no boss biome look in plains");
         h.succeed();

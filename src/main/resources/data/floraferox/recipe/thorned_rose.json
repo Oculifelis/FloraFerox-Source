@@ -2,10 +2,18 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "minecraft:rose_bush",
-    "minecraft:gold_ingot",
-    "minecraft:sweet_berries",
-    "floraferox:mirecap_token"
+    {
+      "item": "minecraft:rose_bush"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    },
+    {
+      "item": "minecraft:sweet_berries"
+    },
+    {
+      "item": "floraferox:mirecap_token"
+    }
   ],
   "result": {
     "count": 1,

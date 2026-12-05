@@ -14,7 +14,17 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class VerdureEntities {
     private VerdureEntities() { }
 
-    public static final DeferredRegister.Entities ENTITIES = DeferredRegister.createEntities(FloraFerox.MODID);
+    public static final Register ENTITIES = new Register(DeferredRegister.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, FloraFerox.MODID));
+
+    /** 1.21.1 has no DeferredRegister.Entities; this keeps its registerEntityType shape. */
+    public record Register(DeferredRegister<EntityType<?>> inner) {
+        public <E extends net.minecraft.world.entity.Entity> DeferredHolder<EntityType<?>, EntityType<E>> registerEntityType(String name,
+                EntityType.EntityFactory<E> factory, MobCategory category, java.util.function.UnaryOperator<EntityType.Builder<E>> props) {
+            return inner.register(name, () -> props.apply(EntityType.Builder.of(factory, category)).build(FloraFerox.MODID + ":" + name));
+        }
+
+        public void register(net.neoforged.bus.api.IEventBus bus) { inner.register(bus); }
+    }
 
     public static final DeferredHolder<EntityType<?>, EntityType<PulseGnat>> PULSE_GNAT = ENTITIES.registerEntityType("pulse_gnat", PulseGnat::new, MobCategory.MONSTER,
             b -> b.sized(1.3F, 1.6F).eyeHeight(1.0F).clientTrackingRange(10));
@@ -59,14 +69,15 @@ public final class VerdureEntities {
         };
     }
 
-    /** 1.4's wild mobs (docs/DESIGN.md, section 10): a WildMob, a WildFlier, or the Rift Narwhal, each its own size. */
+    /** 1.4's wild mobs (docs/DESIGN.md, section 10): a WildMob or a WildFlier, each its own size. */
     public static final Map<Wild, DeferredHolder<EntityType<?>, ? extends EntityType<? extends WildMob>>> WILD = new EnumMap<>(Wild.class);
 
     static {
         for (Wild w : Wild.values()) {
-            EntityType.EntityFactory<WildMob> make = w == Wild.RIFT_NARWHAL ? (t, l) -> new RiftNarwhal(t, l) : w == Wild.CRIMSON_BEHEMOTH ? (t, l) -> new CrimsonBehemoth(t, l)
+            EntityType.EntityFactory<WildMob> make = w == Wild.CRIMSON_BEHEMOTH ? (t, l) -> new CrimsonBehemoth(t, l)
                     : w == Wild.THORN_MATRIARCH ? (t, l) -> new ThornMatriarch(t, l) : w == Wild.BRIAR_KING ? (t, l) -> new BriarKing(t, l)
                     : w == Wild.CARRION_BLOOM ? (t, l) -> new CarrionBloom(t, l)
+                    : GrottoBeetle.is(w) ? (t, l) -> new GrottoBeetle(t, l, w)
                     : w.move == Move.FLY ? (t, l) -> new WildFlier(t, l, w) : (t, l) -> new WildMob(t, l, w);
             WILD.put(w, ENTITIES.registerEntityType(w.id, make, MobCategory.MONSTER, b -> {
                 b.sized(w.width, w.height).eyeHeight(w.height * 0.8F).clientTrackingRange(w.is(VerdureRules.BOSS) ? 12 : 10);

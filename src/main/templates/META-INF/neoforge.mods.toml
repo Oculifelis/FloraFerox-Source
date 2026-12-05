@@ -19,10 +19,13 @@ herbs can wake its family's monster. Each takes full damage only from its own fa
 summon). Third-party texture credits and licences are listed in CREDITS.md.
 '''
 
+[[mixins]]
+config="floraferox.mixins.json"
+
 [[dependencies.${mod_id}]]
     modId="neoforge"
     type="required"
-    versionRange="[26.1.2.71,)"
+    versionRange="[${neo_version},)"
     ordering="NONE"
     side="BOTH"
 
@@ -45,7 +48,7 @@ summon). Third-party texture credits and licences are listed in CREDITS.md.
 [[dependencies.${mod_id}]]
     modId="curios"
     type="required"
-    versionRange="[15.0.0,)"
+    versionRange="[9.0.0,)"
     ordering="NONE"
     side="BOTH"
 
@@ -53,7 +56,7 @@ summon). Third-party texture credits and licences are listed in CREDITS.md.
 [[dependencies.${mod_id}]]
     modId="jei"
     type="optional"
-    versionRange="[29.0.0,)"
+    versionRange="[19.0,)"
     ordering="NONE"
     side="CLIENT"
 

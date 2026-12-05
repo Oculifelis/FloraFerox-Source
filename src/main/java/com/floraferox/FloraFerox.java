@@ -1,6 +1,6 @@
 package com.floraferox;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 
@@ -14,22 +14,30 @@ public final class FloraFerox {
     public static final String MODID = "floraferox";
 
     public FloraFerox(IEventBus modBus) {
+        GrottoData.init();                               // 1.21: the deep grottoes' tables, blocks and items (section 18)
+        GrottoBlocks.init();
+        GrottoItems.init();
+        GrottoBlocks.FLUID_TYPES.register(modBus);
+        GrottoBlocks.FLUIDS.register(modBus);
         VerdureEntities.ENTITIES.register(modBus);
         Looks.ATTACHMENTS.register(modBus);
         VerdureBlocks.BLOCKS.register(modBus);
         VerdureBlocks.MENUS.register(modBus);
         VerdureBlocks.FEATURES.register(modBus);
         VerdureItems.ITEMS.register(modBus);
+        VerdureItems.ARMOR_MATERIALS.register(modBus);
         VerdurePotions.EFFECTS.register(modBus);
         VerdurePotions.POTIONS.register(modBus);
         VerdureVillagers.POI_TYPES.register(modBus);
         VerdureVillagers.PROFESSIONS.register(modBus);
         VerdureModEvents.TABS.register(modBus);
-        VerdureGameTests.FUNCTIONS.register(modBus);
+        modBus.addListener(VerdureGameTests::onRegisterTests);
+        modBus.addListener(GunTrigger::payloads);
+        modBus.addListener(Looks::payloads);
         VerdureWeapons.Whip.register();                  // 1.6: the whips are Fundamentum cord whips
     }
 
-    public static Identifier id(String path) {
-        return Identifier.fromNamespaceAndPath(MODID, path);
+    public static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(MODID, path);
     }
 }

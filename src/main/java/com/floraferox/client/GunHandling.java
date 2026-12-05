@@ -10,19 +10,16 @@ import com.fundamentum.pose.PosePlayer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.entity.ClientAvatarEntity;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -31,17 +28,15 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
-import net.neoforged.neoforge.client.renderstate.AvatarRenderStateModifier;
-import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
-import org.jspecify.annotations.Nullable;
+import net.neoforged.neoforge.network.PacketDistributor;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * 1.10, the seed guns handle like Quiverfall's guns (Oculifelis): left click is the trigger (GunTrigger) and never
@@ -106,7 +101,7 @@ public final class GunHandling {
         clock++;
         if (p != null) {
             Item held = p.getMainHandItem().getItem();
-            int slot = p.getInventory().getSelectedSlot();
+            int slot = p.getInventory().selected;
             if (held != drawItem || slot != drawSlot) {
                 drawItem = held;
                 drawSlot = slot;
@@ -114,12 +109,12 @@ public final class GunHandling {
             }
         }
         boolean want = mc.screen == null && p != null && p.isAlive() && !p.isSpectator() && holdingTrigger(p) && mc.options.keyAttack.isDown();
-        if (want && down && (p.getMainHandItem().getItem() != pulledItem || p.getInventory().getSelectedSlot() != pulledSlot)) send(false);    // swapped guns while firing: let go first
+        if (want && down && (p.getMainHandItem().getItem() != pulledItem || p.getInventory().selected != pulledSlot)) send(false);    // swapped guns while firing: let go first
         if (want != down) send(want);
         // a shot starts the gun's cooldown: that is when the camera kicks
         if (holdingGun(p) && mc.level != null) {
             ItemStack gun = p.getMainHandItem();
-            float cd = p.getCooldowns().getCooldownPercent(gun, 0F);
+            float cd = p.getCooldowns().getCooldownPercent(gun.getItem(), 0F);
             if (cd > lastCooldown + 0.3F) {
                 int tier = ((VerdureWeapons.BloomGun) gun.getItem()).tier();
                 kick = KICK[tier] * (GunEnchants.has(gun, GunEnchants.BLOOM_SHOT) ? 1.4F : 1F);
@@ -135,8 +130,8 @@ public final class GunHandling {
         Minecraft mc = Minecraft.getInstance();
         down = value;
         pulledItem = value && mc.player != null ? mc.player.getMainHandItem().getItem() : null;
-        pulledSlot = value && mc.player != null ? mc.player.getInventory().getSelectedSlot() : -1;
-        if (mc.getConnection() != null) ClientPacketDistributor.sendToServer(new GunTrigger.Payload(value));
+        pulledSlot = value && mc.player != null ? mc.player.getInventory().selected : -1;
+        if (mc.getConnection() != null) PacketDistributor.sendToServer(new GunTrigger.Payload(value));
     }
 
     /** Left click with a seed gun or sceptre is the trigger, so the vanilla attack (and block breaking) is cancelled. */
@@ -206,6 +201,9 @@ public final class GunHandling {
         }
     };
 
+    /** 1.21.1: registration events are on the mod bus. */
+    @EventBusSubscriber(modid = FloraFerox.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+    public static final class ModBus {
     @SubscribeEvent
     public static void extensions(RegisterClientExtensionsEvent e) {
         IClientItemExtensions held = new IClientItemExtensions() {
@@ -226,33 +224,9 @@ public final class GunHandling {
         FirstPersonHands.registerFrame(FRAME);
     }
 
-    /** The third-person arm's kick: the local player's from its own shots, (1.12) everyone else's from GunTrigger.Shot. */
     @SubscribeEvent
-    public static void renderStates(RegisterRenderStateModifiersEvent e) {
-        e.registerAvatarEntityModifier(new AvatarRenderStateModifier() {
-            @Override
-            public <T extends Avatar & ClientAvatarEntity> void accept(T entity, AvatarRenderState state) {
-                Minecraft mc = Minecraft.getInstance();
-                if (!(entity instanceof Player player)) return;
-                GunAnim a = anim(player.getMainHandItem());
-                if (a == null) return;
-                float pt = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-                float since;
-                if (player == mc.player) {
-                    since = sinceShot(pt);
-                } else {
-                    Float at = OTHERS.get(player.getId());
-                    if (at == null) return;
-                    since = clock - at + pt;
-                }
-                state.setRenderData(GunAnim.ARM_KICK, a.armRise * a.kickAmount(since));
-            }
-        });
-    }
-
-    @SubscribeEvent
-    public static void reload(AddClientReloadListenersEvent e) {
-        e.addListener(FloraFerox.id("gun_anim"), new ResourceManagerReloadListener() {
+    public static void reload(RegisterClientReloadListenersEvent e) {
+        e.registerReloadListener(new ResourceManagerReloadListener() {
             @Override
             public void onResourceManagerReload(ResourceManager manager) {
                 GunAnim.reset();
@@ -264,9 +238,31 @@ public final class GunHandling {
     public static void layers(RegisterGuiLayersEvent e) {
         e.registerAboveAll(FloraFerox.id("seed_gun_hud"), GunHandling::hud);
     }
+    }
+
+    /**
+     * The third-person arm's kick in degrees: the local player's from its own shots, (1.12) everyone else's from
+     * GunTrigger.Shot. Null when the entity holds no seed gun or has not fired.
+     */
+    static @Nullable Float armKick(LivingEntity entity) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!(entity instanceof Player player)) return null;
+        GunAnim a = anim(player.getMainHandItem());
+        if (a == null) return null;
+        float pt = mc.getTimer().getGameTimeDeltaPartialTick(false);
+        float since;
+        if (player == mc.player) {
+            since = sinceShot(pt);
+        } else {
+            Float at = OTHERS.get(player.getId());
+            if (at == null) return null;
+            since = clock - at + pt;
+        }
+        return a.armRise * a.kickAmount(since);
+    }
 
     /** The pellets you carry, bottom right past the hotbar: the next pellet's icon and the count (∞ with Infinity). */
-    static void hud(GuiGraphicsExtractor g, DeltaTracker delta) {
+    static void hud(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         Player p = mc.player;
         if (p == null || mc.options.hideGui || !holdingGun(p)) return;
@@ -280,8 +276,8 @@ public final class GunHandling {
         }
         int x = Math.min(g.guiWidth() / 2 + 91 + 30, g.guiWidth() - 52);
         int y = g.guiHeight() - 20;
-        g.item(next.isEmpty() ? new ItemStack(VerdureItems.SEED_PELLET.get()) : next, x, y - 2);
+        g.renderItem(next.isEmpty() ? new ItemStack(VerdureItems.SEED_PELLET.get()) : next, x, y - 2);
         String text = infinite ? "∞" : String.valueOf(count);
-        g.text(mc.font, Component.literal(text), x + 18, y + 2, !infinite && count == 0 ? 0xFFFF5050 : 0xFFE8F0D0, true);
+        g.drawString(mc.font, Component.literal(text), x + 18, y + 2, !infinite && count == 0 ? 0xFFFF5050 : 0xFFE8F0D0, true);
     }
 }

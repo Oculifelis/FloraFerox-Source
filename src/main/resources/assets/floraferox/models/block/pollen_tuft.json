@@ -1,0 +1,8 @@
+{
+  "parent": "floraferox:block/cross_emissive",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "cross": "floraferox:block/pollen_tuft",
+    "glow": "floraferox:block/pollen_tuft_emissive"
+  }
+}

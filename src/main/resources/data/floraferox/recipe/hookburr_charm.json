@@ -2,10 +2,18 @@
   "type": "minecraft:crafting_shapeless",
   "category": "equipment",
   "ingredients": [
-    "floraferox:pulse_charm",
-    "floraferox:hookburr",
-    "floraferox:hookburr",
-    "floraferox:hookburr"
+    {
+      "item": "floraferox:pulse_charm"
+    },
+    {
+      "item": "floraferox:hookburr"
+    },
+    {
+      "item": "floraferox:hookburr"
+    },
+    {
+      "item": "floraferox:hookburr"
+    }
   ],
   "result": {
     "count": 1,

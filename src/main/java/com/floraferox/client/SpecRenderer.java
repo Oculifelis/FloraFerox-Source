@@ -10,71 +10,74 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.EyesLayer;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Mob;
 
 /**
  * Generic renderer for every Flora Ferox mob: cutout base texture plus an additive, fullbright glow layer
- * (RenderTypes.eyes) that lights only the luminous parts painted in the {@code _glow} texture. Each of the mob's looks
+ * (RenderType.eyes) that lights only the luminous parts painted in the {@code _glow} texture. Each of the mob's looks
  * (Looks, docs/DESIGN.md section 12) has its own texture and glow, and some their own model.
  */
-public class SpecRenderer<T extends Mob> extends MobRenderer<T, SpecRenderState, SpecModel> {
-    private static final float DEG = (float) Math.PI / 180F;
-    private final Identifier texture;
+public class SpecRenderer<T extends Mob> extends MobRenderer<T, SpecModel<T>> {
+    private final ResourceLocation texture;
     private final RenderType glow;
-    private final SpecModel base;
-    private final Identifier[][] textures;                // [phase - 1][look]: a boss's paint changes with its fight
+    private final SpecModel<T> base;
+    private final ResourceLocation[][] textures;          // [phase - 1][look]: a boss's paint changes with its fight
     private final RenderType[][] glows;
-    private final SpecModel[] models;
+    private final SpecModel<T>[] models;
     private final Map<String, Integer> index = new HashMap<>();
     private final float scale;
     private int minBlockLight;
     private final BiConsumer<T, AnimState> extractor;
+    /** It has a baked death clip, which replaces the vanilla sideways tip-over. */
+    private final boolean ownDeath;
 
     /** own: a look's own model by its key ("mob/look"). */
-    public SpecRenderer(EntityRendererProvider.Context ctx, SpecModel model, String name, float shadow, float scale, BiConsumer<T, AnimState> extractor,
-                        Function<String, SpecModel> own) {
+    @SuppressWarnings("unchecked")
+    public SpecRenderer(EntityRendererProvider.Context ctx, SpecModel<T> model, String name, float shadow, float scale, BiConsumer<T, AnimState> extractor,
+                        Function<String, SpecModel<T>> own) {
         super(ctx, model, shadow * scale);
         this.texture = FloraFerox.id("textures/entity/" + name + ".png");
         this.scale = scale;
         this.extractor = extractor;
-        this.glow = RenderTypes.eyes(FloraFerox.id("textures/entity/" + name + "_glow.png"));
+        VerdureModels.Extra ex = VerdureModels.extra(name);
+        this.ownDeath = ex != null && ex.death() != null;
+        this.glow = RenderType.eyes(FloraFerox.id("textures/entity/" + name + "_glow.png"));
         this.base = model;
         Look[] looks = Looks.of(name);
         int phases = VerdureModels.phases(name);
-        textures = new Identifier[phases][looks.length];
+        textures = new ResourceLocation[phases][looks.length];
         glows = new RenderType[phases][looks.length];
         models = new SpecModel[looks.length];
         for (int i = 0; i < looks.length; i++) {
             String id = looks[i].id();
             index.put(id, i);
             textures[0][i] = i == 0 ? texture : FloraFerox.id("textures/entity/" + name + "/" + id + ".png");
-            glows[0][i] = i == 0 ? glow : RenderTypes.eyes(FloraFerox.id("textures/entity/" + name + "/" + id + "_glow.png"));
+            glows[0][i] = i == 0 ? glow : RenderType.eyes(FloraFerox.id("textures/entity/" + name + "/" + id + "_glow.png"));
             for (int n = 2; n <= phases; n++) {                // <name>_phase<n>.png, <name>/<look>_phase<n>.png
                 String stem = "textures/entity/" + name + (i == 0 ? "" : "/" + id) + "_phase" + n;
                 textures[n - 1][i] = FloraFerox.id(stem + ".png");
-                glows[n - 1][i] = RenderTypes.eyes(FloraFerox.id(stem + "_glow.png"));
+                glows[n - 1][i] = RenderType.eyes(FloraFerox.id(stem + "_glow.png"));
             }
             models[i] = looks[i].model() ? own.apply(name + "/" + id) : model;
         }
         addLayer(new EyesLayer<>(this) {
             @Override
-            public void submit(PoseStack pose, SubmitNodeCollector collector, int light, SpecRenderState state, float yRot, float xRot) {
-                if (state.isInvisible) return;
+            public void render(PoseStack pose, MultiBufferSource buffers, int light, T entity, float limbSwing, float limbAmount,
+                               float partial, float age, float headYaw, float headPitch) {
+                if (entity.isInvisible()) return;
                 // the glow's brightness comes from the animation (a pulse, a fade in death): tint the additive pass
-                int g = Math.round(Math.max(0F, Math.min(1F, state.anim.glow)) * 255F);
+                int g = Math.round(Math.max(0F, Math.min(1F, getParentModel().anim.glow)) * 255F);
                 if (g == 0) return;
-                collector.order(1).submitModel(getParentModel(), state, pose, glowType(state), light, OverlayTexture.NO_OVERLAY,
-                        0xFF000000 | g << 16 | g << 8 | g, null, state.outlineColor, null);
+                getParentModel().renderToBuffer(pose, buffers.getBuffer(glowType(entity)), 15728640, OverlayTexture.NO_OVERLAY,
+                        0xFF000000 | g << 16 | g << 8 | g);
             }
 
             @Override
@@ -82,11 +85,16 @@ public class SpecRenderer<T extends Mob> extends MobRenderer<T, SpecRenderState,
         });
     }
 
-    /** The emissive pass; a creature with several forms picks one per render state. */
-    protected RenderType glowType(SpecRenderState state) { return glows[phase(state)][state.look]; }
+    /** The emissive pass; a creature with several forms picks one per entity. */
+    protected RenderType glowType(T entity) { return glows[phase()][lookOf(entity)]; }
 
-    /** Its paint's phase (0-based) for this render state: the animation's stage (1 when it has none), as far as it has. */
-    private int phase(SpecRenderState state) { return Math.max(0, Math.min(textures.length, state.anim.stage) - 1); }
+    /**
+     * Its paint's phase (0-based) for the entity being drawn: the animation's stage (1 when it has none), as far as it
+     * has. 1.21.1: read from the model's animation state, which setupAnim fills before the texture is asked for.
+     */
+    private int phase() { return Math.max(0, Math.min(textures.length, getModel().anim.stage) - 1); }
+
+    private int lookOf(T entity) { return index.getOrDefault(entity.getData(Looks.LOOK), 0); }
 
     /** Never render darker than this block light (small night flyers must stay readable). */
     public SpecRenderer<T> minBlockLight(int light) {
@@ -104,35 +112,31 @@ public class SpecRenderer<T extends Mob> extends MobRenderer<T, SpecRenderState,
     }
 
     @Override
-    public SpecRenderState createRenderState() { return new SpecRenderState(); }
-
-    @Override
-    public void extractRenderState(T entity, SpecRenderState state, float partial) {
-        super.extractRenderState(entity, state, partial);
-        AnimState a = state.anim;
-        a.reset();
-        a.age = state.ageInTicks;
-        a.limbSwing = state.walkAnimationPos;
-        a.limbAmount = state.walkAnimationSpeed;
-        a.headYaw = state.yRot * DEG;
-        a.headPitch = state.xRot * DEG;
-        extractor.accept(entity, a);
-        state.look = index.getOrDefault(entity.getData(Looks.LOOK), 0);
+    public void render(T entity, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
+        SpecModel<T> m = models[lookOf(entity)];
+        this.model = m;
+        m.extra = a -> {
+            extractor.accept(entity, a);
+            if (entity.hurtTime > 0) a.hurt = Math.min(1F, (10 - entity.hurtTime + partial) / 10F);
+            if (entity.deathTime > 0) a.death = Math.min(1F, (entity.deathTime + partial) / 20F);
+        };
+        try {
+            super.render(entity, yaw, partial, pose, buffers, light);
+        } finally {
+            m.extra = a -> {};
+            this.model = base;
+        }
     }
 
     @Override
-    public void submit(SpecRenderState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
-        this.model = models[state.look];
-        super.submit(state, pose, collector, camera);
-        this.model = base;
-    }
+    public ResourceLocation getTextureLocation(T entity) { return textures[phase()][lookOf(entity)]; }
 
     @Override
-    public Identifier getTextureLocation(SpecRenderState state) { return textures[phase(state)][state.look]; }
+    protected float getFlipDegrees(T entity) { return ownDeath ? 0F : super.getFlipDegrees(entity); }
 
     @Override
-    protected void scale(SpecRenderState state, PoseStack pose) {
-        float s = scale * state.ageScale;                      // a baby grazer at half size
+    protected void scale(T entity, PoseStack pose, float partial) {
+        float s = scale * entity.getAgeScale();               // a baby grazer at half size
         pose.scale(s, s, s);
     }
 }

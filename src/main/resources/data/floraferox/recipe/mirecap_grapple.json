@@ -2,9 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "H": "floraferox:mirecap",
-    "T": "floraferox:mirecap_token",
-    "S": "minecraft:string"
+    "H": {
+      "item": "floraferox:mirecap"
+    },
+    "T": {
+      "item": "floraferox:mirecap_token"
+    },
+    "S": {
+      "item": "minecraft:string"
+    }
   },
   "pattern": [
     "  H",

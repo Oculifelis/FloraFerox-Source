@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "floraferox:heartstring_bow"
+    },
+    {
+      "item": "floraferox:pulseflare"
+    },
+    {
+      "item": "floraferox:pulseflare"
+    },
+    {
+      "item": "floraferox:ember_graft"
+    },
+    {
+      "tag": "floraferox:trophies/heart"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "item": "floraferox:scorchstring_bow"
+  }
+}

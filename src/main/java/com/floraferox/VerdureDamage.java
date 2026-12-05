@@ -12,8 +12,8 @@ import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
-import net.minecraft.world.entity.animal.golem.IronGolem;
-import net.minecraft.world.entity.animal.golem.SnowGolem;
+import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.animal.SnowGolem;
 
 /**
  * Terraria's damage classes read from a Minecraft damage source (docs/DESIGN.md, section 3): a summon is anything
@@ -82,7 +82,7 @@ public final class VerdureDamage {
     }
 
     public static boolean isSummon(Entity e) {
-        if (e instanceof OwnableEntity o && o.getOwnerReference() != null) return true;
+        if (e instanceof OwnableEntity o && o.getOwnerUUID() != null) return true;
         if (e instanceof IronGolem g && g.isPlayerCreated()) return true;
         return e instanceof SnowGolem;
     }

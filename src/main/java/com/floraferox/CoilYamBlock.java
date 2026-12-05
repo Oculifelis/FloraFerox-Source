@@ -1,6 +1,5 @@
 package com.floraferox;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ItemLike;
@@ -18,17 +17,12 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Coil Snail breeds on it and drops it (docs/DESIGN.md, section 16). Its drops are in its loot table.
  */
 public class CoilYamBlock extends CropBlock {
-    public static final MapCodec<CoilYamBlock> CODEC = simpleCodec(CoilYamBlock::new);
     public static final IntegerProperty AGE = BlockStateProperties.AGE_3;
-    private static final VoxelShape[] SHAPES = Block.boxes(3, age -> Block.column(16.0, 0.0, 2 + age * 3));
+    private static final VoxelShape[] SHAPES = {
+            Block.box(0, 0, 0, 16, 2, 16), Block.box(0, 0, 0, 16, 5, 16), Block.box(0, 0, 0, 16, 8, 16), Block.box(0, 0, 0, 16, 11, 16)};
 
     public CoilYamBlock(Properties properties) {
         super(properties);
-    }
-
-    @Override
-    public MapCodec<? extends CropBlock> codec() {
-        return CODEC;
     }
 
     @Override
@@ -52,7 +46,7 @@ public class CoilYamBlock extends CropBlock {
     }
 
     @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPES[getAge(state)];
     }
 }

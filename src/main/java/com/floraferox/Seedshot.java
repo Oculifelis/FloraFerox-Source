@@ -16,12 +16,12 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
+import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -54,7 +54,8 @@ public class Seedshot extends ThrowableItemProjectile {
     }
 
     public Seedshot(Level level, LivingEntity owner, Item sprite, DamageClass cls, float damage, int tier, int life, double gravity) {
-        super(VerdureEntities.SHOT.get(), owner, level, new ItemStack(sprite));
+        super(VerdureEntities.SHOT.get(), owner, level);
+        setItem(new ItemStack(sprite));
         this.cls = cls;
         this.damage = damage;
         this.life = life;
@@ -101,18 +102,17 @@ public class Seedshot extends ThrowableItemProjectile {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(MODE, (byte) PLAIN);
-        builder.define(TIER, (byte) 1);
-        builder.define(GRAVITY, 0F);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(MODE, (byte) PLAIN);
+        this.entityData.define(TIER, (byte) 1);
+        this.entityData.define(GRAVITY, 0F);
     }
 
     public int tier() {
         return entityData.get(TIER);
     }
 
-    @Override
     public ItemStack getWeaponItem() {
         return weapon;
     }
@@ -121,7 +121,7 @@ public class Seedshot extends ThrowableItemProjectile {
     public boolean ally(Entity e) {
         Entity owner = getOwner();
         if (owner == null || e == owner || !(e instanceof LivingEntity)) return false;
-        return e.isAlliedTo(owner) || (e instanceof OwnableEntity o && o.getOwner() == owner) || e.getType().builtInRegistryHolder().is(GunEnchants.HEAL_TARGETS);
+        return e.isAlliedTo(owner) || (e instanceof OwnableEntity o && o.getOwner() == owner) || e.getType().is(GunEnchants.HEAL_TARGETS);
     }
 
     @Override
@@ -135,7 +135,7 @@ public class Seedshot extends ThrowableItemProjectile {
     }
 
     @Override
-    protected double getDefaultGravity() {
+    protected float getGravity() {
         return entityData.get(GRAVITY);
     }
 
@@ -198,21 +198,21 @@ public class Seedshot extends ThrowableItemProjectile {
             return;
         }
         DamageSource src = source(sl, getOwner());
-        float dmg = weapon.isEmpty() ? damage : EnchantmentHelper.modifyDamage(sl, weapon, target, src, damage);
+        float dmg = weapon.isEmpty() ? damage : GunEnchants.damage(weapon, target, damage);
         // 1.20 fix: a gun fires faster than the 10-tick hurt window (Rime Repeater 8 ticks, Quickdraw less), so every
         // other shot hit for nothing; a gun shot ignores the window, as each shot already waits on the gun's cooldown.
         if (weapon.getItem() instanceof VerdureWeapons.BloomGun) target.invulnerableTime = 0;
-        if (target.hurtServer(sl, src, dmg)) {
+        if (target.hurt(src, dmg)) {
             strain(target, tier());
-            if (clinging) target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, VerdureRules.CHARM_SLOW_TICKS, 0), getOwner() instanceof LivingEntity o ? o : null);
+            if (clinging) target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, VerdureRules.CHARM_SLOW_TICKS, 0), getOwner() instanceof LivingEntity o ? o : null);
         }
     }
 
     /** The strain's mark: burning (second tier) or frozen (third). */
     public static void strain(LivingEntity target, int tier) {
-        if (tier == 2) target.igniteForSeconds(4);
+        if (tier == 2) target.setSecondsOnFire(4);
         if (tier == 3) {
-            target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1));
+            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
             target.setTicksFrozen(Math.min(target.getTicksRequiredToFreeze() + 60, target.getTicksFrozen() + 100));
         }
     }
@@ -248,24 +248,24 @@ public class Seedshot extends ThrowableItemProjectile {
         for (int i = 0; i < 24; i++) {
             double a = i * Math.PI * 2 / 24;
             double x = getX() + Math.cos(a) * r * 0.8, z = getZ() + Math.sin(a) * r * 0.8;
-            if (tier == 1) sl.sendParticles(new DustParticleOptions(0xFF5AB4, 1.6F), x, getY(), z, 2, 0.1, 0.1, 0.1, 0.0);
+            if (tier == 1) sl.sendParticles(new DustParticleOptions(Port120.dust(0xFF5AB4), 1.6F), x, getY(), z, 2, 0.1, 0.1, 0.1, 0.0);
             else if (tier == 2) sl.sendParticles(ParticleTypes.FLAME, x, getY(), z, 2, 0.05, 0.1, 0.05, 0.01);
             else sl.sendParticles(ParticleTypes.SNOWFLAKE, x, getY(), z, 2, 0.1, 0.1, 0.1, 0.02);
         }
         if (tier == 1) sl.sendParticles(ParticleTypes.CHERRY_LEAVES, getX(), getY(), getZ(), 20, r * 0.4, 0.3, r * 0.4, 0.0);
         for (LivingEntity m : sl.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(r), m -> m.isAlive() && m != owner && m != hit
                 && !(owner != null && m.isAlliedTo(owner)) && m.distanceToSqr(this) <= r * r)) {
-            if (tier == 1) m.hurtServer(sl, source(sl, owner), damage * 0.5F);
-            else if (tier == 2) m.igniteForSeconds(4);
+            if (tier == 1) m.hurt(source(sl, owner), damage * 0.5F);
+            else if (tier == 2) m.setSecondsOnFire(4);
             else {
-                m.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 80, 1), owner instanceof LivingEntity o ? o : null);
+                m.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 1), owner instanceof LivingEntity o ? o : null);
                 m.setTicksFrozen(Math.min(m.getTicksRequiredToFreeze() + 60, m.getTicksFrozen() + 120));
             }
         }
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput input) {
+    public void readAdditionalSaveData(CompoundTag input) {
         super.readAdditionalSaveData(input);
         life = 0;                                             // a shot from a saved world just fades
     }

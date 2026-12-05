@@ -8,7 +8,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 /** The optional Boss Checklist data (tools/compat/boss_checklist.py): it parses, and every id in it is ours and real. */
 final class CompatTests {
@@ -30,14 +30,14 @@ final class CompatTests {
         int n = 0;
         for (JsonElement e : json(h, "/assets/boss_checklist/bosses.json").getAsJsonArray()) {
             JsonObject b = e.getAsJsonObject();
-            Identifier id = Identifier.parse(b.get("id").getAsString());
+            ResourceLocation id = new ResourceLocation(b.get("id").getAsString());
             h.assertTrue(BuiltInRegistries.ENTITY_TYPE.containsKey(id), id + " is a registered mob");
             String key = id.getNamespace() + "_" + id.getPath();
             for (String part : new String[] { "boss", "summon", "info" })
                 h.assertTrue(lang.has("boss_checklist." + part + "." + key), id + " has its " + part + " text");
             for (JsonElement d : b.getAsJsonArray("drops")) {
                 String item = d.getAsString().split("#")[0];
-                h.assertTrue(BuiltInRegistries.ITEM.containsKey(Identifier.parse(item)), id + " drop " + item + " is a real item");
+                h.assertTrue(BuiltInRegistries.ITEM.containsKey(new ResourceLocation(item)), id + " drop " + item + " is a real item");
             }
             n++;
         }
@@ -45,7 +45,7 @@ final class CompatTests {
         int ids = json(h, "/data/boss_checklist/server_bosses_ids.json").getAsJsonArray().size();
         h.assertTrue(ids == 4, "four server ids, not " + ids);
         // With Boss Checklist in the run (-PextraModsDir=...), its server side must have read our four ids.
-        if (net.neoforged.fml.ModList.get().isLoaded("boss_checklist")) {
+        if (net.minecraftforge.fml.ModList.get().isLoaded("boss_checklist")) {
             try {
                 java.lang.reflect.Method isBoss = Class.forName("com.yori3o.boss_checklist.common.server.data.ServerBossIdsLoader")
                         .getMethod("isBoss", String.class);

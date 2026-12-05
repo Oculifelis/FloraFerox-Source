@@ -13,13 +13,13 @@ import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
-import mezz.jei.api.recipe.types.IRecipeType;
+import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -30,7 +30,7 @@ import net.minecraft.world.item.Items;
  * <ul>
  * <li>The Grafting Bench's splices ({@link Splicing}): wheat seeds and a herb's flowers, a herb's seeds and an Ember or
  * Rime Graft; the bench is their station.</li>
- * <li>The brews need nothing here: they are NeoForge brewing mixes (VerdurePotions), which JEI's brewing page already
+ * <li>The brews need nothing here: they are Forge brewing recipes (VerdurePotions), which JEI's brewing page already
  * shows; each herb gets an info line pointing there.</li>
  * <li>JEI has no villager trades, so the Weedwarden's job is told on the bench's info page; the Thorn Hopper Den gets one
  * too.</li>
@@ -43,10 +43,10 @@ public final class VerdureJeiPlugin implements IModPlugin {
     public record Splice(List<ItemStack> first, List<ItemStack> second, ItemStack result) { }
 
     private static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
-    public static final IRecipeType<Splice> SPLICING = IRecipeType.create(FloraFerox.id("splicing"), Splice.class);
+    public static final RecipeType<Splice> SPLICING = RecipeType.create(FloraFerox.MODID, "splicing", Splice.class);
 
     @Override
-    public Identifier getPluginUid() {
+    public ResourceLocation getPluginUid() {
         return FloraFerox.id("jei");
     }
 
@@ -57,7 +57,7 @@ public final class VerdureJeiPlugin implements IModPlugin {
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
-        registration.addCraftingStation(SPLICING, VerdureItems.GRAFTING_BENCH.get());
+        registration.addRecipeCatalysts(SPLICING, VerdureItems.GRAFTING_BENCH.get());
     }
 
     @Override

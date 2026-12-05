@@ -30,8 +30,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CaveVines;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -50,8 +49,8 @@ public class CarrionBloom extends WildBoss {
     public enum Moves { IDLE, DRAG, PUFF, SPIT, BITE, STARVED, BEAM_TELL, BEAM, OPEN, SPIKES, PODS }
 
     private static final EntityDataAccessor<Integer> PHASE = SynchedEntityData.defineId(CarrionBloom.class, EntityDataSerializers.INT);
-    private static final DustParticleOptions MAGENTA = new DustParticleOptions(0xC2358F, 1.4F), VINE = new DustParticleOptions(0x7FCF4A, 1.0F),
-            WHITE = new DustParticleOptions(0xFFF4E8, 1.6F);
+    private static final DustParticleOptions MAGENTA = new DustParticleOptions(Port120.dust(0xC2358F), 1.4F), VINE = new DustParticleOptions(Port120.dust(0x7FCF4A), 1.0F),
+            WHITE = new DustParticleOptions(Port120.dust(0xFFF4E8), 1.6F);
     /** Its last phase's reach: root spikes under prey this far off, the tell before they burst, how many petals a volley. */
     private static final int SPIKE_RANGE = 14, SPIKE_TELL = 20, VOLLEY = 5;
 
@@ -75,9 +74,9 @@ public class CarrionBloom extends WildBoss {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder b) {
-        super.defineSynchedData(b);
-        b.define(PHASE, 0);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(PHASE, 0);
     }
 
     @Override
@@ -183,7 +182,8 @@ public class CarrionBloom extends WildBoss {
                         Vec3 in = position().subtract(e.position());
                         if (in.lengthSqr() < 1.0E-4) continue;
                         hit(level, e, Attack.MAIN, DRAG_SHARE);
-                        e.push(in.normalize().scale(PULL_SPEED).add(0, 0.2, 0));
+                        Vec3 pull = in.normalize().scale(PULL_SPEED).add(0, 0.2, 0);
+                        e.push(pull.x, pull.y, pull.z);
                         e.hurtMarked = true;
                     }
                     dragged.clear();
@@ -451,27 +451,27 @@ public class CarrionBloom extends WildBoss {
     protected boolean helper(WildMob w) { return w.profile == Wild.BLIGHTCAP; }
 
     @Override
-    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+    public boolean hurt(DamageSource source, float amount) {
         if (move == Moves.STARVED || move == Moves.OPEN) amount *= 2;                  // its heart open: double
-        return super.hurtServer(level, source, amount);
+        return super.hurt(source, amount);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput out) {
+    public void addAdditionalSaveData(CompoundTag out) {
         super.addAdditionalSaveData(out);
         phase.save(out, "phase");
         out.putBoolean("Blightcaps", blightcaps);
         out.putBoolean("LastCaps", lastCaps);
-        out.store("Vines", BlockPos.CODEC.listOf(), vines);
+        Port120.putPositions(out, "Vines", vines);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput in) {
+    public void readAdditionalSaveData(CompoundTag in) {
         super.readAdditionalSaveData(in);
         phase.load(in, "phase");
-        blightcaps = in.getBooleanOr("Blightcaps", false);
-        lastCaps = in.getBooleanOr("LastCaps", false);
+        blightcaps = NbtOr.boolOr(in, "Blightcaps", false);
+        lastCaps = NbtOr.boolOr(in, "LastCaps", false);
         vines.clear();
-        vines.addAll(in.read("Vines", BlockPos.CODEC.listOf()).orElse(List.of()));
+        vines.addAll(Port120.positions(in, "Vines"));
     }
 }

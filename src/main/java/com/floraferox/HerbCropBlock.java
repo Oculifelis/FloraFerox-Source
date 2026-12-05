@@ -1,6 +1,5 @@
 package com.floraferox;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -22,18 +21,14 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public class HerbCropBlock extends CropBlock {
     public static final IntegerProperty AGE = BlockStateProperties.AGE_3;
-    private static final VoxelShape[] SHAPES = Block.boxes(3, age -> Block.column(16.0, 0.0, 3 + age * 3));
+    private static final VoxelShape[] SHAPES = {Block.box(0, 0, 0, 16, 3, 16), Block.box(0, 0, 0, 16, 6, 16),
+            Block.box(0, 0, 0, 16, 9, 16), Block.box(0, 0, 0, 16, 12, 16)};
 
     public final Herb herb;
 
     public HerbCropBlock(Herb herb, BlockBehaviour.Properties properties) {
         super(properties);
         this.herb = herb;
-    }
-
-    @Override
-    public MapCodec<? extends CropBlock> codec() {
-        return simpleCodec(p -> new HerbCropBlock(herb, p));
     }
 
     @Override
@@ -53,7 +48,7 @@ public class HerbCropBlock extends CropBlock {
 
     /** The later strains grow slower: a third of ticks skipped per tier past the first. */
     @Override
-    protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (random.nextInt(herb.tier + 1) == 0) super.randomTick(state, level, pos, random);
     }
 
@@ -78,7 +73,7 @@ public class HerbCropBlock extends CropBlock {
     }
 
     @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPES[getAge(state)];
     }
 }

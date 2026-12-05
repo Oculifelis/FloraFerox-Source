@@ -1,7 +1,6 @@
 package com.floraferox;
 
 import com.floraferox.VerdureRules.Wild;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -10,7 +9,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -32,17 +31,11 @@ import net.minecraft.world.phys.AABB;
  * out of it (docs/DESIGN.md section 15.1); then it is spent for HOME_REST.
  */
 public class HopperDenBlock extends Block {
-    public static final MapCodec<HopperDenBlock> CODEC = simpleCodec(HopperDenBlock::new);
     public static final BooleanProperty SPENT = BooleanProperty.create("spent");
 
     public HopperDenBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(SPENT, false));
-    }
-
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
     }
 
     @Override
@@ -53,8 +46,8 @@ public class HopperDenBlock extends Block {
     /** The Royal Nectar's call: by day, from a den not spent, the Matriarch bursts out (null if she couldn't). */
     public static ThornMatriarch wake(ServerLevel level, BlockPos pos) {
         BlockState s = level.getBlockState(pos);
-        if (!(s.getBlock() instanceof HopperDenBlock) || s.getValue(SPENT) || !level.isBrightOutside()) return null;
-        var m = VerdureEntities.wild(Wild.THORN_MATRIARCH).spawn(level, pos.above(), EntitySpawnReason.TRIGGERED);
+        if (!(s.getBlock() instanceof HopperDenBlock) || s.getValue(SPENT) || !level.isDay()) return null;
+        var m = VerdureEntities.wild(Wild.THORN_MATRIARCH).spawn(level, pos.above(), MobSpawnType.TRIGGERED);
         if (!(m instanceof ThornMatriarch boss)) return null;
         rest(level, pos, true);
         boss.wakeAt(level, pos);
@@ -72,7 +65,7 @@ public class HopperDenBlock extends Block {
     }
 
     @Override
-    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (!state.getValue(SPENT)) return;
         boolean alive = !level.getEntitiesOfClass(ThornMatriarch.class, new AABB(pos).inflate(VerdureRules.MATRIARCH_LEASH),
                 b -> b.isAlive() && pos.equals(b.home())).isEmpty();
@@ -81,8 +74,8 @@ public class HopperDenBlock extends Block {
     }
 
     @Override
-    protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        brood(level, pos, random, level.isBrightOutside());
+    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        brood(level, pos, random, level.isDay());
     }
 
     /** One to two hoppers out of the den, by day, while its brood is short; how many came out. */
@@ -94,9 +87,9 @@ public class HopperDenBlock extends Block {
         for (int i = 0, want = 1 + random.nextInt(2); i < 6 && out < want && have + out < VerdureRules.DEN_BROOD; i++) {
             BlockPos at = ground(level, pos.offset(random.nextInt(5) - 2, 1, random.nextInt(5) - 2));
             if (at == null) continue;
-            WildMob hopper = type.spawn(level, at, EntitySpawnReason.SPAWNER);
+            WildMob hopper = type.spawn(level, at, MobSpawnType.SPAWNER);
             if (hopper == null) continue;
-            hopper.setHomeTo(pos, VerdureRules.DEN_HOME);
+            hopper.restrictTo(pos, VerdureRules.DEN_HOME);
             out++;
         }
         return out;

@@ -13,8 +13,8 @@ import net.minecraft.world.damagesource.DamageSources;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 
 /**
  * The mobs' elements (docs/DESIGN.md, section 13): which Fundamentum element each mob's attack is made of, how its look
@@ -86,7 +86,7 @@ public final class VerdureElements {
 
     /** Sets alight, or chills for a rime mob (Seedshot.strain's frost). */
     public static void burn(Entity mob, LivingEntity target, int seconds) {
-        if (!chills(mob)) target.igniteForSeconds(seconds);
+        if (!chills(mob)) target.setSecondsOnFire((int) (seconds));
         else target.setTicksFrozen(Math.min(target.getTicksRequiredToFreeze() + 60, target.getTicksFrozen() + seconds * 25));
     }
 

@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "floraferox:block/pitcher_sprout"
+      },
+      {
+        "model": "floraferox:block/pitcher_sprout_2"
+      },
+      {
+        "model": "floraferox:block/pitcher_sprout_3"
+      }
+    ]
+  }
+}

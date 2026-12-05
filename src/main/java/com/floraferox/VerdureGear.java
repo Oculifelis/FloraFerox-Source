@@ -26,12 +26,12 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
-import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.entity.living.LivingDropsEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.level.BlockEvent;
+import net.minecraftforge.event.TickEvent;
 
 /**
  * The 1.1 gear at work (docs/DESIGN.md, section 7): the class bonuses (the family potions' effects, the charms, the
@@ -64,7 +64,7 @@ public final class VerdureGear {
     }
 
     public static Herb helmet(Item item) {
-        for (Map.Entry<Herb, net.neoforged.neoforge.registries.DeferredItem<Item>> e : VerdureItems.HELMETS.entrySet()) if (e.getValue().get() == item) return e.getKey();
+        for (Map.Entry<Herb, net.minecraftforge.registries.RegistryObject<Item>> e : VerdureItems.HELMETS.entrySet()) if (e.getValue().get() == item) return e.getKey();
         return null;
     }
 
@@ -101,7 +101,7 @@ public final class VerdureGear {
     /** Carried anywhere in the inventory, or (1.10) worn in a Curios charm slot. */
     private static boolean carries(Player player, Item item) {
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) if (player.getInventory().getItem(i).is(item)) return true;
-        return net.neoforged.fml.ModList.get().isLoaded("curios") && CuriosCompat.worn(player, item);
+        return net.minecraftforge.fml.ModList.get().isLoaded("curios") && CuriosCompat.worn(player, item);
     }
 
     /** The player whose bonuses a blow carries: the attacker, or a summon's owner. */
@@ -121,14 +121,18 @@ public final class VerdureGear {
     }
 
     @SubscribeEvent
-    public static void incoming(LivingIncomingDamageEvent e) {
+    public static void fireproof(net.minecraftforge.event.entity.living.LivingAttackEvent e) {
         LivingEntity victim = e.getEntity();
-        DamageSource source = e.getSource();
-        if (source.is(DamageTypeTags.IS_FIRE) && platingTier(victim.getItemBySlot(EquipmentSlot.CHEST).getItem()) >= 2) {
+        if (e.getSource().is(DamageTypeTags.IS_FIRE) && platingTier(victim.getItemBySlot(EquipmentSlot.CHEST).getItem()) >= 2) {
             e.setCanceled(true);                                    // Pyre and Rimebark Plate: fire can't hurt you
             victim.clearFire();
-            return;
         }
+    }
+
+    @SubscribeEvent
+    public static void incoming(LivingHurtEvent e) {
+        LivingEntity victim = e.getEntity();
+        DamageSource source = e.getSource();
         DamageClass cls = VerdureDamage.classify(source);
         if (cls == DamageClass.OTHER) return;
         float mult = 1F;
@@ -146,9 +150,9 @@ public final class VerdureGear {
             if (cls == DamageClass.MAGIC && hasCharm(p, Ferox.SNAP_DRAKE) && p.getRandom().nextFloat() < SNAPJAW_CRIT) mult *= crit(victim);
             if (victim != p) charmPerks(p, victim, cls);
         }
-        if (victim.hasEffect(VerdurePotions.MOONS_SPITE)) {
+        if (victim.hasEffect(VerdurePotions.MOONS_SPITE.get())) {
             mult *= SCORN_MULTIPLIER;                               // the lash's mark (set after its own blow): the next one cuts deeper
-            victim.removeEffect(VerdurePotions.MOONS_SPITE);
+            victim.removeEffect(VerdurePotions.MOONS_SPITE.get());
         }
         if (mult != 1F) e.setAmount(e.getAmount() * mult);
     }
@@ -161,7 +165,7 @@ public final class VerdureGear {
     /** 1.3: the Hookburr and Sundew Charms slow what their class hits; the Lantern Charm drinks from summon hits. */
     static void charmPerks(Player p, LivingEntity victim, DamageClass cls) {
         if ((cls == DamageClass.RANGED && hasCharm(p, Ferox.BURR_CRAWLER)) || (cls == DamageClass.MELEE && hasCharm(p, Ferox.DEW_CRAB))) {
-            victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, CHARM_SLOW_TICKS, 0), p);
+            victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, CHARM_SLOW_TICKS, 0), p);
         }
         if (cls == DamageClass.SUMMON && hasCharm(p, Ferox.LANTERN_LEECH)) p.heal(LANTERN_HEAL);
     }
@@ -183,7 +187,7 @@ public final class VerdureGear {
         return p.level().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(LASH_COMMAND_RANGE), m -> m instanceof OwnableEntity o && o.getOwner() == p);
     }
 
-    static void pets(Player p, net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> effect) {
+    static void pets(Player p, net.minecraft.world.effect.MobEffect effect) {
         for (Mob pet : petsOf(p)) pet.addEffect(new MobEffectInstance(effect, 50, 0, true, true));
     }
 
@@ -193,30 +197,31 @@ public final class VerdureGear {
      * set (pets strengthened).
      */
     @SubscribeEvent
-    public static void tick(PlayerTickEvent.Post e) {
-        Player p = e.getEntity();
+    public static void tick(TickEvent.PlayerTickEvent e) {
+        if (e.phase != TickEvent.Phase.END) return;
+        Player p = e.player;
         if (p.level().isClientSide()) return;
         if (p.tickCount % 5 == 0) cattail(p);
         if (p.tickCount % 20 != 0) return;
-        if (hasCharm(p, Ferox.ORCHID_MANTIS)) pets(p, MobEffects.SPEED);
+        if (hasCharm(p, Ferox.ORCHID_MANTIS)) pets(p, MobEffects.MOVEMENT_SPEED);
         Herb s = set(p);
         swingSpeed(p, s != null && s.tier == 3 && s.kind == Kind.MIRE_GHAST);
         if (s == null || s.tier != 3) return;
         if (s.kind == Kind.MIRE_GHAST) {
-            p.addEffect(new MobEffectInstance(MobEffects.SPEED, 50, 0, true, false, true));
+            p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 50, 0, true, false, true));
         } else if (s.kind == Kind.MOON_TICK) {
-            pets(p, MobEffects.STRENGTH);
+            pets(p, MobEffects.DAMAGE_BOOST);
         }
     }
 
-    static final net.minecraft.resources.Identifier SWING_SPEED = FloraFerox.id("rimebark_melee_swing");
+    static final java.util.UUID SWING_SPEED = java.util.UUID.nameUUIDFromBytes("floraferox:rimebark_melee_swing".getBytes(java.nio.charset.StandardCharsets.UTF_8));   // 1.20.1: modifiers are keyed by UUID
 
     /** The third melee set's quicker swings: attack speed up by as much as its recovery is shortened. */
     static void swingSpeed(Player p, boolean on) {
         net.minecraft.world.entity.ai.attributes.AttributeInstance a = p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED);
-        if (a == null || a.hasModifier(SWING_SPEED) == on) return;
-        if (on) a.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(SWING_SPEED, 1F / SET3_COOLDOWN - 1F,
-                net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        if (a == null || (a.getModifier(SWING_SPEED) != null) == on) return;
+        if (on) a.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(SWING_SPEED, "floraferox:rimebark_melee_swing", 1F / SET3_COOLDOWN - 1F,
+                net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.MULTIPLY_TOTAL));
         else a.removeModifier(SWING_SPEED);
     }
 
@@ -233,12 +238,11 @@ public final class VerdureGear {
     }
 
     @SubscribeEvent
-    public static void iceBroken(BreakBlockEvent e) {
+    public static void iceBroken(net.minecraftforge.event.level.BlockEvent.BreakEvent e) {
         if (!(e.getLevel() instanceof ServerLevel level) || e.getPlayer().isCreative()) return;
         if (!e.getState().is(Blocks.PACKED_ICE) && !e.getState().is(Blocks.BLUE_ICE)) return;
         ItemStack tool = e.getPlayer().getMainHandItem();
-        if (EnchantmentHelper.getItemEnchantmentLevel(level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
-                .getOrThrow(Enchantments.SILK_TOUCH), tool) > 0) return;
+        if (EnchantmentHelper.getItemEnchantmentLevel(Enchantments.SILK_TOUCH, tool) > 0) return;
         if (level.getRandom().nextInt(ICE_GENE_ONE_IN) == 0) Block.popResource(level, e.getPos(), new ItemStack(VerdureItems.RIME_GRAFT.get()));
     }
 }

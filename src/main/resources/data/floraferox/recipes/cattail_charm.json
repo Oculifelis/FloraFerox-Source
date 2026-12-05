@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "floraferox:mire_charm"
+    },
+    {
+      "item": "floraferox:cattail_fluff"
+    },
+    {
+      "item": "floraferox:cattail_fluff"
+    },
+    {
+      "item": "floraferox:cattail_fluff"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "item": "floraferox:cattail_charm"
+  }
+}

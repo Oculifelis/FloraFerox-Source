@@ -6,36 +6,35 @@ import com.floraferox.VerdureRules.Wild;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
-import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
-import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
+import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
+import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
+import net.minecraftforge.registries.RegistryObject;
+import net.minecraftforge.registries.DeferredRegister;
 
 /** Mod-bus wiring: the mobs' attributes and where they may spawn, the spawn eggs' tab, and the mod's own tab. */
-@EventBusSubscriber(modid = FloraFerox.MODID)
+@EventBusSubscriber(modid = FloraFerox.MODID, bus = EventBusSubscriber.Bus.MOD)
 public final class VerdureModEvents {
     private VerdureModEvents() { }
 
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, FloraFerox.MODID);
     /** Everything but the shots' sprites, then the twelve brews. */
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
+    public static final RegistryObject<CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.floraferox"))
             .icon(() -> new ItemStack(VerdureItems.HERBS.get(Herb.DUSKPETAL).get()))
             .displayItems((params, out) -> {
                 VerdureItems.ITEMS.getEntries().forEach(h -> {
                     if (!VerdureItems.SHOTS.containsKey(h.getId().getPath())) out.accept(h.get());
                 });
-                for (Herb h : Herb.values()) out.accept(PotionContents.createItemStack(Items.POTION, VerdurePotions.BREWS.get(h)));
+                for (Herb h : Herb.values()) out.accept(net.minecraft.world.item.alchemy.PotionUtils.setPotion(new ItemStack(Items.POTION), VerdurePotions.BREWS.get(h).get()));
             })
             .build());
 
@@ -54,30 +53,30 @@ public final class VerdureModEvents {
     }
 
     @SubscribeEvent
-    public static void spawnPlacements(RegisterSpawnPlacementsEvent e) {
-        var op = RegisterSpawnPlacementsEvent.Operation.REPLACE;
+    public static void spawnPlacements(SpawnPlacementRegisterEvent e) {
+        var op = SpawnPlacementRegisterEvent.Operation.REPLACE;
         var h = Heightmap.Types.MOTION_BLOCKING_NO_LEAVES;
-        e.register(VerdureEntities.PULSE_GNAT.get(), SpawnPlacementTypes.ON_GROUND, h, PulseGnat::checkSpawn, op);
-        e.register(VerdureEntities.MIRE_GHAST.get(), SpawnPlacementTypes.ON_GROUND, h, MireGhast::checkSpawn, op);
-        e.register(VerdureEntities.DUSK_SPRIG.get(), SpawnPlacementTypes.ON_GROUND, h, DuskSprig::checkSpawn, op);
-        e.register(VerdureEntities.MOON_TICK.get(), SpawnPlacementTypes.ON_GROUND, h, MoonTick::checkSpawn, op);
-        e.register(VerdureEntities.BLOOMSPROUT.get(), SpawnPlacementTypes.ON_GROUND, h, CaveGrazer::checkSpawn, op);
-        e.register(VerdureEntities.GLOWGILL.get(), SpawnPlacementTypes.ON_GROUND, h, CaveGrazer::checkSpawn, op);
-        e.register(VerdureEntities.DRIPLEAF_TOAD.get(), SpawnPlacementTypes.ON_GROUND, h, CaveGrazer::checkSpawn, op);
-        e.register(VerdureEntities.COIL_SNAIL.get(), SpawnPlacementTypes.ON_GROUND, h, CaveGrazer::checkSpawn, op);
+        e.register(VerdureEntities.PULSE_GNAT.get(), SpawnPlacements.Type.ON_GROUND, h, PulseGnat::checkSpawn, op);
+        e.register(VerdureEntities.MIRE_GHAST.get(), SpawnPlacements.Type.ON_GROUND, h, MireGhast::checkSpawn, op);
+        e.register(VerdureEntities.DUSK_SPRIG.get(), SpawnPlacements.Type.ON_GROUND, h, DuskSprig::checkSpawn, op);
+        e.register(VerdureEntities.MOON_TICK.get(), SpawnPlacements.Type.ON_GROUND, h, MoonTick::checkSpawn, op);
+        e.register(VerdureEntities.BLOOMSPROUT.get(), SpawnPlacements.Type.ON_GROUND, h, CaveGrazer::checkSpawn, op);
+        e.register(VerdureEntities.GLOWGILL.get(), SpawnPlacements.Type.ON_GROUND, h, CaveGrazer::checkSpawn, op);
+        e.register(VerdureEntities.DRIPLEAF_TOAD.get(), SpawnPlacements.Type.ON_GROUND, h, CaveGrazer::checkSpawn, op);
+        e.register(VerdureEntities.COIL_SNAIL.get(), SpawnPlacements.Type.ON_GROUND, h, CaveGrazer::checkSpawn, op);
         for (Ferox f : Ferox.values()) ferox(e, VerdureEntities.ferox(f), f);
         for (Wild w : Wild.values()) wild(e, VerdureEntities.wild(w), w);
     }
 
-    private static <T extends FeroxMob> void ferox(RegisterSpawnPlacementsEvent e, EntityType<T> type, Ferox f) {
-        e.register(type, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                (t, level, reason, pos, r) -> FeroxMob.checkSpawn(f, t, level, reason, pos, r), RegisterSpawnPlacementsEvent.Operation.REPLACE);
+    private static <T extends FeroxMob> void ferox(SpawnPlacementRegisterEvent e, EntityType<T> type, Ferox f) {
+        e.register(type, SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (t, level, reason, pos, r) -> FeroxMob.checkSpawn(f, t, level, reason, pos, r), SpawnPlacementRegisterEvent.Operation.REPLACE);
     }
 
     /** The fliers spawn in the air over their ground, the rest on it. */
-    private static <T extends WildMob> void wild(RegisterSpawnPlacementsEvent e, EntityType<T> type, Wild w) {
-        e.register(type, w.move == Move.FLY ? SpawnPlacementTypes.NO_RESTRICTIONS : SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                (t, level, reason, pos, r) -> WildMob.checkSpawn(w, t, level, reason, pos, r), RegisterSpawnPlacementsEvent.Operation.REPLACE);
+    private static <T extends WildMob> void wild(SpawnPlacementRegisterEvent e, EntityType<T> type, Wild w) {
+        e.register(type, w.move == Move.FLY ? SpawnPlacements.Type.NO_RESTRICTIONS : SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (t, level, reason, pos, r) -> WildMob.checkSpawn(w, t, level, reason, pos, r), SpawnPlacementRegisterEvent.Operation.REPLACE);
     }
 
     @SubscribeEvent

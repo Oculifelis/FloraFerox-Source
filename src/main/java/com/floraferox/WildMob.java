@@ -24,7 +24,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -43,8 +43,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -56,7 +55,20 @@ import net.minecraft.world.phys.Vec3;
  * unseen, the minibosses charge, slam, drag and volley, the neutral ones call their kind. 1.15: those ways are one
  * explicit machine (Act), saved and synced.
  */
-public class WildMob extends Monster {
+public class WildMob extends Monster implements Looks.Wearer {
+    /** 1.20.1: the look rides on the mob's synced data (26.1 kept it in an attachment). */
+    private static final net.minecraft.network.syncher.EntityDataAccessor<String> LOOK_DATA =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(WildMob.class, net.minecraft.network.syncher.EntityDataSerializers.STRING);
+
+    @Override
+    public net.minecraft.network.syncher.EntityDataAccessor<String> lookData() { return LOOK_DATA; }
+
+    /** 1.20.1 has no eye height on the type: the 26.1 eye height as a share of the hitbox. */
+    @Override
+    protected float getStandingEyeHeight(net.minecraft.world.entity.Pose pose, net.minecraft.world.entity.EntityDimensions dims) {
+        return VerdureEntities.eye(getType(), dims);
+    }
+
     /** Its blows are of its element (VerdureElements). */
     private VerdureElements.Sources sources;
 
@@ -73,7 +85,7 @@ public class WildMob extends Monster {
      * thing at a time (before, separate flags that a mixed profile could set together, lost on a reload).
      *
      * <pre>
-     * NONE -(hopper's blow lands / narwhal recovers / puff bursts)-> FLEE -(time up)-> NONE
+     * NONE -(hopper's blow lands / puff bursts)-> FLEE -(time up)-> NONE
      * NONE -(far prey, Root Grub)-> BURROW -(under its prey, prey gone, or too long: it erupts)-> NONE
      * NONE -(far prey in sight, Briar King)-> CHARGE -(time up, or a wall)-> NONE
      * NONE -(its leap, Thorn Matriarch)-> LEAP -(off the ground)-> AIRBORNE -(lands: the slam)-> NONE
@@ -152,10 +164,11 @@ public class WildMob extends Monster {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder b) {
-        super.defineSynchedData(b);
-        b.define(ANIM, 0);
-        b.define(ACT, Act.NONE.id);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(LOOK_DATA, "");
+        this.entityData.define(ANIM, 0);
+        this.entityData.define(ACT, Act.NONE.id);
     }
 
     /** What it is busy with; on the client, as synced. */
@@ -189,8 +202,9 @@ public class WildMob extends Monster {
     protected boolean fleeing() { return act() == Act.FLEE; }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput out) {
+    public void addAdditionalSaveData(CompoundTag out) {
         super.addAdditionalSaveData(out);
+        Looks.save(this, out);
         out.putString("Act", act.key);
         out.putInt("ActTicks", actTicks);
         if (act == Act.CHARGE) {
@@ -209,21 +223,22 @@ public class WildMob extends Monster {
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput in) {
+    public void readAdditionalSaveData(CompoundTag in) {
         super.readAdditionalSaveData(in);
-        Act a = Act.of(in.getStringOr("Act", Act.NONE.key));
-        chargeDir = new Vec3(in.getDoubleOr("ChargeX", 0.0), 0.0, in.getDoubleOr("ChargeZ", 0.0));
+        Looks.load(this, in);
+        Act a = Act.of(NbtOr.stringOr(in, "Act", Act.NONE.key));
+        chargeDir = new Vec3(NbtOr.doubleOr(in, "ChargeX", 0.0), 0.0, NbtOr.doubleOr(in, "ChargeZ", 0.0));
         if (a == Act.CHARGE && chargeDir.lengthSqr() < 1.0E-4) a = Act.NONE;            // a charge with no heading: none
-        go(a, a == Act.NONE ? 0 : in.getIntOr("ActTicks", 0));
-        burrowCooldown = in.getIntOr("BurrowCooldown", 0);
-        chargeCooldown = in.getIntOr("ChargeCooldown", 0);
-        pullCooldown = in.getIntOr("PullCooldown", 0);
-        sporeCooldown = in.getIntOr("SporeCooldown", 0);
-        volley = in.getIntOr("Volley", 0);
-        brood = in.getIntOr("Brood", -1);
-        flared = in.getBooleanOr("Flared", false);
-        frost = in.getBooleanOr("Frost", false);
-        lair = in.getLong("Lair").map(BlockPos::of).orElse(null);
+        go(a, a == Act.NONE ? 0 : NbtOr.intOr(in, "ActTicks", 0));
+        burrowCooldown = NbtOr.intOr(in, "BurrowCooldown", 0);
+        chargeCooldown = NbtOr.intOr(in, "ChargeCooldown", 0);
+        pullCooldown = NbtOr.intOr(in, "PullCooldown", 0);
+        sporeCooldown = NbtOr.intOr(in, "SporeCooldown", 0);
+        volley = NbtOr.intOr(in, "Volley", 0);
+        brood = NbtOr.intOr(in, "Brood", -1);
+        flared = NbtOr.boolOr(in, "Flared", false);
+        frost = NbtOr.boolOr(in, "Frost", false);
+        lair = (in.contains("Lair") ? BlockPos.of(in.getLong("Lair")) : null);
     }
 
     /** The brain's state and its ticks, synced for the renderer: state * 1000 + ticks. */
@@ -241,13 +256,13 @@ public class WildMob extends Monster {
         if (profile.move != Move.STILL) goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
         if (profile.is(AMBUSH)) {
-            targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true, (t, l) -> t.distanceTo(this) < AMBUSH_RANGE));
+            targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, t -> t.distanceTo(this) < AMBUSH_RANGE));
         } else if (!profile.is(NEUTRAL)) {
             targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
         }
     }
 
-    /** Whether it fights at all just now (a tamed narwhal never turns on anyone itself). */
+    /** Whether it fights at all just now. */
     protected boolean hunts() { return true; }
 
     /** A boss with a fight of its own (CrimsonBehemoth) runs it here instead of the tell and blow; whether it did. */
@@ -259,8 +274,9 @@ public class WildMob extends Monster {
     }
 
     @Override
-    protected void customServerAiStep(ServerLevel level) {
-        super.customServerAiStep(level);
+    protected void customServerAiStep() {
+        net.minecraft.server.level.ServerLevel level = (net.minecraft.server.level.ServerLevel) level();
+        super.customServerAiStep();
         if (fights(level)) return;
         LivingEntity t = getTarget();
         boolean hunting = hunts() && t != null && t.isAlive();
@@ -278,7 +294,7 @@ public class WildMob extends Monster {
             default -> { }
         }
         if (brain.state() == StrikeBrain.State.STRIKE && !bit && prey && (profile.style == Style.LEAP || profile.style == Style.LUNGE)
-                && d <= profile.hitReach && doHurtTarget(level, t)) {
+                && d <= profile.hitReach && doHurtTarget(t)) {
             bit = true;                                                   // the leap or lunge bites on contact
             strikes++;
             mark(t);
@@ -296,12 +312,12 @@ public class WildMob extends Monster {
         playSound(strikeSound(), 1.0F, 1.0F);
         bit = false;
         if (profile == Wild.PITCHER_SPITTER && t != null && d <= GULP_REACH) {           // too close to spit at: it gulps
-            if (doHurtTarget(level, t)) {
+            if (doHurtTarget(t)) {
                 strikes++;
-                t.addEffect(new MobEffectInstance(MobEffects.NAUSEA, MARK_TICKS + 40, 0), this);
+                t.addEffect(new MobEffectInstance(MobEffects.CONFUSION, MARK_TICKS + 40, 0), this);
                 mark(t);
             }
-            playSound(SoundEvents.GENERIC_EAT.value(), 1.0F, 0.7F);
+            playSound(SoundEvents.GENERIC_EAT, 1.0F, 0.7F);
             return;
         }
         if (profile == Wild.BELL_STALKER) {                                           // its toll rings all round it
@@ -311,7 +327,7 @@ public class WildMob extends Monster {
         }
         switch (profile.style) {
             case MELEE -> {
-                if (t != null && d <= profile.hitReach && hasLineOfSight(t) && doHurtTarget(level, t)) {
+                if (t != null && d <= profile.hitReach && hasLineOfSight(t) && doHurtTarget(t)) {
                     strikes++;
                     mark(t);
                     if (profile == Wild.VOID_JELLY && ++volley % 2 == 0)              // every other sting lifts its prey
@@ -339,7 +355,7 @@ public class WildMob extends Monster {
                 level.sendParticles(burstParticle(), getX(), getY() + getBbHeight() * 0.5, getZ(), 24, profile.hitReach * 0.4, 0.4,
                         profile.hitReach * 0.4, 0.05);
                 if (area(level, profile.hitReach, e -> {
-                    if (profile == Wild.WARPED_STILT) e.addEffect(new MobEffectInstance(MobEffects.NAUSEA, MARK_TICKS + 40, 0), this);
+                    if (profile == Wild.WARPED_STILT) e.addEffect(new MobEffectInstance(MobEffects.CONFUSION, MARK_TICKS + 40, 0), this);
                 })) strikes++;
                 if (profile.is(BLINK)) blink(t);
                 if (profile == Wild.POLLEN_PUFF) flee(PUFF_FLEE_TICKS);                // and drifts off on the wind
@@ -352,7 +368,7 @@ public class WildMob extends Monster {
         boolean any = false;
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(radius),
                 e -> e != this && e.isAlive() && !(e instanceof Enemy) && e.distanceTo(this) <= radius + e.getBbWidth() * 0.5)) {
-            if (doHurtTarget(level, e)) {
+            if (doHurtTarget(e)) {
                 any = true;
                 mark(e);
                 more.accept(e);
@@ -375,9 +391,6 @@ public class WildMob extends Monster {
         switch (profile) {
             case THORN_HOPPER -> {
                 if (recovering && bit) flee(HOP_AWAY_TICKS);                            // hit, then hop away
-            }
-            case RIFT_NARWHAL -> {
-                if (recovering) flee(NARWHAL_WHEEL_TICKS);                              // wheel round and charge again
             }
             case ROOT_GRUB -> burrow(level, t, d);
             // the four bosses fight their own way (CrimsonBehemoth, ThornMatriarch, BriarKing, CarrionBloom)
@@ -479,7 +492,7 @@ public class WildMob extends Monster {
     /** One blow of another of its attacks (the grub's erupt), of that attack's element. */
     private boolean blow(ServerLevel level, LivingEntity t, VerdureElements.Attack attack) {
         boolean[] hit = new boolean[1];
-        as(attack, () -> hit[0] = doHurtTarget(level, t));
+        as(attack, () -> hit[0] = doHurtTarget(t));
         return hit[0];
     }
 
@@ -497,20 +510,16 @@ public class WildMob extends Monster {
     /** What a landed blow does beyond its damage. */
     protected void mark(LivingEntity t) {
         switch (profile.mark) {
-            case SLOW -> t.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, MARK_TICKS, 1), this);
+            case SLOW -> t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, MARK_TICKS, 1), this);
             case POISON -> t.addEffect(new MobEffectInstance(MobEffects.POISON, MARK_TICKS, 0), this);
             case WEAKNESS -> t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, MARK_TICKS + 20, 0), this);
             case BURN -> VerdureElements.burn(this, t, BURN_SECONDS);              // a rime look chills instead
             default -> { }
         }
         switch (profile) {
-            case NYLIUM_LURKER -> t.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, GRIP_TICKS, 3), this);   // held in its jaws
+            case NYLIUM_LURKER -> t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, GRIP_TICKS, 3), this);   // held in its jaws
             case WARTBACK -> {                                                           // tossed on its tusks
                 t.push(0, TOSS_UP, 0);
-                t.hurtMarked = true;
-            }
-            case RIFT_NARWHAL -> {                                                       // gored and flung aside
-                t.knockback(GORE_KNOCKBACK, getX() - t.getX(), getZ() - t.getZ());
                 t.hurtMarked = true;
             }
             default -> { }
@@ -567,14 +576,14 @@ public class WildMob extends Monster {
     }
 
     @Override
-    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+    public boolean hurt(DamageSource source, float amount) {
         if (act == Act.BURROW && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;   // safe under the ground
-        boolean hurt = super.hurtServer(level, source, VerdureDamage.scale(profile.kind, source, amount));
+        boolean hurt = super.hurt(source, VerdureDamage.scale(profile.kind, source, amount));
         if (!hurt || !(source.getEntity() instanceof LivingEntity a) || a == this) return hurt;
         if (profile == Wild.PEARL_POD && isAlive() && random.nextInt(POD_DODGE_ONE_IN) == 0) blink(null);   // it blinks away
         if (profile == Wild.LANTERNPUFF && distanceTo(a) <= FLASH_RANGE) {             // it flashes in its striker's eyes
             a.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, FLASH_TICKS, 0), this);
-            level.sendParticles(ParticleTypes.END_ROD, getX(), getY() + getBbHeight() * 0.5, getZ(), 12, 0.3, 0.3, 0.3, 0.15);
+            ((ServerLevel) level()).sendParticles(ParticleTypes.END_ROD, getX(), getY() + getBbHeight() * 0.5, getZ(), 12, 0.3, 0.3, 0.3, 0.15);
         }
         if (profile.is(NEUTRAL) && hunts()) alert(a);
         return hurt;
@@ -605,14 +614,16 @@ public class WildMob extends Monster {
             case BRIAR_KING, CRIMSON_BEHEMOTH -> SoundEvents.RAVAGER_ROAR;
             case CARRION_BLOOM -> SoundEvents.CAVE_VINES_BREAK;
             case VOID_JELLY -> SoundEvents.CHORUS_FLOWER_GROW;
-            case RIFT_NARWHAL -> SoundEvents.ELDER_GUARDIAN_AMBIENT;
             case WARTBACK, WARPED_WARTBACK -> SoundEvents.HOGLIN_ANGRY;
             case WARPED_STILT, BLIGHTCAP -> SoundEvents.FUNGUS_BREAK;
-            case SOULWICK -> SoundEvents.SOUL_ESCAPE.value();
+            case SOULWICK -> SoundEvents.SOUL_ESCAPE;
             case CINDER_THISTLE, LANTERNPUFF -> SoundEvents.FIRECHARGE_USE;
             case NYLIUM_LURKER -> SoundEvents.NYLIUM_BREAK;
             case SNARLSTUMP -> SoundEvents.WOOD_BREAK;
             case GLISTERLURE -> SoundEvents.AMETHYST_BLOCK_CHIME;
+            case TUBERHORN -> SoundEvents.ROOTED_DIRT_BREAK;
+            case BLOOMBACK -> SoundEvents.AZALEA_LEAVES_BREAK;
+            case SNAREMAW -> SoundEvents.BIG_DRIPLEAF_TILT_DOWN;
         };
     }
 
@@ -643,12 +654,13 @@ public class WildMob extends Monster {
      * Natural spawns (the biome list is data.py's): by day under open sky, in the dark as a monster, or anywhere its
      * biome lists it (the Nether's, the End's, the Carrion Bloom in the lush caves).
      */
-    public static boolean checkSpawn(Wild w, EntityType<? extends WildMob> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos,
+    public static boolean checkSpawn(Wild w, EntityType<? extends WildMob> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos,
                                      RandomSource r) {
-        if (level.getDifficulty() == Difficulty.PEACEFUL && !w.is(TAME)) return false;
-        if (reason == EntitySpawnReason.SPAWNER) return true;
+        if (level.getDifficulty() == Difficulty.PEACEFUL) return false;
+        if (GrottoBeetle.is(w) && reason == MobSpawnType.NATURAL) return false;     // the grotto bosses come only to an offering
+        if (reason == MobSpawnType.SPAWNER) return true;
         return switch (w.when) {
-            case DAY -> level.getLevel().isBrightOutside() && level.canSeeSky(pos) && checkMobSpawnRules(type, level, reason, pos, r);
+            case DAY -> level.getLevel().isDay() && level.canSeeSky(pos) && checkMobSpawnRules(type, level, reason, pos, r);
             case NIGHT -> checkMonsterSpawnRules(type, level, reason, pos, r);
             case ANY -> checkMobSpawnRules(type, level, reason, pos, r);
         };
@@ -656,7 +668,7 @@ public class WildMob extends Monster {
 
     /** Its own check (checkSpawn) decides the light: a monster's darkness test would keep the day ones out. */
     @Override
-    public boolean checkSpawnRules(net.minecraft.world.level.LevelAccessor level, EntitySpawnReason reason) {
+    public boolean checkSpawnRules(net.minecraft.world.level.LevelAccessor level, MobSpawnType reason) {
         return profile.when != VerdureRules.When.NIGHT || super.checkSpawnRules(level, reason);
     }
 
@@ -690,7 +702,7 @@ public class WildMob extends Monster {
             if (mob.onGround() && rest == 0) {
                 double f = Math.min(1.0, d / 3.0) * HOP_SPEED * speedModifier;
                 mob.setDeltaMovement(dx / d * f, HOP_UP, dz / d * f);
-                mob.needsSync = true;
+                mob.hurtMarked = true;
                 rest = HOP_REST + mob.getRandom().nextInt(6);
                 playSound(SoundEvents.SWEET_BERRY_BUSH_PLACE, 0.4F, 1.4F);
             }

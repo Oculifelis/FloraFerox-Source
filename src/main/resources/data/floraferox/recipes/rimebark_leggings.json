@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "floraferox:emberbark_leggings"
+    },
+    {
+      "tag": "floraferox:herbs/tier3"
+    },
+    {
+      "tag": "floraferox:herbs/tier3"
+    },
+    {
+      "tag": "floraferox:herbs/tier3"
+    },
+    {
+      "item": "floraferox:rime_graft"
+    },
+    {
+      "tag": "floraferox:trophies"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "item": "floraferox:rimebark_leggings"
+  }
+}

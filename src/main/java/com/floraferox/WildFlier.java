@@ -66,7 +66,7 @@ public class WildFlier extends WildMob {
 
     @Override
     public void travel(Vec3 input) {
-        if (profile.fliesFreely()) travelFlying(input, 0.04F);
+        if (profile.fliesFreely()) Port120.travelFlying(this, input, 0.04F, 0.04F, 0.04F);
         else super.travel(input);
     }
 
@@ -88,9 +88,10 @@ public class WildFlier extends WildMob {
     }
 
     @Override
-    protected void customServerAiStep(ServerLevel level) {
-        super.customServerAiStep(level);
-        if (!profile.fliesFreely() && getTarget() == null && getNavigation().isDone() && !isVehicle()) {
+    protected void customServerAiStep() {
+        net.minecraft.server.level.ServerLevel level = (net.minecraft.server.level.ServerLevel) level();
+        super.customServerAiStep();
+        if (!profile.fliesFreely() && getTarget() == null && getNavigation().isDone() && !isVehicle()) {     // it bobs a little over the ground where it is
             int ground = level().getHeight(Heightmap.Types.MOTION_BLOCKING, getBlockX(), getBlockZ());
             double dy = ground + WILD_HOVER - getY();
             setDeltaMovement(getDeltaMovement().multiply(0.9, 0.8, 0.9).add(0, Math.max(-0.04, Math.min(0.04, dy * 0.02)), 0));
@@ -98,7 +99,7 @@ public class WildFlier extends WildMob {
     }
 
     @Override
-    public boolean causeFallDamage(double dist, float mult, DamageSource src) { return false; }
+    public boolean causeFallDamage(float dist, float mult, DamageSource src) { return false; }
 
     @Override
     protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) { }

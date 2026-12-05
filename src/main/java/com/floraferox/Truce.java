@@ -6,11 +6,11 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.ModList;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
-import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
+import net.minecraftforge.event.entity.living.LivingEvent;
 
 /**
  * 1.5's Peace Lily Charm (docs/DESIGN.md, section 11): with it on, every Flora Ferox creature is neutral to you. It
@@ -34,7 +34,7 @@ public final class Truce {
         Item charm = VerdureItems.PEACE_LILY_CHARM.get();
         if (e.getMainHandItem().is(charm) || e.getOffhandItem().is(charm)) return true;
         if (ModList.get().isLoaded("curios")) return CuriosCompat.worn(e, charm);
-        return e instanceof Player p && p.getInventory().contains(s -> s.is(charm));
+        return e instanceof Player p && p.getInventory().hasAnyMatching(s -> s.is(charm));
     }
 
     /** Whether the creature leaves this one be: it wears the charm and has not struck the creature lately. */
@@ -44,13 +44,13 @@ public final class Truce {
 
     @SubscribeEvent
     public static void changeTarget(LivingChangeTargetEvent e) {
-        LivingEntity t = e.getNewAboutToBeSetTarget();
-        if (t != null && e.getEntity() instanceof Mob mob && ours(mob) && spares(mob, t)) e.setNewAboutToBeSetTarget(null);
+        LivingEntity t = e.getNewTarget();
+        if (t != null && e.getEntity() instanceof Mob mob && ours(mob) && spares(mob, t)) e.setNewTarget(null);
     }
 
     /** One already after you when you put the charm on (or that you stopped striking) lets you go. */
     @SubscribeEvent
-    public static void tick(EntityTickEvent.Post e) {
+    public static void tick(net.minecraftforge.event.entity.living.LivingEvent.LivingTickEvent e) {
         if (!(e.getEntity() instanceof Mob mob) || mob.level().isClientSide() || mob.tickCount % VerdureRules.TRUCE_CHECK_TICKS != 0) return;
         LivingEntity t = mob.getTarget();
         if (t != null && ours(mob) && spares(mob, t)) mob.setTarget(null);

@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
@@ -19,7 +19,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.animal.pig.Pig;
+import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -30,8 +30,8 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.util.FakePlayer;
-import net.neoforged.neoforge.registries.DeferredItem;
+import net.minecraftforge.common.util.FakePlayer;
+import net.minecraftforge.registries.RegistryObject;
 
 /**
  * 1.2's six (docs/DESIGN.md, section 8): the strike brain's cadence for each, each taking full damage only from its
@@ -66,7 +66,7 @@ public final class FeroxTests {
         DamageSource magic = level.damageSources().magic();
         for (Ferox f : Ferox.values()) {
             FeroxMob m = VerdureGameTests.spawn(h, VerdureEntities.ferox(f), new Vec3(0, 0, 0));
-            m.hurtServer(level, magic, 4F);
+            m.hurt(magic, 4F);
             float want = f.kind.weakness == DamageClass.MAGIC ? 4F : 2F;
             float took = m.getMaxHealth() - m.getHealth();
             h.assertTrue(Math.abs(took - want) < 0.01F, f + " (" + f.kind + ") took " + took + " of 4 magic, not " + want);
@@ -85,7 +85,7 @@ public final class FeroxTests {
             h.assertTrue(m.strikes > 0, "a blow landed");
             h.assertTrue(pig.getHealth() < pig.getMaxHealth(), "the pig is hurt");
             if (f == Ferox.LANTERN_LEECH) h.assertTrue(m.getHealth() > hurt, "the leech drank: " + hurt + " -> " + m.getHealth());
-            if (f == Ferox.BURR_CRAWLER || f == Ferox.DEW_CRAB) h.assertTrue(pig.hasEffect(MobEffects.SLOWNESS), "the pig is held fast");
+            if (f == Ferox.BURR_CRAWLER || f == Ferox.DEW_CRAB) h.assertTrue(pig.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "the pig is held fast");
             m.discard();
             pig.discard();
         });
@@ -109,11 +109,11 @@ public final class FeroxTests {
             Item trophy = VerdureItems.TROPHIES.get(f).get();
             plant.add(trophy);                                 // 1.3 (the burning seeds and grafts need a player's kill)
             int trophies = 0;
-            ResourceKey<LootTable> key = ResourceKey.create(Registries.LOOT_TABLE, FloraFerox.id("entities/" + f.id));
-            LootTable table = level.getServer().reloadableRegistries().getLootTable(key);
+            ResourceLocation key = (FloraFerox.id("entities/" + f.id));
+            LootTable table = level.getServer().getLootData().getLootTable(key);
             h.assertTrue(table != LootTable.EMPTY, f + " has a loot table");
             FeroxMob m = VerdureGameTests.spawn(h, VerdureEntities.ferox(f), Vec3.ZERO);
-            h.assertTrue(m.getLootTable().orElseThrow().equals(key), f + " uses it");
+            h.assertTrue(m.getLootTable().equals(key), f + " uses it");
             int drops = 0;
             for (int i = 0; i < 400; i++) {
                 LootParams p = new LootParams.Builder(level).withParameter(LootContextParams.THIS_ENTITY, m).withParameter(LootContextParams.ORIGIN, m.position())
@@ -141,10 +141,10 @@ public final class FeroxTests {
         };
     }
 
-    private static void needs(GameTestHelper h, RecipeManager recipes, DeferredItem<?> result, ItemStack trophy) {
-        var r = recipes.byKey(ResourceKey.create(Registries.RECIPE, result.getId())).orElse(null);
+    private static void needs(GameTestHelper h, RecipeManager recipes, RegistryObject<?> result, ItemStack trophy) {
+        var r = recipes.byKey(result.getId()).orElse(null);
         h.assertTrue(r != null, "a recipe for " + result.getId());
-        h.assertTrue(r.value().placementInfo().ingredients().stream().anyMatch(i -> i.test(trophy)), result.getId() + " takes " + trophy);
+        h.assertTrue(r.getIngredients().stream().anyMatch(i -> i.test(trophy)), result.getId() + " takes " + trophy);
     }
 
     static void trophiesGateTheStrains(GameTestHelper h) {
@@ -173,8 +173,8 @@ public final class FeroxTests {
 
     private static boolean slowedBy(GameTestHelper h, FakePlayer fp, DamageClass cls, Vec3 at) {
         Pig pig = VerdureGearTests.mob(h, EntityType.PIG, at);
-        pig.hurtServer(h.getLevel(), VerdureDamage.source(h.getLevel(), cls, fp, fp), 1F);
-        return pig.hasEffect(MobEffects.SLOWNESS);
+        pig.hurt(VerdureDamage.source(h.getLevel(), cls, fp, fp), 1F);
+        return pig.hasEffect(MobEffects.MOVEMENT_SLOWDOWN);
     }
 
     static void feroxCharmsWork(GameTestHelper h) {
@@ -245,7 +245,7 @@ public final class FeroxTests {
     }
 
     private static BlockPos middle(GameTestHelper h) {
-        return h.absolutePos(new BlockPos(16, 1, 16));
+        return h.absolutePos(Port120.arena(16, 1, 16));
     }
 
     /**
@@ -253,7 +253,7 @@ public final class FeroxTests {
      * FakePlayer gets no Curios slots, so wearing one is checked in the hidden client instead.
      */
     static void charmsWornInCurios(GameTestHelper h) {
-        TagKey<Item> slot = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("curios", "charm"));
+        TagKey<Item> slot = TagKey.create(Registries.ITEM, new ResourceLocation("curios", "charm"));
         for (var c : VerdureItems.CHARMS.values()) h.assertTrue(c.get().builtInRegistryHolder().is(slot), c.getId() + " goes in a Curios charm slot");
         for (Ferox f : Ferox.values()) h.assertTrue(VerdureItems.FEROX_CHARMS.get(f).get().builtInRegistryHolder().is(slot), f + "'s charm goes in a Curios charm slot");
         h.succeed();

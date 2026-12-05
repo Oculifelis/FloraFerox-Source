@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "floraferox:mirecap_grapple"
+    },
+    {
+      "item": "floraferox:mireflare"
+    },
+    {
+      "item": "floraferox:mireflare"
+    },
+    {
+      "item": "floraferox:ember_graft"
+    },
+    {
+      "tag": "floraferox:trophies/bog"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "item": "floraferox:flare_grapple"
+  }
+}

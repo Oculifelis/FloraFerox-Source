@@ -1,6 +1,28 @@
 {
-  "parent": "minecraft:item/handheld",
+  "loader": "forge:separate_transforms",
   "textures": {
-    "layer0": "floraferox:item/moonflare_whip"
-  }
+    "particle": "floraferox:item/moonflare_whip"
+  },
+  "base": {
+    "parent": "floraferox:item/moonflare_whip_held"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "floraferox:item/moonflare_whip_gui"
+    },
+    "ground": {
+      "parent": "floraferox:item/moonflare_whip_gui"
+    },
+    "fixed": {
+      "parent": "floraferox:item/moonflare_whip_gui"
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "fundamentum:whip_flat_handles": 1
+      },
+      "model": "floraferox:item/moonflare_whip_grip_split"
+    }
+  ]
 }

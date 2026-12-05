@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "H": {
+      "tag": "floraferox:herbs/tier1"
+    },
+    "T": {
+      "tag": "floraferox:tokens"
+    }
+  },
+  "pattern": [
+    "H H",
+    "HTH",
+    "HHH"
+  ],
+  "result": {
+    "count": 1,
+    "item": "floraferox:leafguard_plate"
+  }
+}

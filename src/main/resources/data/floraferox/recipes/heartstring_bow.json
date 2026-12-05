@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "H": {
+      "item": "floraferox:pulseroot"
+    },
+    "S": {
+      "item": "minecraft:string"
+    },
+    "T": {
+      "item": "floraferox:pulseroot_token"
+    }
+  },
+  "pattern": [
+    " HS",
+    "T S",
+    " HS"
+  ],
+  "result": {
+    "count": 1,
+    "item": "floraferox:heartstring_bow"
+  }
+}

@@ -1,19 +1,19 @@
 package com.floraferox;
 
 import com.floraferox.VerdureLooks.Look;
-import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.resources.Identifier;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
@@ -22,17 +22,12 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.MoonPhase;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.attribute.EnvironmentAttributes;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.attachment.AttachmentType;
-import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import net.neoforged.neoforge.event.tick.EntityTickEvent;
-import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.entity.living.LivingEvent;
 
 /**
  * Every mob's looks (docs/DESIGN.md, section 12; the table is VerdureLooks, made from tools/gen/verdure/looks.py). The
@@ -45,10 +40,27 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 public final class Looks {
     private Looks() { }
 
-    public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, FloraFerox.MODID);
-    /** The look's id; "" until it is rolled. */
-    public static final Supplier<AttachmentType<String>> LOOK = ATTACHMENTS.register("look", () -> AttachmentType.builder(() -> "")
-            .serialize(Codec.STRING.fieldOf("look"), s -> !s.isEmpty()).sync(ByteBufCodecs.STRING_UTF8).copyOnDeath().build());
+    /**
+     * 1.20.1: a mob that wears a look keeps its id ("" until it is rolled) in its own synced data, saved as "look" (26.1
+     * kept it in a synced attachment of the same name). Every Flora Ferox mob's root class is one.
+     */
+    public interface Wearer {
+        EntityDataAccessor<String> lookData();
+    }
+
+    /** The look's id; "" until it is rolled (or for anything that wears none). */
+    public static String id(Entity e) {
+        return e instanceof Wearer w ? e.getEntityData().get(w.lookData()) : "";
+    }
+
+    public static void save(Entity e, CompoundTag out) {
+        String id = id(e);
+        if (!id.isEmpty()) out.putString("look", id);
+    }
+
+    public static void load(Entity e, CompoundTag in) {
+        if (in.contains("look", Tag.TAG_STRING)) set(e, in.getString("look"));
+    }
 
     /** Rare rolls: about 1.5% (rule 2: "rares at about 1-2%"). */
     public static final float RARE = 0.015F;
@@ -68,7 +80,7 @@ public final class Looks {
 
     /** A Flora Ferox entity's id ("pulse_gnat"), or null for anyone else's. */
     public static String mob(Entity e) {
-        Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType());
+        ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType());
         return FloraFerox.MODID.equals(id.getNamespace()) ? id.getPath() : null;
     }
 
@@ -76,13 +88,13 @@ public final class Looks {
     public static Look look(Entity e) {
         String mob = mob(e);
         if (mob == null) return of("")[0];
-        String id = e.getData(LOOK);
+        String id = id(e);
         for (Look l : of(mob)) if (l.id().equals(id)) return l;
         return of(mob)[0];
     }
 
     public static void set(Entity e, String id) {
-        e.setData(LOOK, id);
+        if (e instanceof Wearer w) e.getEntityData().set(w.lookData(), id);
     }
 
     /** The look of this kind (ember, rime), if the mob has one. */
@@ -93,7 +105,7 @@ public final class Looks {
 
     @SubscribeEvent
     public static void join(EntityJoinLevelEvent e) {
-        if (e.getLevel().isClientSide() || !(e.getEntity() instanceof Mob mob) || !mob.getData(LOOK).isEmpty()) return;
+        if (e.getLevel().isClientSide() || !(e.getEntity() instanceof Mob mob) || !id(mob).isEmpty()) return;
         String key = mob(mob);
         if (key == null) return;
         set(mob, roll(key, mob.level(), mob.blockPosition(), mob.getRandom()));
@@ -163,9 +175,9 @@ public final class Looks {
     }
 
     private static boolean moon(Look l, Level level, BlockPos pos) {
-        MoonPhase phase = level.environmentAttributes().getValue(EnvironmentAttributes.MOON_PHASE, pos);
+        int phase = level.getMoonPhase();                    // 1.20.1: 0 is the full moon, 4 the new moon
         for (String b : l.biomes()) {
-            if (b.equals("full") && phase == MoonPhase.FULL_MOON || b.equals("new") && phase == MoonPhase.NEW_MOON) return true;
+            if (b.equals("full") && phase == 0 || b.equals("new") && phase == 4) return true;
         }
         return false;
     }
@@ -174,10 +186,15 @@ public final class Looks {
         return in(l, level.getBiome(pos));
     }
 
+    /** 1.20.1: the common c: biome tags are Forge's forge: ones here (c:is_snowy is forge:is_snowy). */
+    private static ResourceLocation tag(String id) {
+        return new ResourceLocation(id.startsWith("c:") ? "forge:" + id.substring(2) : id);
+    }
+
     private static boolean in(Look l, Holder<Biome> here) {
         for (String b : l.biomes()) {
-            if (b.startsWith("#") ? here.is(TagKey.create(Registries.BIOME, Identifier.parse(b.substring(1))))
-                    : here.is(Identifier.parse(b))) return true;
+            if (b.startsWith("#") ? here.is(TagKey.create(Registries.BIOME, tag(b.substring(1))))
+                    : here.is(new ResourceLocation(b))) return true;
         }
         return false;
     }
@@ -188,7 +205,7 @@ public final class Looks {
         String mob = mob(e.getTarget());
         if (mob == null) return;
         Look now = look(e.getTarget());
-        Look next = given(mob, e.getItemStack(), now, e.getTarget().getRandom());
+        Look next = given(mob, e.getItemStack(), now, e.getTarget().level().getRandom());
         if (next == null) return;
         e.setCanceled(true);
         e.setCancellationResult(InteractionResult.SUCCESS);
@@ -210,10 +227,10 @@ public final class Looks {
 
     /** Gold looks glint now and then (rule 2). */
     @SubscribeEvent
-    public static void sparkle(EntityTickEvent.Post e) {
+    public static void sparkle(LivingEvent.LivingTickEvent e) {
         Entity t = e.getEntity();
         if (!t.level().isClientSide() || t.tickCount % 8 != 0 || t.isInvisible() || mob(t) == null || !look(t).sparkle()) return;
-        RandomSource r = t.getRandom();
+        RandomSource r = t.level().getRandom();
         t.level().addParticle(ParticleTypes.WAX_ON, t.getRandomX(0.6), t.getRandomY(), t.getRandomZ(0.6), 0.0, r.nextFloat() * 0.02, 0.0);
     }
 }

@@ -10,7 +10,7 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -21,7 +21,7 @@ import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -33,8 +33,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -45,7 +44,7 @@ import net.minecraft.world.phys.Vec3;
  * spawn egg) has no home and fights with no arena.
  */
 public abstract class WildBoss extends WildMob {
-    private static final Identifier PARTY = FloraFerox.id("boss_party");
+    private static final java.util.UUID PARTY = Port120.uuid("boss_party");
 
     protected final ServerBossEvent bar;
     private final int ringRadius, leash;
@@ -62,7 +61,7 @@ public abstract class WildBoss extends WildMob {
         this.ringRadius = ringRadius;
         this.leash = leash;
         this.trophyTag = trophyTag(w);
-        bar = new ServerBossEvent(Mth.createInsecureUUID(random), getDisplayName(), color, BossEvent.BossBarOverlay.NOTCHED_10);
+        bar = new ServerBossEvent(getDisplayName(), color, BossEvent.BossBarOverlay.NOTCHED_10);
         xpReward = xp;
     }
 
@@ -106,7 +105,7 @@ public abstract class WildBoss extends WildMob {
     /** Wakes at its home: the ring rises round it and it keeps to it. */
     public void wakeAt(ServerLevel level, BlockPos at) {
         home = at.immutable();
-        setHomeTo(home, ringRadius - 2);
+        restrictTo(home, ringRadius - 2);
         raise(level);
     }
 
@@ -197,7 +196,7 @@ public abstract class WildBoss extends WildMob {
         if (health == null) return;
         health.removeModifier(PARTY);
         if (players > 1)
-            health.addPermanentModifier(new AttributeModifier(PARTY, EXTRA_PLAYER_HEALTH * (players - 1), AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+            health.addPermanentModifier(new AttributeModifier(PARTY, "floraferox:boss_party", EXTRA_PLAYER_HEALTH * (players - 1), AttributeModifier.Operation.MULTIPLY_BASE));
         setHealth(getMaxHealth());
     }
 
@@ -215,7 +214,7 @@ public abstract class WildBoss extends WildMob {
     protected void call(ServerLevel level, Wild w, int n, double spread) {
         for (int i = 0; i < n; i++) {
             Vec3 at = position().add((random.nextDouble() - 0.5) * spread, 0, (random.nextDouble() - 0.5) * spread);
-            WildMob m = VerdureEntities.wild(w).spawn(level, BlockPos.containing(ground(level, at)), EntitySpawnReason.MOB_SUMMONED);
+            WildMob m = VerdureEntities.wild(w).spawn(level, BlockPos.containing(ground(level, at)), MobSpawnType.MOB_SUMMONED);
             if (m != null && getTarget() != null) m.setTarget(getTarget());
         }
     }
@@ -223,7 +222,7 @@ public abstract class WildBoss extends WildMob {
     /** One blow of attack, a share of its attack damage. */
     protected boolean hit(ServerLevel level, LivingEntity e, Attack attack, double share) {
         boolean[] hurt = new boolean[1];
-        as(attack, () -> hurt[0] = e.hurtServer(level, damageSources().mobAttack(this), (float) (getAttributeValue(Attributes.ATTACK_DAMAGE) * share)));
+        as(attack, () -> hurt[0] = e.hurt(damageSources().mobAttack(this), (float) (getAttributeValue(Attributes.ATTACK_DAMAGE) * share)));
         if (hurt[0]) strikes++;
         return hurt[0];
     }
@@ -292,9 +291,9 @@ public abstract class WildBoss extends WildMob {
     // ---- vanilla hooks ----
 
     @Override
-    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+    public boolean hurt(DamageSource source, float amount) {
         if (immune() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
-        return super.hurtServer(level, source, amount);
+        return super.hurt(source, amount);
     }
 
     @Override
@@ -353,29 +352,29 @@ public abstract class WildBoss extends WildMob {
 
     /** Never a natural spawn: it is only summoned. */
     @Override
-    public boolean checkSpawnRules(net.minecraft.world.level.LevelAccessor level, EntitySpawnReason reason) {
-        return reason != EntitySpawnReason.NATURAL && reason != EntitySpawnReason.CHUNK_GENERATION && super.checkSpawnRules(level, reason);
+    public boolean checkSpawnRules(net.minecraft.world.level.LevelAccessor level, MobSpawnType reason) {
+        return reason != MobSpawnType.NATURAL && reason != MobSpawnType.CHUNK_GENERATION && super.checkSpawnRules(level, reason);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput out) {
+    public void addAdditionalSaveData(CompoundTag out) {
         super.addAdditionalSaveData(out);
         out.putInt("Roared", roared);
         out.putInt("Alone", alone);
         if (home != null) {
             out.putLong("Home", home.asLong());
-            out.store("Ring", BlockPos.CODEC.listOf(), ring);
+            Port120.putPositions(out, "Ring", ring);
         }
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput in) {
+    public void readAdditionalSaveData(CompoundTag in) {
         super.readAdditionalSaveData(in);
-        roared = in.getIntOr("Roared", 0);
-        alone = in.getIntOr("Alone", 0);
-        home = in.getLong("Home").map(BlockPos::of).orElse(null);
-        ring = new ArrayList<>(in.read("Ring", BlockPos.CODEC.listOf()).orElse(List.of()));
-        if (home != null) setHomeTo(home, ringRadius - 2);
+        roared = NbtOr.intOr(in, "Roared", 0);
+        alone = NbtOr.intOr(in, "Alone", 0);
+        home = (in.contains("Home") ? BlockPos.of(in.getLong("Home")) : null);
+        ring = new ArrayList<>(Port120.positions(in, "Ring"));
+        if (home != null) restrictTo(home, ringRadius - 2);
         if (hasCustomName()) bar.setName(getDisplayName());
     }
 

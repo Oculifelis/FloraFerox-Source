@@ -1,21 +1,21 @@
 package com.floraferox;
 
-import io.netty.buffer.ByteBuf;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.network.NetworkDirection;
+import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.PacketDistributor;
+import net.minecraftforge.network.simple.SimpleChannel;
 
 /**
  * 1.10, the seed guns' trigger, as Quiverfall's guns: left click fires. The client reports the attack button going down
@@ -29,39 +29,56 @@ public final class GunTrigger {
     private GunTrigger() { }
 
     /** The trigger went down or came back up. */
-    public record Payload(boolean down) implements CustomPacketPayload {
-        public static final Type<Payload> TYPE = new Type<>(FloraFerox.id("gun_trigger"));
-        public static final StreamCodec<ByteBuf, Payload> STREAM_CODEC = ByteBufCodecs.BOOL.map(Payload::new, Payload::down);
+    public record Payload(boolean down) {
+        static void write(Payload p, FriendlyByteBuf buf) {
+            buf.writeBoolean(p.down);
+        }
 
-        @Override
-        public Type<Payload> type() {
-            return TYPE;
+        static Payload read(FriendlyByteBuf buf) {
+            return new Payload(buf.readBoolean());
         }
     }
 
     /** 1.12, server to the players watching: this player fired a seed gun (client/GunHandling kicks their arm). */
-    public record Shot(int entity) implements CustomPacketPayload {
-        public static final Type<Shot> TYPE = new Type<>(FloraFerox.id("gun_shot"));
-        public static final StreamCodec<ByteBuf, Shot> STREAM_CODEC = ByteBufCodecs.VAR_INT.map(Shot::new, Shot::entity);
-
-        @Override
-        public Type<Shot> type() {
-            return TYPE;
+    public record Shot(int entity) {
+        static void write(Shot s, FriendlyByteBuf buf) {
+            buf.writeVarInt(s.entity);
         }
+
+        static Shot read(FriendlyByteBuf buf) {
+            return new Shot(buf.readVarInt());
+        }
+    }
+
+    /** 1.20.1: the two messages ride a Forge channel (26.1: payloads). */
+    public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(FloraFerox.id("gun"), () -> "1", "1"::equals, "1"::equals);
+
+    public static void register() {
+        CHANNEL.messageBuilder(Payload.class, 0, NetworkDirection.PLAY_TO_SERVER).encoder(Payload::write).decoder(Payload::read)
+                .consumerMainThread((p, ctx) -> {
+                    ServerPlayer player = ctx.get().getSender();
+                    if (player != null) set(player, p.down());
+                    ctx.get().setPacketHandled(true);
+                }).add();
+        CHANNEL.messageBuilder(Shot.class, 1, NetworkDirection.PLAY_TO_CLIENT).encoder(Shot::write).decoder(Shot::read)
+                .consumerMainThread((s, ctx) -> {
+                    com.floraferox.client.GunHandling.shotBy(s.entity());
+                    ctx.get().setPacketHandled(true);
+                }).add();
+    }
+
+    /** Client: tell the server the trigger went down or up. */
+    public static void send(boolean down) {
+        CHANNEL.sendToServer(new Payload(down));
+    }
+
+    /** Server: tell the players watching that this one fired. */
+    public static void shot(Entity shooter) {
+        CHANNEL.send(PacketDistributor.TRACKING_ENTITY.with(() -> shooter), new Shot(shooter.getId()));
     }
 
     /** Players holding the trigger, and the hotbar slot they pulled it on. */
     private static final Map<UUID, Integer> HELD = new ConcurrentHashMap<>();
-
-    @SubscribeEvent
-    public static void payloads(RegisterPayloadHandlersEvent e) {
-        e.registrar("1").playToServer(Payload.TYPE, Payload.STREAM_CODEC, GunTrigger::handle)
-                .playToClient(Shot.TYPE, Shot.STREAM_CODEC, (shot, context) -> com.floraferox.client.GunHandling.shotBy(shot.entity()));
-    }
-
-    static void handle(Payload p, IPayloadContext context) {
-        if (context.player() instanceof ServerPlayer player) set(player, p.down());
-    }
 
     /** Trigger down: fire now if the gun is ready; up: stop. */
     public static void set(ServerPlayer player, boolean down) {
@@ -71,7 +88,7 @@ public final class GunTrigger {
         }
         ItemStack gun = player.getMainHandItem();
         if (!triggers(gun)) return;
-        HELD.put(player.getUUID(), player.getInventory().getSelectedSlot());
+        HELD.put(player.getUUID(), player.getInventory().selected);
         pull(player, gun, true);
     }
 
@@ -86,24 +103,24 @@ public final class GunTrigger {
 
     /** Fires if ready. Held with no pellets left, only the press clicks empty, not every tick after. */
     private static void pull(ServerPlayer player, ItemStack gun, boolean press) {
-        if (player.isSpectator() || player.getCooldowns().isOnCooldown(gun)) return;
+        if (player.isSpectator() || player.getCooldowns().isOnCooldown(gun.getItem())) return;
         if (gun.getItem() instanceof VerdureWeapons.PetalStaff staff) {
             staff.cast(player.level(), player, InteractionHand.MAIN_HAND);
             return;
         }
-        if (!press && VerdureWeapons.BloomGun.ammo(player).isEmpty() && !player.hasInfiniteMaterials() && !GunEnchants.has(gun, GunEnchants.INFINITY)) return;
+        if (!press && VerdureWeapons.BloomGun.ammo(player).isEmpty() && !player.getAbilities().instabuild && !GunEnchants.has(gun, GunEnchants.INFINITY)) return;
         ((VerdureWeapons.BloomGun) gun.getItem()).shoot(player.level(), player, InteractionHand.MAIN_HAND);
     }
 
     @SubscribeEvent
-    public static void tick(PlayerTickEvent.Post e) {
-        if (!(e.getEntity() instanceof ServerPlayer player)) return;
+    public static void tick(TickEvent.PlayerTickEvent e) {
+        if (e.phase != TickEvent.Phase.END || !(e.player instanceof ServerPlayer player)) return;
         Integer slot = HELD.get(player.getUUID());
         if (slot == null) return;
         ItemStack gun = player.getMainHandItem();
         // 1.20: switched slots, died, or the gun broke with the trigger down (a broken stack is air, and casting it to a
         // gun crashed the server tick)
-        if (player.getInventory().getSelectedSlot() != slot || !triggers(gun) || !player.isAlive()) {
+        if (player.getInventory().selected != slot || !triggers(gun) || !player.isAlive()) {
             HELD.remove(player.getUUID());
             return;
         }

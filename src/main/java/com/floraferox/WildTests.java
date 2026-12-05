@@ -17,7 +17,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.animal.pig.Pig;
+import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -29,12 +29,12 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.util.FakePlayer;
+import net.minecraftforge.common.util.FakePlayer;
 
 /**
  * 1.4's wild mobs (docs/DESIGN.md, section 10): each brain's cadence, each taking full damage only from its family's
  * class, each landing its blow (or shot, or burst) on a still pig with its mark, each one's drops, the Nether's
- * fireproof, the Lanternpuff leaving players be, and the Rift Narwhal taken with chorus fruit and mounted. 2.2's summoned
+ * fireproof and the Lanternpuff leaving players be. 2.2's summoned
  * three (section 15): their thresholds, their arenas rising and falling with them, their spoils and trophies.
  */
 public final class WildTests {
@@ -50,7 +50,7 @@ public final class WildTests {
             h.assertTrue(at == w.tell, w + " strikes as the tell ends, at " + at);
             for (int i = 0; i < w.strike + w.recover; i++) b.tick(true, w.reach);
             h.assertTrue(b.state() == StrikeBrain.State.WALK, w + " recovers and walks again");
-            h.assertTrue(VerdureModels.clips(w.id) != null && VerdureModels.clips(w.id).length >= 2, w + " has its walk and attack baked (and its idle, once picked)");
+            h.assertTrue(GrottoModels.clips(w.id) != null && GrottoModels.clips(w.id).length >= 2, w + " has its walk and attack baked (and its idle, once picked)");
         }
         h.succeed();
     }
@@ -59,7 +59,7 @@ public final class WildTests {
     static void hopperDenKeepsItsBrood(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         level.getServer().setDifficulty(Difficulty.NORMAL, true);
-        BlockPos den = h.absolutePos(new BlockPos(16, 0, 16));
+        BlockPos den = h.absolutePos(Port120.arena(16, 0, 16));
         level.setBlock(den, VerdureBlocks.HOPPER_DEN.get().defaultBlockState(), 3);
         var hoppers = new AABB(den).inflate(VerdureRules.DEN_HOME * 2);
         var type = VerdureEntities.wild(Wild.THORN_HOPPER);
@@ -68,7 +68,7 @@ public final class WildTests {
         var brood = level.getEntities(type, hoppers, e -> true);
         h.assertTrue(brood.size() == VerdureRules.DEN_BROOD, "by day the den keeps " + VerdureRules.DEN_BROOD + " hoppers out, not " + brood.size());
         for (WildMob m : brood) {
-            h.assertTrue(m.hasHome() && m.getHomePosition().equals(den) && m.getHomeRadius() == VerdureRules.DEN_HOME, "each keeps near its den");
+            h.assertTrue(m.hasRestriction() && m.getRestrictCenter().equals(den) && m.getRestrictRadius() == VerdureRules.DEN_HOME, "each keeps near its den");
             m.discard();
         }
         h.succeed();
@@ -80,7 +80,7 @@ public final class WildTests {
         for (Wild w : Wild.values()) {
             WildMob m = VerdureGameTests.spawn(h, VerdureEntities.wild(w), Vec3.ZERO);
             pastItsWake(m);
-            m.hurtServer(level, magic, 4F);
+            m.hurt(magic, 4F);
             float want = w.kind.weakness == DamageClass.MAGIC ? 4F : 2F;
             float took = m.getMaxHealth() - m.getHealth();
             h.assertTrue(Math.abs(took - want) < 0.01F, w + " (" + w.kind + ") took " + took + " of 4 magic, not " + want);
@@ -95,12 +95,12 @@ public final class WildTests {
         ServerLevel level = h.getLevel();
         CrimsonBehemoth b = (CrimsonBehemoth) VerdureGameTests.spawn(h, VerdureEntities.wild(Wild.CRIMSON_BEHEMOTH), Vec3.ZERO);
         h.assertTrue(b.phase.is(CrimsonBehemoth.Phase.WAKE), "it starts waking");
-        h.assertTrue(!b.hurtServer(level, level.damageSources().magic(), 4F), "and can't be hurt while it wakes");
+        h.assertTrue(!b.hurt(level.damageSources().magic(), 4F), "and can't be hurt while it wakes");
         b.phase.to(CrimsonBehemoth.Phase.STAMPEDE);
         b.setHealth(b.getMaxHealth() * (VerdureRules.SPOREFALL_AT - 0.05F));
         h.succeedWhen(() -> {
             h.assertTrue(b.phase.is(CrimsonBehemoth.Phase.ROAR), "under " + VerdureRules.SPOREFALL_AT + " of its health it roars");
-            h.assertTrue(!b.hurtServer(level, level.damageSources().magic(), 4F), "and can't be hurt while it roars");
+            h.assertTrue(!b.hurt(level.damageSources().magic(), 4F), "and can't be hurt while it roars");
         });
     }
 
@@ -132,7 +132,7 @@ public final class WildTests {
     private static float took(CrimsonBehemoth b, ServerLevel level, float amount) {
         b.setHealth(b.getMaxHealth());
         b.invulnerableTime = 0;
-        b.hurtServer(level, level.damageSources().magic(), amount);
+        b.hurt(level.damageSources().magic(), amount);
         float took = b.getMaxHealth() - b.getHealth();
         b.setHealth(b.getMaxHealth());
         b.invulnerableTime = 0;
@@ -157,7 +157,7 @@ public final class WildTests {
             if (w.style == Style.SHOT) h.assertTrue(m.shots > 0, "it fired");
             else h.assertTrue(m.strikes > 0, "a blow landed");
             h.assertTrue(pig.getHealth() < pig.getMaxHealth(), "the pig is hurt");
-            if (w.mark == Mark.SLOW) h.assertTrue(pig.hasEffect(MobEffects.SLOWNESS), "the pig is slowed");
+            if (w.mark == Mark.SLOW) h.assertTrue(pig.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "the pig is slowed");
             if (w.mark == Mark.POISON) h.assertTrue(pig.hasEffect(MobEffects.POISON), "the pig is poisoned");
             if (w.mark == Mark.WEAKNESS) h.assertTrue(pig.hasEffect(MobEffects.WEAKNESS), "the pig is weakened");
             m.discard();
@@ -169,11 +169,11 @@ public final class WildTests {
     static void eachDropsItsOwn(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         for (Wild w : Wild.values()) {
-            ResourceKey<LootTable> key = ResourceKey.create(Registries.LOOT_TABLE, FloraFerox.id("entities/" + w.id));
-            LootTable table = level.getServer().reloadableRegistries().getLootTable(key);
+            net.minecraft.resources.ResourceLocation key = (FloraFerox.id("entities/" + w.id));
+            LootTable table = level.getServer().getLootData().getLootTable(key);
             h.assertTrue(table != LootTable.EMPTY, w + " has a loot table");
             WildMob m = VerdureGameTests.spawn(h, VerdureEntities.wild(w), Vec3.ZERO);
-            h.assertTrue(m.getLootTable().orElseThrow().equals(key), w + " uses it");
+            h.assertTrue(m.getLootTable().equals(key), w + " uses it");
             ItemStack token = new ItemStack(VerdureItems.TOKENS.get(w.kind).get());
             int tokens = 0;
             for (int i = 0; i < 400; i++) {
@@ -195,7 +195,7 @@ public final class WildTests {
             h.assertTrue(puff.getTarget() == null, "the Lanternpuff leaves the player be");
             // a FakePlayer is never taken as a target, so a pig does the hurting
             Pig pig = VerdureGameTests.prey(h, new Vec3(3, 0, -3));
-            puff.hurtServer(h.getLevel(), h.getLevel().damageSources().mobAttack(pig), 1F);
+            puff.hurt(h.getLevel().damageSources().mobAttack(pig), 1F);
             h.runAfterDelay(10, () -> {
                 h.assertTrue(puff.getTarget() == pig, "hurt, the Lanternpuff turns on what hurt it");
                 puff.discard();
@@ -205,11 +205,10 @@ public final class WildTests {
         });
     }
 
-    /** Both End fliers can climb while crossing open air far above the arena floor. */
+    /** The End flier can climb while crossing open air far above the arena floor. */
     static void endFliersCrossAir(GameTestHelper h) {
-        WildMob jelly = VerdureGameTests.spawn(h, VerdureEntities.wild(Wild.VOID_JELLY), new Vec3(0, 8, -4));
-        WildMob narwhal = VerdureGameTests.spawn(h, VerdureEntities.wild(Wild.RIFT_NARWHAL), new Vec3(0, 8, 4));
-        List<WildMob> fliers = List.of(jelly, narwhal);
+        WildMob jelly = VerdureGameTests.spawn(h, VerdureEntities.wild(Wild.VOID_JELLY), new Vec3(0, 8, 0));
+        List<WildMob> fliers = List.of(jelly);
         double startY = jelly.getY();
         double startX = jelly.getX();
         for (WildMob flier : fliers) {
@@ -223,30 +222,6 @@ public final class WildTests {
                         flier.getType().toShortString() + " climbed while crossing open air");
             }
         });
-    }
-
-    /** Chorus fruit tames it now and then; tamed it stays, never turns on anyone, and carries its rider. */
-    static void riftNarwhalTamesAndRides(GameTestHelper h) {
-        FakePlayer fp = VerdureGearTests.player(h, new Vec3(0, 0, -4), 0F, 0F);
-        RiftNarwhal n = (RiftNarwhal) VerdureGameTests.spawn(h, VerdureEntities.wild(Wild.RIFT_NARWHAL), new Vec3(0, 0, 2));
-        h.assertTrue(!n.canAddPassenger(fp), "a wild one carries no one");
-        fp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.CHORUS_FRUIT, 64));
-        int fed = 0;
-        while (!n.tamed() && fed < 64) {
-            n.mobInteract(fp, InteractionHand.MAIN_HAND);
-            fed++;
-        }
-        h.assertTrue(n.tamed(), "chorus fruit tamed it, after " + fed);
-        h.assertTrue(fed > 0 && fp.getMainHandItem().getCount() == 64 - fed, "each try eats a fruit");
-        h.assertTrue(n.isPersistenceRequired(), "a tamed one stays");
-        n.setTarget(fp);
-        h.assertTrue(!n.hunts(), "and never fights");
-        fp.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        // a FakePlayer may not ride (FakePlayer.startRiding), so this checks the way on, not the ride
-        h.assertTrue(n.canAddPassenger(fp), "a tamed one takes a rider");
-        h.assertTrue(n.mobInteract(fp, InteractionHand.MAIN_HAND).consumesAction(), "an empty hand climbs on");
-        n.discard();
-        h.succeed();
     }
 
     // ---- 2.2: the summoned three (DESIGN.md section 15) ----
@@ -278,14 +253,14 @@ public final class WildTests {
         ServerLevel level = h.getLevel();
         String who = b.getType().toShortString();
         h.assertTrue(state.get() == wake, who + " starts in " + wake);
-        h.assertTrue(!b.hurtServer(level, level.damageSources().magic(), 4F), who + " can't be hurt while it wakes");
+        h.assertTrue(!b.hurt(level.damageSources().magic(), 4F), who + " can't be hurt while it wakes");
         wakeUp.run();
         b.setHealth(b.getMaxHealth() * (at1 - 0.05F));
         int[] step = {0};
         h.onEachTick(() -> {
             Enum<?> s = state.get();
             if (step[0] == 0 && s == roar) {
-                h.assertTrue(!b.hurtServer(level, level.damageSources().magic(), 4F), who + " can't be hurt while it roars");
+                h.assertTrue(!b.hurt(level.damageSources().magic(), 4F), who + " can't be hurt while it roars");
                 step[0] = 1;
             } else if (step[0] == 1 && s == second) {
                 b.setHealth(b.getMaxHealth() * (at2 - 0.05F));
@@ -302,14 +277,14 @@ public final class WildTests {
     /** Her berry ring rises round the den as she wakes; it falls with her (the den stays spent) or as she goes home (the den is ready). */
     static void matriarchRing(GameTestHelper h) {
         ServerLevel level = h.getLevel();
-        BlockPos den = h.absolutePos(new BlockPos(16, 0, 16));
+        BlockPos den = h.absolutePos(Port120.arena(16, 0, 16));
         level.setBlock(den, VerdureBlocks.HOPPER_DEN.get().defaultBlockState(), 3);
         ThornMatriarch b = (ThornMatriarch) VerdureGameTests.spawn(h, VerdureEntities.wild(Wild.THORN_MATRIARCH), Vec3.ZERO);
         HopperDenBlock.rest(level, den, true);
         b.wakeAt(level, den);
         List<BlockPos> ring = ringStands(h, b, "her berry ring");
         h.assertTrue(HopperDenBlock.wake(level, den) == null, "a spent den calls no second Matriarch");
-        b.kill(level);
+        b.kill();
         ringFallen(h, b, ring, "her berry ring, once she falls,");
         h.assertTrue(level.getBlockState(den).getValue(HopperDenBlock.SPENT), "the den stays spent once she falls");
         ThornMatriarch c = (ThornMatriarch) VerdureGameTests.spawn(h, VerdureEntities.wild(Wild.THORN_MATRIARCH), Vec3.ZERO);
@@ -324,15 +299,15 @@ public final class WildTests {
     /** His bramble wall rises round the throne as he wakes (never by day); it falls with him or as he sinks back. */
     static void kingRing(GameTestHelper h) {
         ServerLevel level = h.getLevel();
-        BlockPos throne = h.absolutePos(new BlockPos(16, 0, 16));
+        BlockPos throne = h.absolutePos(Port120.arena(16, 0, 16));
         level.setBlock(throne, VerdureBlocks.BRIAR_THRONE.get().defaultBlockState(), 3);
-        if (level.isBrightOutside()) h.assertTrue(BriarThroneBlock.wake(level, throne) == null, "by day the throne sleeps");
+        if (level.isDay()) h.assertTrue(BriarThroneBlock.wake(level, throne) == null, "by day the throne sleeps");
         BriarKing b = (BriarKing) VerdureGameTests.spawn(h, VerdureEntities.wild(Wild.BRIAR_KING), Vec3.ZERO);
         BriarThroneBlock.rest(level, throne, true);
         b.wakeAt(level, throne);
         List<BlockPos> ring = ringStands(h, b, "his bramble wall");
         h.assertTrue(BriarThroneBlock.wake(level, throne) == null, "a spent throne wakes no second King");
-        b.kill(level);
+        b.kill();
         ringFallen(h, b, ring, "his bramble wall, once he falls,");
         h.assertTrue(level.getBlockState(throne).getValue(BriarThroneBlock.SPENT), "the throne stays spent once he falls");
         BriarKing c = (BriarKing) VerdureGameTests.spawn(h, VerdureEntities.wild(Wild.BRIAR_KING), Vec3.ZERO);
@@ -348,15 +323,15 @@ public final class WildTests {
     static void bloomVines(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         for (int x = 0; x <= 32; x++) for (int z = 0; z <= 32; z++) level.setBlock(h.absolutePos(new BlockPos(x, 7, z)), Blocks.STONE.defaultBlockState(), 2);
-        BlockPos bud = h.absolutePos(new BlockPos(16, 6, 16));
+        BlockPos bud = h.absolutePos(Port120.arena(16, 6, 16));
         level.setBlock(bud, VerdureBlocks.CARRION_BUD.get().defaultBlockState(), 3);
-        h.assertTrue(bud.equals(CarrionBudBlock.near(level, h.absolutePos(new BlockPos(16, 1, 16)))), "bait on the ground finds the bud over it");
+        h.assertTrue(bud.equals(CarrionBudBlock.near(level, h.absolutePos(Port120.arena(16, 1, 16)))), "bait on the ground finds the bud over it");
         CarrionBloom b = CarrionBudBlock.wake(level, bud);
         h.assertTrue(b != null, "the bud drops its Bloom");
         h.assertTrue(level.getBlockState(bud).getValue(CarrionBudBlock.SPENT) && CarrionBudBlock.wake(level, bud) == null, "and is spent");
         h.assertTrue(b.vines().size() == VerdureRules.VINES, "its " + VerdureRules.VINES + " vines hang round it, not " + b.vines().size());
         List<BlockPos> ring = ringStands(h, b, "its vines");
-        b.kill(level);
+        b.kill();
         ringFallen(h, b, ring, "its vines, once it dies,");
         CarrionBudBlock.rest(level, bud, false);
         CarrionBloom c = CarrionBudBlock.wake(level, bud);
@@ -416,7 +391,7 @@ public final class WildTests {
     private static void spoils(GameTestHelper h, Wild w, Item trophy, Spoil... want) {
         ServerLevel level = h.getLevel();
         WildBoss b = (WildBoss) VerdureGameTests.spawn(h, VerdureEntities.wild(w), Vec3.ZERO);
-        LootTable table = level.getServer().reloadableRegistries().getLootTable(b.getLootTable().orElseThrow());
+        LootTable table = level.getServer().getLootData().getLootTable(b.getLootTable());
         for (int i = 0; i < 50; i++) {
             LootParams p = new LootParams.Builder(level).withParameter(LootContextParams.THIS_ENTITY, b).withParameter(LootContextParams.ORIGIN, b.position())
                     .withParameter(LootContextParams.DAMAGE_SOURCE, level.damageSources().generic()).create(LootContextParamSets.ENTITY);

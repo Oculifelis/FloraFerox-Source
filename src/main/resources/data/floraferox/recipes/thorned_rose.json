@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:rose_bush"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    },
+    {
+      "item": "minecraft:sweet_berries"
+    },
+    {
+      "item": "floraferox:mirecap_token"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "item": "floraferox:thorned_rose"
+  }
+}

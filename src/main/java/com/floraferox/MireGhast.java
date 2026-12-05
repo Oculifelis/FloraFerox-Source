@@ -18,7 +18,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -40,7 +40,20 @@ import net.minecraft.world.phys.Vec3;
  * puppet. It walks at its prey like a zombie, then raises both arms (the tell) and slams them down (MireGhastBrain).
  * Weak to melee.
  */
-public class MireGhast extends Monster {
+public class MireGhast extends Monster implements Looks.Wearer {
+    /** 1.20.1: the look rides on the mob's synced data (26.1 kept it in an attachment). */
+    private static final net.minecraft.network.syncher.EntityDataAccessor<String> LOOK_DATA =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(MireGhast.class, net.minecraft.network.syncher.EntityDataSerializers.STRING);
+
+    @Override
+    public net.minecraft.network.syncher.EntityDataAccessor<String> lookData() { return LOOK_DATA; }
+
+    /** 1.20.1 has no eye height on the type: the 26.1 eye height as a share of the hitbox. */
+    @Override
+    protected float getStandingEyeHeight(net.minecraft.world.entity.Pose pose, net.minecraft.world.entity.EntityDimensions dims) {
+        return VerdureEntities.eye(getType(), dims);
+    }
+
     /** Its blows are of its element (VerdureElements). */
     private VerdureElements.Sources sources;
 
@@ -66,9 +79,10 @@ public class MireGhast extends Monster {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder b) {
-        super.defineSynchedData(b);
-        b.define(ANIM, 0);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(LOOK_DATA, "");
+        this.entityData.define(ANIM, 0);
     }
 
     /** The brain's state and its ticks, synced for the renderer: state * 1000 + ticks. */
@@ -86,8 +100,9 @@ public class MireGhast extends Monster {
     }
 
     @Override
-    protected void customServerAiStep(net.minecraft.server.level.ServerLevel serverLevel) {
-        super.customServerAiStep(serverLevel);
+    protected void customServerAiStep() {
+        net.minecraft.server.level.ServerLevel serverLevel = (net.minecraft.server.level.ServerLevel) level();
+        super.customServerAiStep();
         LivingEntity t = getTarget();
         boolean prey = t != null && t.isAlive();
         double d = prey ? reach(t) : Double.MAX_VALUE;
@@ -103,7 +118,7 @@ public class MireGhast extends Monster {
                     sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.MUD.defaultBlockState()), getX() + f.x, getY() + 0.2, getZ() + f.z,
                             18, 0.5, 0.1, 0.5, 0.15);
                 }
-                if (prey && d <= GHOUL_HIT_REACH && hasLineOfSight(t) && doHurtTarget((net.minecraft.server.level.ServerLevel) level(), t)) slams++;
+                if (prey && d <= GHOUL_HIT_REACH && hasLineOfSight(t) && doHurtTarget(t)) slams++;
             }
             default -> { }
         }
@@ -121,8 +136,8 @@ public class MireGhast extends Monster {
     }
 
     @Override
-    public boolean hurtServer(net.minecraft.server.level.ServerLevel level, DamageSource source, float amount) {
-        return super.hurtServer(level, source, VerdureDamage.scale(Kind.MIRE_GHAST, source, amount));
+    public boolean hurt(DamageSource source, float amount) {
+        return super.hurt(source, VerdureDamage.scale(Kind.MIRE_GHAST, source, amount));
     }
 
     @Override
@@ -140,9 +155,9 @@ public class MireGhast extends Monster {
     }
 
     /** Natural spawns: by day, in the bog (the biome is the spawn list's), on solid ground under open sky. */
-    public static boolean checkSpawn(EntityType<MireGhast> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos, RandomSource r) {
-        if (reason == EntitySpawnReason.SPAWNER) return level.getDifficulty() != Difficulty.PEACEFUL;
-        return level.getDifficulty() != Difficulty.PEACEFUL && level.getLevel().isBrightOutside() && level.canSeeSky(pos)
+    public static boolean checkSpawn(EntityType<MireGhast> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource r) {
+        if (reason == MobSpawnType.SPAWNER) return level.getDifficulty() != Difficulty.PEACEFUL;
+        return level.getDifficulty() != Difficulty.PEACEFUL && level.getLevel().isDay() && level.canSeeSky(pos)
                 && checkMobSpawnRules(type, level, reason, pos, r);
     }
 
@@ -173,5 +188,17 @@ public class MireGhast extends Monster {
                 else getNavigation().stop();
             }
         }
+    }
+
+    @Override
+    public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag out) {
+        super.addAdditionalSaveData(out);
+        Looks.save(this, out);
+    }
+
+    @Override
+    public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag in) {
+        super.readAdditionalSaveData(in);
+        Looks.load(this, in);
     }
 }

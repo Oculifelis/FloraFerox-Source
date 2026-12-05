@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "H": {
+      "item": "floraferox:duskpetal"
+    },
+    "T": {
+      "item": "floraferox:duskpetal_token"
+    },
+    "S": {
+      "item": "minecraft:string"
+    }
+  },
+  "pattern": [
+    "  H",
+    " T ",
+    "S  "
+  ],
+  "result": {
+    "count": 1,
+    "item": "floraferox:dusk_tendril"
+  }
+}

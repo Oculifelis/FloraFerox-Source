@@ -1,5 +1,9 @@
 package com.floraferox;
 
+import net.minecraft.world.item.alchemy.Potion;
+import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraftforge.common.brewing.BrewingRecipeRegistry;
+
 import com.mojang.authlib.GameProfile;
 import com.floraferox.VerdureRules.DamageClass;
 import com.floraferox.VerdureRules.Kind;
@@ -14,25 +18,23 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
-import net.minecraft.world.entity.animal.pig.Pig;
-import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
-import net.minecraft.world.item.trading.TradeSet;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.util.FakePlayer;
-import net.neoforged.neoforge.common.util.FakePlayerFactory;
+import net.minecraftforge.common.util.FakePlayer;
+import net.minecraftforge.common.util.FakePlayerFactory;
 
 /**
  * The 1.1 content (docs/DESIGN.md, section 7): splicing, the herbs' harvest and drops, the brews, the class bonuses and
@@ -42,12 +44,12 @@ import net.neoforged.neoforge.common.util.FakePlayerFactory;
 final class VerdureGearTests {
     private VerdureGearTests() { }
 
-    private static final BlockPos MIDDLE = new BlockPos(16, 1, 16);
+    private static final BlockPos MIDDLE = Port120.arena(16, 1, 16);
 
     static FakePlayer player(GameTestHelper h, Vec3 rel, float yRot, float xRot) {
         FakePlayer fp = FakePlayerFactory.get(h.getLevel(), new GameProfile(UUID.randomUUID(), "verdure-tester"));
         Vec3 at = h.absoluteVec(Vec3.atBottomCenterOf(MIDDLE).add(rel));
-        fp.snapTo(at.x, at.y, at.z, yRot, xRot);
+        fp.moveTo(at.x, at.y, at.z, yRot, xRot);
         fp.getInventory().clearContent();
         fp.removeAllEffects();
         return fp;
@@ -55,9 +57,9 @@ final class VerdureGearTests {
 
     static <T extends Mob> T mob(GameTestHelper h, EntityType<T> type, Vec3 rel) {
         h.getLevel().getServer().setDifficulty(Difficulty.NORMAL, true);
-        T m = type.create(h.getLevel(), EntitySpawnReason.COMMAND);
+        T m = type.create(h.getLevel());
         Vec3 at = h.absoluteVec(Vec3.atBottomCenterOf(MIDDLE).add(rel));
-        m.snapTo(at.x, at.y, at.z, 0F, 0F);
+        m.moveTo(at.x, at.y, at.z, 0F, 0F);
         m.setNoAi(true);
         m.setPersistenceRequired();
         h.getLevel().addFreshEntity(m);
@@ -102,21 +104,22 @@ final class VerdureGearTests {
         fp.gameMode.destroyBlock(at);
         h.assertTrue(level.getBlockState(at).isAir(), "the herb was picked");
         AABB box = new AABB(at).inflate(3);
-        h.assertTrue(!level.getEntities(VerdureEntities.MIRE_GHAST.get(), box, e -> true).isEmpty(), "picking a grown Mirecap wakes a Mire Ghast");
-        level.getEntities(VerdureEntities.MIRE_GHAST.get(), box, e -> true).forEach(e -> e.discard());
-        h.succeed();
+        h.succeedWhen(() -> {
+            h.assertTrue(!level.getEntities(VerdureEntities.MIRE_GHAST.get(), box, e -> true).isEmpty(), "picking a grown Mirecap wakes a Mire Ghast");
+            level.getEntities(VerdureEntities.MIRE_GHAST.get(), box, e -> true).forEach(e -> e.discard());
+        });
     }
 
     static void herbsBrewTheirFamilysDrink(GameTestHelper h) {
-        ItemStack awkward = PotionContents.createItemStack(Items.POTION, Potions.AWKWARD);
+        ItemStack awkward = PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.AWKWARD);
         for (Herb herb : Herb.values()) {
             ItemStack ingredient = new ItemStack(VerdureItems.HERBS.get(herb).get());
-            h.assertTrue(h.getLevel().potionBrewing().hasMix(awkward, ingredient), herb + " brews in an Awkward Potion");
-            ItemStack out = h.getLevel().potionBrewing().mix(ingredient, awkward);
-            PotionContents pc = out.get(net.minecraft.core.component.DataComponents.POTION_CONTENTS);
-            h.assertTrue(pc != null && pc.is(VerdurePotions.BREWS.get(herb)), herb + " gives its brew, not " + pc);
+            h.assertTrue(BrewingRecipeRegistry.hasOutput(awkward, ingredient), herb + " brews in an Awkward Potion");
+            ItemStack out = BrewingRecipeRegistry.getOutput(awkward, ingredient);
+            Potion pc = PotionUtils.getPotion(out);
+            h.assertTrue(pc == VerdurePotions.BREWS.get(herb).get(), herb + " gives its brew, not " + pc);
             boolean classFx = false;
-            for (MobEffectInstance fx : pc.getAllEffects()) classFx |= fx.is(VerdurePotions.classEffect(herb.kind)) && fx.getAmplifier() == herb.tier - 1;
+            for (MobEffectInstance fx : pc.getEffects()) classFx |= fx.getEffect() == VerdurePotions.classEffect(herb.kind) && fx.getAmplifier() == herb.tier - 1;
             h.assertTrue(classFx, herb + "'s brew carries its family's effect at its tier");
         }
         h.succeed();
@@ -127,26 +130,26 @@ final class VerdureGearTests {
         ServerLevel level = h.getLevel();
         FakePlayer fp = player(h, new Vec3(0, 0, -3), 0F, 0F);
         Pig plain = mob(h, EntityType.PIG, new Vec3(-2, 0, 0));
-        plain.hurtServer(level, VerdureDamage.source(level, DamageClass.MAGIC, fp, fp), 2F);
+        plain.hurt(VerdureDamage.source(level, DamageClass.MAGIC, fp, fp), 2F);
         h.assertTrue(Math.abs(plain.getMaxHealth() - plain.getHealth() - 2F) < 0.01F, "no bonus: 2 damage, took " + (plain.getMaxHealth() - plain.getHealth()));
-        fp.addEffect(new MobEffectInstance(VerdurePotions.DUSK_VEIL, 200, 1));
+        fp.addEffect(new MobEffectInstance(VerdurePotions.DUSK_VEIL.get(), 200, 1));
         Pig cloaked = mob(h, EntityType.PIG, new Vec3(0, 0, 0));
-        cloaked.hurtServer(level, VerdureDamage.source(level, DamageClass.MAGIC, fp, fp), 2F);
+        cloaked.hurt(VerdureDamage.source(level, DamageClass.MAGIC, fp, fp), 2F);
         h.assertTrue(Math.abs(cloaked.getMaxHealth() - cloaked.getHealth() - 2.4F) < 0.01F, "Dusk Veil II: +20% magic, took " + (cloaked.getMaxHealth() - cloaked.getHealth()));
         Pig ranged = mob(h, EntityType.PIG, new Vec3(2, 0, 0));
-        ranged.hurtServer(level, VerdureDamage.source(level, DamageClass.RANGED, fp, fp), 2F);
+        ranged.hurt(VerdureDamage.source(level, DamageClass.RANGED, fp, fp), 2F);
         h.assertTrue(Math.abs(ranged.getMaxHealth() - ranged.getHealth() - 2F) < 0.01F, "Dusk Veil doesn't help ranged blows");
         fp.removeAllEffects();
         fp.getInventory().add(new ItemStack(VerdureItems.CHARMS.get(Kind.PULSE_GNAT).get()));
         Pig charmed = mob(h, EntityType.PIG, new Vec3(4, 0, 0));
-        charmed.hurtServer(level, VerdureDamage.source(level, DamageClass.RANGED, fp, fp), 2F);
+        charmed.hurt(VerdureDamage.source(level, DamageClass.RANGED, fp, fp), 2F);
         h.assertTrue(Math.abs(charmed.getMaxHealth() - charmed.getHealth() - 2.3F) < 0.01F, "the Heart Charm: +15% ranged, took " + (charmed.getMaxHealth() - charmed.getHealth()));
         fp.getInventory().clearContent();
         Pig scorned = mob(h, EntityType.PIG, new Vec3(-4, 0, 0));
-        scorned.addEffect(new MobEffectInstance(VerdurePotions.MOONS_SPITE, 100, 0));
-        scorned.hurtServer(level, VerdureDamage.source(level, DamageClass.MELEE, fp, fp), 2F);
+        scorned.addEffect(new MobEffectInstance(VerdurePotions.MOONS_SPITE.get(), 100, 0));
+        scorned.hurt(VerdureDamage.source(level, DamageClass.MELEE, fp, fp), 2F);
         h.assertTrue(Math.abs(scorned.getMaxHealth() - scorned.getHealth() - 3F) < 0.01F, "Moon's Spite: the next blow x1.5, took " + (scorned.getMaxHealth() - scorned.getHealth()));
-        h.assertTrue(!scorned.hasEffect(VerdurePotions.MOONS_SPITE), "and the scorn is spent");
+        h.assertTrue(!scorned.hasEffect(VerdurePotions.MOONS_SPITE.get()), "and the scorn is spent");
         h.succeed();
     }
 
@@ -154,24 +157,24 @@ final class VerdureGearTests {
         ServerLevel level = h.getLevel();
         Zombie z = mob(h, EntityType.ZOMBIE, new Vec3(0, 0, 0));
         z.setItemSlot(EquipmentSlot.HEAD, new ItemStack(VerdureItems.HELMETS.get(Herb.PULSEFLARE).get()));
-        z.setItemSlot(EquipmentSlot.CHEST, new ItemStack(VerdureItems.PLATINGS[2].get()));
+        z.setItemSlot(EquipmentSlot.CHEST, new ItemStack((net.minecraft.world.item.Item) VerdureItems.PLATINGS[2].get()));
         h.assertTrue(VerdureGear.set(z) == null, "no boots, no set");
-        z.setItemSlot(EquipmentSlot.FEET, new ItemStack(VerdureItems.BOOTS[2].get()));
+        z.setItemSlot(EquipmentSlot.FEET, new ItemStack((net.minecraft.world.item.Item) VerdureItems.BOOTS[2].get()));
         h.assertTrue(VerdureGear.set(z) == null, "no leggings, no set (1.9: a full set is four pieces)");
-        z.setItemSlot(EquipmentSlot.LEGS, new ItemStack(VerdureItems.LEGGINGS[2].get()));
+        z.setItemSlot(EquipmentSlot.LEGS, new ItemStack((net.minecraft.world.item.Item) VerdureItems.LEGGINGS[2].get()));
         h.assertTrue(VerdureGear.set(z) == Herb.PULSEFLARE, "Emberbark Armet, Plate, Leggings and Boots: the second ranger set");
         h.assertTrue(VerdureGear.setTier(z, DamageClass.RANGED) == 2 && VerdureGear.setTier(z, DamageClass.MELEE) == 0, "it serves ranged only");
-        z.setItemSlot(EquipmentSlot.FEET, new ItemStack(VerdureItems.BOOTS[1].get()));
+        z.setItemSlot(EquipmentSlot.FEET, new ItemStack((net.minecraft.world.item.Item) VerdureItems.BOOTS[1].get()));
         h.assertTrue(VerdureGear.set(z) == null, "boots of another tier break the set");
-        z.setItemSlot(EquipmentSlot.FEET, new ItemStack(VerdureItems.BOOTS[2].get()));
-        z.setItemSlot(EquipmentSlot.LEGS, new ItemStack(VerdureItems.LEGGINGS[3].get()));
+        z.setItemSlot(EquipmentSlot.FEET, new ItemStack((net.minecraft.world.item.Item) VerdureItems.BOOTS[2].get()));
+        z.setItemSlot(EquipmentSlot.LEGS, new ItemStack((net.minecraft.world.item.Item) VerdureItems.LEGGINGS[3].get()));
         h.assertTrue(VerdureGear.set(z) == null, "and so do leggings of another tier");
-        h.assertTrue(new ItemStack(VerdureItems.LEGGINGS[1].get()).is(net.minecraft.tags.ItemTags.LEG_ARMOR), "the leggings are leg armour");
+        h.assertTrue((VerdureItems.LEGGINGS[1].get() instanceof net.minecraft.world.item.ArmorItem la && la.getType() == net.minecraft.world.item.ArmorItem.Type.LEGGINGS), "the leggings are leg armour");
         float hp = z.getHealth();
-        z.hurtServer(level, level.damageSources().onFire(), 4F);
+        z.hurt(level.damageSources().onFire(), 4F);
         h.assertTrue(z.getHealth() == hp, "Emberbark Plate: fire can't hurt it");
-        z.setItemSlot(EquipmentSlot.CHEST, new ItemStack(VerdureItems.PLATINGS[1].get()));
-        z.hurtServer(level, level.damageSources().onFire(), 4F);
+        z.setItemSlot(EquipmentSlot.CHEST, new ItemStack((net.minecraft.world.item.Item) VerdureItems.PLATINGS[1].get()));
+        z.hurt(level.damageSources().onFire(), 4F);
         h.assertTrue(z.getHealth() < hp, "Leafguard Plate isn't fireproof");
         h.succeed();
     }
@@ -183,7 +186,7 @@ final class VerdureGearTests {
         int before = level.getEntities(VerdureEntities.SHOT.get(), around, e -> true).size();
         ItemStack blade = new ItemStack(VerdureItems.WEAPONS.get(Herb.MIRECAP).get());
         fp.setItemInHand(InteractionHand.MAIN_HAND, blade);
-        h.assertTrue(blade.getItem().use(level, fp, InteractionHand.MAIN_HAND) == InteractionResult.SUCCESS, "the Mirecap Cleaver slashes");
+        h.assertTrue(blade.getItem().use(level, fp, InteractionHand.MAIN_HAND).getResult() == InteractionResult.SUCCESS, "the Mirecap Cleaver slashes");
         ItemStack gun = new ItemStack(VerdureItems.WEAPONS.get(Herb.PULSEROOT).get());
         fp.setItemInHand(InteractionHand.MAIN_HAND, gun);
         h.assertTrue(((VerdureWeapons.BloomGun) gun.getItem()).shoot(level, fp, InteractionHand.MAIN_HAND) == InteractionResult.FAIL, "the Pulse Pistol won't fire without Seed Pellets");
@@ -201,15 +204,15 @@ final class VerdureGearTests {
     /** A full set of the helmet's tier on a body. */
     static void wear(net.minecraft.world.entity.LivingEntity body, Herb helmet) {
         body.setItemSlot(EquipmentSlot.HEAD, new ItemStack(VerdureItems.HELMETS.get(helmet).get()));
-        body.setItemSlot(EquipmentSlot.CHEST, new ItemStack(VerdureItems.PLATINGS[helmet.tier].get()));
-        body.setItemSlot(EquipmentSlot.LEGS, new ItemStack(VerdureItems.LEGGINGS[helmet.tier].get()));
-        body.setItemSlot(EquipmentSlot.FEET, new ItemStack(VerdureItems.BOOTS[helmet.tier].get()));
+        body.setItemSlot(EquipmentSlot.CHEST, new ItemStack((net.minecraft.world.item.Item) VerdureItems.PLATINGS[helmet.tier].get()));
+        body.setItemSlot(EquipmentSlot.LEGS, new ItemStack((net.minecraft.world.item.Item) VerdureItems.LEGGINGS[helmet.tier].get()));
+        body.setItemSlot(EquipmentSlot.FEET, new ItemStack((net.minecraft.world.item.Item) VerdureItems.BOOTS[helmet.tier].get()));
     }
 
     /** 1.12: a sceptre's right click is its tier's support, on one cooldown shared by every sceptre. */
     /** 1.13: every hook goes in Fundamentum's hook slot with its data loaded, each strain reaching further than the last. */
     static void hooksUpgradeAsTheWeaponsDo(GameTestHelper h) {
-        net.minecraft.tags.TagKey<net.minecraft.world.item.Item> slot = net.minecraft.tags.ItemTags.create(net.minecraft.resources.Identifier.fromNamespaceAndPath("curios", "hook"));
+        net.minecraft.tags.TagKey<net.minecraft.world.item.Item> slot = net.minecraft.tags.ItemTags.create(new net.minecraft.resources.ResourceLocation("curios", "hook"));
         for (Kind k : new Kind[]{Kind.MIRE_GHAST, Kind.DUSK_SPRIG, Kind.PULSE_GNAT, Kind.MOON_TICK}) {
             double reach = 0;
             for (int t = 1; t <= 3; t++) {
@@ -226,7 +229,7 @@ final class VerdureGearTests {
 
     /** 1.14: each tier's wings go in Fundamentum's wings slot, fly longer than the tier before and draw from their asset. */
     static void wingsFlyFurtherEachTier(GameTestHelper h) {
-        net.minecraft.tags.TagKey<net.minecraft.world.item.Item> slot = net.minecraft.tags.ItemTags.create(net.minecraft.resources.Identifier.fromNamespaceAndPath("curios", "wings"));
+        net.minecraft.tags.TagKey<net.minecraft.world.item.Item> slot = net.minecraft.tags.ItemTags.create(new net.minecraft.resources.ResourceLocation("curios", "wings"));
         int ticks = 0;
         for (int t = 1; t <= 3; t++) {
             ItemStack wings = new ItemStack(VerdureItems.WINGS[t].get());
@@ -234,8 +237,8 @@ final class VerdureGearTests {
             com.fundamentum.wings.Wings.Stats stats = com.fundamentum.wings.Wings.STATS.get(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(wings.getItem()));
             h.assertTrue(stats != null && stats.flightTicks() > ticks, wings.getItem() + " flies longer than the tier before");
             ticks = stats.flightTicks();
-            var eq = wings.get(net.minecraft.core.component.DataComponents.EQUIPPABLE);
-            h.assertTrue(eq != null && eq.assetId().isPresent(), wings.getItem() + " is drawn from its equipment asset");
+            String tex = VerdureItems.wingTexture(wings);
+            h.assertTrue(tex != null && VerdureItems.class.getResource("/assets/floraferox/" + tex) != null, wings.getItem() + " has its worn texture");
         }
         h.succeed();
     }
@@ -248,20 +251,20 @@ final class VerdureGearTests {
         fp.setHealth(10F);
         ItemStack dusk = new ItemStack(VerdureItems.WEAPONS.get(Herb.DUSKPETAL).get());
         fp.setItemInHand(InteractionHand.MAIN_HAND, dusk);
-        h.assertTrue(dusk.getItem().use(level, fp, InteractionHand.MAIN_HAND) == InteractionResult.SUCCESS, "Dusk Bloom");
+        h.assertTrue(dusk.getItem().use(level, fp, InteractionHand.MAIN_HAND).getResult() == InteractionResult.SUCCESS, "Dusk Bloom");
         h.assertTrue(fp.getHealth() == 10F + VerdureRules.BLOOM_HEAL, "heals you two hearts, was " + fp.getHealth());
         h.assertTrue(z.getHealth() == z.getMaxHealth(), "and never a hostile");
         ItemStack rime = new ItemStack(VerdureItems.WEAPONS.get(Herb.DUSKRIME).get());
         fp.setItemInHand(InteractionHand.MAIN_HAND, rime);
-        h.assertTrue(rime.getItem().use(level, fp, InteractionHand.MAIN_HAND) == InteractionResult.FAIL, "another sceptre waits on the same cooldown");
+        h.assertTrue(rime.getItem().use(level, fp, InteractionHand.MAIN_HAND).getResult() == InteractionResult.FAIL, "another sceptre waits on the same cooldown");
         fp.getPersistentData().remove(FloraFerox.MODID + ":support_ready");
-        h.assertTrue(rime.getItem().use(level, fp, InteractionHand.MAIN_HAND) == InteractionResult.SUCCESS, "Rime Shell once ready");
-        h.assertTrue(fp.hasEffect(net.minecraft.world.effect.MobEffects.RESISTANCE) && fp.getAbsorptionAmount() > 0F, "hardens you");
-        h.assertTrue(z.hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS) && z.isFullyFrozen(), "and slows and freezes the zombie near you");
+        h.assertTrue(rime.getItem().use(level, fp, InteractionHand.MAIN_HAND).getResult() == InteractionResult.SUCCESS, "Rime Shell once ready");
+        h.assertTrue(fp.hasEffect(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE) && fp.getAbsorptionAmount() > 0F, "hardens you");
+        h.assertTrue(z.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN) && z.isFullyFrozen(), "and slows and freezes the zombie near you");
         fp.getPersistentData().remove(FloraFerox.MODID + ":support_ready");
         ItemStack ember = new ItemStack(VerdureItems.WEAPONS.get(Herb.DUSKFLARE).get());
         fp.setItemInHand(InteractionHand.MAIN_HAND, ember);
-        h.assertTrue(ember.getItem().use(level, fp, InteractionHand.MAIN_HAND) == InteractionResult.SUCCESS
+        h.assertTrue(ember.getItem().use(level, fp, InteractionHand.MAIN_HAND).getResult() == InteractionResult.SUCCESS
                 && fp.hasEffect(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE), "Ember Ward makes you fireproof");
         fp.getPersistentData().remove(FloraFerox.MODID + ":support_ready");
         h.succeed();
@@ -285,7 +288,7 @@ final class VerdureGearTests {
         // Hibernate
         fp.setHealth(8F);
         h.assertTrue(VerdureSets.hurt(fp, Herb.MOONRIME, hit, 1F) == 1F, "Hibernate: a light blow passes");
-        h.assertTrue(VerdureSets.hurt(fp, Herb.MOONRIME, hit, 4F) == 0F && fp.hasEffect(net.minecraft.world.effect.MobEffects.RESISTANCE),
+        h.assertTrue(VerdureSets.hurt(fp, Herb.MOONRIME, hit, 4F) == 0F && fp.hasEffect(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE),
                 "one that would leave you under 3 hearts seals you in ice");
         h.assertTrue(VerdureSets.hurt(fp, Herb.MOONRIME, hit, 4F) == 1F, "once a minute");
         // Phoenix Bloom
@@ -298,10 +301,10 @@ final class VerdureGearTests {
         h.assertTrue(VerdureSets.smelt(level, new ItemStack(Items.RAW_IRON, 2)).getCount() == 2, "one for one");
         h.assertTrue(VerdureSets.smelt(level, new ItemStack(Items.DIRT)).isEmpty(), "dirt stays dirt");
         // Frostwalk
-        BlockPos water = h.absolutePos(new BlockPos(5, 1, 5));
+        BlockPos water = h.absolutePos(Port120.arena(5, 1, 5));
         level.setBlockAndUpdate(water, Blocks.WATER.defaultBlockState());
         level.setBlockAndUpdate(water.above(), Blocks.AIR.defaultBlockState());
-        fp.snapTo(water.getX() + 0.5, water.getY() + 1, water.getZ() + 0.5, 0F, 0F);
+        fp.moveTo(water.getX() + 0.5, water.getY() + 1, water.getZ() + 0.5, 0F, 0F);
         VerdureSets.frostwalk(fp, level);
         h.assertTrue(level.getBlockState(water).is(Blocks.FROSTED_ICE), "Frostwalk: water under your feet freezes");
         for (String k : new String[] {"phoenix_ready", "aegis_ready", "hibernate_ready", "flash_ready"}) fp.getPersistentData().remove(FloraFerox.MODID + ":" + k);
@@ -354,7 +357,7 @@ final class VerdureGearTests {
                         "tier " + t + ": " + t + " strand(s), homing, coiled, its cord shader");
                 h.assertTrue(def.tuning.damage() == VerdureRules.LASH_DAMAGE[t] && def.tuning.length() == VerdureRules.LASH_RANGE[t],
                         "tier " + t + ": the lash's damage and its range");
-                h.assertTrue(whip[0].is(net.minecraft.tags.ItemTags.create(net.minecraft.resources.Identifier.fromNamespaceAndPath("fundamentum", "whips"))),
+                h.assertTrue(whip[0].is(net.minecraft.tags.ItemTags.create(new net.minecraft.resources.ResourceLocation("fundamentum", "whips"))),
                         "tier " + t + " is in #fundamentum:whips");
                 double[] offs = t == 1 ? new double[] {0} : t == 2 ? new double[] {-30, 30} : new double[] {-40, 0, 40};
                 for (double off : offs) {
@@ -366,15 +369,15 @@ final class VerdureGearTests {
                 }
             } else if (tick[0] == 3) {
                 h.assertTrue(com.fundamentum.whip.Whips.swing(fp), "tier " + t + " swings");
-                h.assertTrue(fp.getCooldowns().isOnCooldown(whip[0]), "tier " + t + " cools down");
+                h.assertTrue(fp.getCooldowns().isOnCooldown(whip[0].getItem()), "tier " + t + " cools down");
             } else if (tick[0] == 35) {
                 for (Zombie z : zombies) {
                     h.assertTrue(z.getHealth() < z.getMaxHealth(), "tier " + t + ": the zombie at " + z.position() + " is wounded");
-                    h.assertTrue(z.hasEffect(VerdurePotions.MOONS_SPITE), "tier " + t + ": and scorned");
+                    h.assertTrue(z.hasEffect(VerdurePotions.MOONS_SPITE.get()), "tier " + t + ": and scorned");
                     h.assertTrue(z.getLastDamageSource() != null && VerdureDamage.classify(z.getLastDamageSource()) == DamageClass.SUMMON,
                             "tier " + t + ": by summon damage");
                     h.assertTrue(z.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING), "tier " + t + ": and glows (its colour is client side)");
-                    h.assertTrue(t != 3 || z.hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS), "the Moonrime chills");
+                    h.assertTrue(t != 3 || z.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN), "the Moonrime chills");
                     z.discard();
                 }
                 h.assertTrue(whip[0].getDamageValue() == 1, "tier " + t + " wore once: " + whip[0].getDamageValue());
@@ -391,12 +394,11 @@ final class VerdureGearTests {
         h.assertTrue(PoiTypes.forState(table).map(p -> p.is(VerdureVillagers.WEEDWARDEN_POI.getKey())).orElse(false), "the Grafting Bench is the Weedwarden's workstation");
         var prof = VerdureVillagers.WEEDWARDEN.get();
         h.assertTrue(prof.heldJobSite().test(PoiTypes.forState(table).orElseThrow()), "the Weedwarden holds it");
-        var sets = h.getLevel().registryAccess().lookupOrThrow(Registries.TRADE_SET);
+        h.assertTrue(VerdureTrades.LEVELS.size() == 5, "a trade set for each level");
         for (int lvl = 1; lvl <= 5; lvl++) {
-            ResourceKey<TradeSet> key = prof.tradeSetsByLevel().get(lvl);
-            h.assertTrue(key != null, "a trade set for level " + lvl);
-            TradeSet set = sets.getValue(key);
-            h.assertTrue(set != null && set.getTrades().size() >= 3, "level " + lvl + " has its trades: " + (set == null ? "none" : set.getTrades().size()));
+            var set = VerdureTrades.LEVELS.get(lvl - 1);
+            h.assertTrue(set.trades().size() >= 3, "level " + lvl + " has its trades: " + set.trades().size());
+            for (var t : set.trades()) h.assertTrue(!t.offer().getResult().isEmpty() && !t.offer().getBaseCostA().isEmpty(), "level " + lvl + " trade " + t.gives() + " is real");
         }
         h.succeed();
     }

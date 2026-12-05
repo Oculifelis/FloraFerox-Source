@@ -1,21 +1,18 @@
 package com.floraferox;
 
 import java.util.List;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.animal.pig.Pig;
-import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.ChargedProjectiles;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.util.FakePlayer;
-import net.neoforged.neoforge.event.EventHooks;
+import net.minecraftforge.common.util.FakePlayer;
 
 /** 1.16: the bows and crossbows (VerdureBows). Registered with the rest (VerdureGameTests.TESTS). */
 final class BowTests {
@@ -33,16 +30,16 @@ final class BowTests {
         ItemStack bow = new ItemStack(VerdureItems.BOWS.get(Herb.PULSEFLARE).get());
         fp.setItemInHand(InteractionHand.MAIN_HAND, bow);
         fp.getInventory().add(new ItemStack(Items.ARROW, 4));
-        bow.getItem().releaseUsing(bow, level, fp, bow.getUseDuration(fp) - 5);
+        bow.getItem().releaseUsing(bow, level, fp, bow.getUseDuration() - 5);
         AbstractArrow weak = lastArrow(h, fp);
-        h.assertTrue(weak != null && weak.getPersistentData().getIntOr(VerdureBows.SEED, 0) == 0, "a short draw carries no seed");
+        h.assertTrue(weak != null && NbtOr.intOr(weak.getPersistentData(), VerdureBows.SEED, 0) == 0, "a short draw carries no seed");
         weak.discard();
-        bow.getItem().releaseUsing(bow, level, fp, bow.getUseDuration(fp) - 20);
+        bow.getItem().releaseUsing(bow, level, fp, bow.getUseDuration() - 20);
         AbstractArrow full = lastArrow(h, fp);
-        h.assertTrue(full != null && full.isCritArrow() && full.getPersistentData().getIntOr(VerdureBows.SEED, 0) == 2, "a full draw carries the burning seed");
+        h.assertTrue(full != null && full.isCritArrow() && NbtOr.intOr(full.getPersistentData(), VerdureBows.SEED, 0) == 2, "a full draw carries the burning seed");
         Pig mark = VerdureGearTests.mob(h, EntityType.PIG, new Vec3(4, 0, 0)), near = VerdureGearTests.mob(h, EntityType.PIG, new Vec3(5.5, 0, 0)),
                 far = VerdureGearTests.mob(h, EntityType.PIG, new Vec3(4, 0, 6));
-        mark.hurtServer(level, level.damageSources().arrow(full, fp), 1F);
+        mark.hurt(level.damageSources().arrow(full, fp), 1F);
         full.discard();
         float nearHp = near.getHealth(), farHp = far.getHealth();
         h.assertTrue(VerdureBows.pendingSeeds() >= 1, "the seed is planted");
@@ -59,20 +56,23 @@ final class BowTests {
         ServerLevel level = h.getLevel();
         FakePlayer fp = VerdureGearTests.player(h, new Vec3(0, 0, -4), 180F, -80F);
         ItemStack bow = new ItemStack(VerdureItems.CROSSBOWS.get(Herb.PULSERIME).get());
-        bow.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.ofNonEmpty(List.of(new ItemStack(Items.ARROW))));
+        net.minecraft.nbt.ListTag loaded = new net.minecraft.nbt.ListTag();
+        loaded.add(new ItemStack(Items.ARROW).save(new net.minecraft.nbt.CompoundTag()));
+        bow.getOrCreateTag().put("ChargedProjectiles", loaded);
+        net.minecraft.world.item.CrossbowItem.setCharged(bow, true);
         fp.setItemInHand(InteractionHand.MAIN_HAND, bow);
         bow.getItem().use(level, fp, InteractionHand.MAIN_HAND);
         AbstractArrow bolt = lastArrow(h, fp);
         h.assertTrue(bolt != null && bolt.getPierceLevel() >= 1, "the bolt pierces");
-        h.assertTrue(bolt.getPersistentData().getIntOr(VerdureBows.ROOT, 0) == 3, "and carries the frozen root");
+        h.assertTrue(NbtOr.intOr(bolt.getPersistentData(), VerdureBows.ROOT, 0) == 3, "and carries the frozen root");
         Pig first = VerdureGearTests.mob(h, EntityType.PIG, new Vec3(4, 0, 0)), second = VerdureGearTests.mob(h, EntityType.PIG, new Vec3(6, 0, 0));
-        first.hurtServer(level, level.damageSources().arrow(bolt, fp), 1F);
-        second.hurtServer(level, level.damageSources().arrow(bolt, fp), 1F);
+        first.hurt(level.damageSources().arrow(bolt, fp), 1F);
+        second.hurt(level.damageSources().arrow(bolt, fp), 1F);
         bolt.discard();
-        var slow = first.getEffect(MobEffects.SLOWNESS);
+        var slow = first.getEffect(MobEffects.MOVEMENT_SLOWDOWN);
         h.assertTrue(slow != null && slow.getAmplifier() == 9, "the first is rooted");
         h.assertTrue(first.getTicksFrozen() > 0, "and chilled");
-        h.assertTrue(second.getEffect(MobEffects.SLOWNESS) == null, "the second is only pierced");
+        h.assertTrue(second.getEffect(MobEffects.MOVEMENT_SLOWDOWN) == null, "the second is only pierced");
         h.succeed();
     }
 
@@ -89,7 +89,7 @@ final class BowTests {
 
     private static int wind(FakePlayer fp, ItemStack bow) {
         int d = 1000;
-        for (int i = 0; i < 20; i++) d = EventHooks.onItemUseTick(fp, bow, d) - 1;
+        for (int i = 0; i < 20; i++) d = net.minecraftforge.event.ForgeEventFactory.onItemUseTick(fp, bow, d) - 1;
         return 1000 - d;
     }
 }

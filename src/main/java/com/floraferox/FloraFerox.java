@@ -1,8 +1,9 @@
 package com.floraferox;
 
-import net.minecraft.resources.Identifier;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.common.Mod;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
 /**
  * Flora Ferox (docs/DESIGN.md), inspired by Violent Verdure, the Terraria mod by Violytta Ran: the Pulse Gnat, the Mire
@@ -13,9 +14,14 @@ import net.neoforged.fml.common.Mod;
 public final class FloraFerox {
     public static final String MODID = "floraferox";
 
-    public FloraFerox(IEventBus modBus) {
+    public FloraFerox() {
+        IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
+        GrottoData.init();                               // 1.21: the deep grottoes' tables, blocks and items (section 18)
+        GrottoBlocks.init();
+        GrottoItems.init();
+        GrottoBlocks.FLUID_TYPES.register(modBus);
+        GrottoBlocks.FLUIDS.register(modBus);
         VerdureEntities.ENTITIES.register(modBus);
-        Looks.ATTACHMENTS.register(modBus);
         VerdureBlocks.BLOCKS.register(modBus);
         VerdureBlocks.MENUS.register(modBus);
         VerdureBlocks.FEATURES.register(modBus);
@@ -25,11 +31,13 @@ public final class FloraFerox {
         VerdureVillagers.POI_TYPES.register(modBus);
         VerdureVillagers.PROFESSIONS.register(modBus);
         VerdureModEvents.TABS.register(modBus);
-        VerdureGameTests.FUNCTIONS.register(modBus);
+        VerdureEnchantments.ENCHANTMENTS.register(modBus);
+        VerdureSets.LOOT_MODIFIERS.register(modBus);         // 1.20.1: Smelter's Touch
+        GunTrigger.register();
         VerdureWeapons.Whip.register();                  // 1.6: the whips are Fundamentum cord whips
     }
 
-    public static Identifier id(String path) {
-        return Identifier.fromNamespaceAndPath(MODID, path);
+    public static ResourceLocation id(String path) {
+        return new ResourceLocation(MODID, path);
     }
 }

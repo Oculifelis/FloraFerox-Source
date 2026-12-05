@@ -1,0 +1,53 @@
+{
+  "category": "mirecap",
+  "title": "Briar King",
+  "subtitle": "Boss of the Mirecap family",
+  "entity": "floraferox:briar_king",
+  "order": 100,
+  "facts": [
+    "Bursts in a ring around itself.",
+    "Its hits slow.",
+    "Spawns in the dark.",
+    "Takes full damage only from melee weapons."
+  ],
+  "health": 380,
+  "armor": 8,
+  "drops": [
+    {
+      "item": "floraferox:briar_heartwood"
+    },
+    {
+      "item": "minecraft:rose_bush"
+    },
+    {
+      "item": "minecraft:dark_oak_log"
+    },
+    {
+      "item": "floraferox:mirecap_token"
+    },
+    {
+      "item": "floraferox:mirecap_seeds"
+    },
+    {
+      "item": "floraferox:ember_graft"
+    },
+    {
+      "item": "floraferox:rime_graft"
+    }
+  ],
+  "stamps": [
+    {
+      "kind": "seen",
+      "label": "Seen"
+    },
+    {
+      "kind": "kill",
+      "label": "Beaten"
+    },
+    {
+      "kind": "kill",
+      "label": "Mastered",
+      "count": 3
+    }
+  ]
+}

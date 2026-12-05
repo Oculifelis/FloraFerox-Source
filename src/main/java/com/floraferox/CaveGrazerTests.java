@@ -4,9 +4,9 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.entity.animal.pig.Pig;
+import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -18,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
 final class CaveGrazerTests {
     private CaveGrazerTests() { }
 
-    private static final BlockPos MIDDLE = new BlockPos(16, 1, 16);
+    private static final BlockPos MIDDLE = Port120.arena(16, 1, 16);
 
     /** A Lush Caves creature on moss, clay or rooted dirt, never on stone; it leaves what's near it alone. */
     static void spawns(GameTestHelper h) {
@@ -30,10 +30,10 @@ final class CaveGrazerTests {
             h.assertTrue(grazer.getCategory() == MobCategory.CREATURE, "the grazer uses the creature cap");
             for (var floor : List.of(Blocks.MOSS_BLOCK, Blocks.CLAY, Blocks.ROOTED_DIRT)) {
                 level.setBlockAndUpdate(at.below(), floor.defaultBlockState());
-                h.assertTrue(CaveGrazer.checkSpawn(grazer, level, EntitySpawnReason.NATURAL, at, level.getRandom()), "it spawns on " + floor);
+                h.assertTrue(CaveGrazer.checkSpawn(grazer, level, MobSpawnType.NATURAL, at, level.getRandom()), "it spawns on " + floor);
             }
             level.setBlockAndUpdate(at.below(), Blocks.STONE.defaultBlockState());
-            h.assertTrue(!CaveGrazer.checkSpawn(grazer, level, EntitySpawnReason.NATURAL, at, level.getRandom()), "it cannot spawn on stone");
+            h.assertTrue(!CaveGrazer.checkSpawn(grazer, level, MobSpawnType.NATURAL, at, level.getRandom()), "it cannot spawn on stone");
         }
         CaveGrazer snout = VerdureGameTests.spawn(h, type, Vec3.ZERO);
         String look = Looks.look(snout).kind();
@@ -55,7 +55,7 @@ final class CaveGrazerTests {
         Pig pig = VerdureGameTests.prey(h, new Vec3(1.6, 0, 0));
         pig.setHealth(pig.getMaxHealth());
         // a few ticks in: HurtByTargetGoal ignores a blow stamped on tick 0 (its own timestamp starts at 0)
-        h.runAfterDelay(5, () -> snout.hurtServer(level, level.damageSources().mobAttack(pig), 1F));
+        h.runAfterDelay(5, () -> snout.hurt(level.damageSources().mobAttack(pig), 1F));
         h.succeedWhen(() -> {
             h.assertTrue(snout.strikes >= 1, "it answered the pig: " + snout.strikes);
             h.assertTrue(snout.strikes <= CaveGrazer.ANSWER_HITS, "no more than " + CaveGrazer.ANSWER_HITS + " times: " + snout.strikes);
@@ -104,7 +104,7 @@ final class CaveGrazerTests {
         h.assertTrue(VerdureItems.COIL_YAM.get().getBlock() == VerdureBlocks.COIL_YAMS.get(), "the yam plants its own crop");
         float max = snail.getMaxHealth();
         h.runAfterDelay(5, () -> {
-            snail.hurtServer(level, level.damageSources().mobAttack(pig), 4F);
+            snail.hurt(level.damageSources().mobAttack(pig), 4F);
             h.assertTrue(snail.hideTicks() == CaveGrazer.HIDE_TICKS, "the first blow sends it into its shell");
             h.assertTrue(snail.getLastHurtByMob() == null, "and it lets the matter drop");
             float full = max - armoured(snail, level, pig, 4F);
@@ -112,7 +112,7 @@ final class CaveGrazerTests {
         });
         h.runAfterDelay(25, () -> {                              // past the blow's invulnerable ticks, still in its shell
             h.assertTrue(snail.hideTicks() > CaveGrazer.HIDE_OUT && snail.strikes == 0, "it is still hiding, and has not struck");
-            snail.hurtServer(level, level.damageSources().mobAttack(pig), 4F);
+            snail.hurt(level.damageSources().mobAttack(pig), 4F);
             float want = max - armoured(snail, level, pig, 4F) - armoured(snail, level, pig, 4F * CaveGrazer.HIDE_DAMAGE);
             h.assertTrue(Math.abs(snail.getHealth() - want) < 0.01F, "the shell takes most of a blow: " + snail.getHealth() + ", not " + want);
             h.assertTrue(snail.hideTicks() <= CaveGrazer.HIDE_OUT, "and it comes out");
@@ -122,7 +122,7 @@ final class CaveGrazerTests {
 
     /** A blow after the snail's own armour (vanilla's rule), so the shell's share is checked, not the armour's. */
     private static float armoured(CaveGrazer snail, ServerLevel level, Pig pig, float amount) {
-        return net.minecraft.world.damagesource.CombatRules.getDamageAfterAbsorb(snail, amount, level.damageSources().mobAttack(pig),
+        return net.minecraft.world.damagesource.CombatRules.getDamageAfterAbsorb(amount,
                 (float) snail.getArmorValue(), (float) snail.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS));
     }
 
@@ -134,6 +134,12 @@ final class CaveGrazerTests {
         BlockPos far = herb(h, MIDDLE.offset(-12, 0, 0), crop);
         BlockPos lab = herb(h, MIDDLE.offset(0, 0, 4), crop);
         CaveGrazer snout = VerdureGameTests.spawn(h, VerdureEntities.BLOOMSPROUT.get(), Vec3.ZERO);
+        snout.pollenCooldown(CaveGrazer.POLLEN_COOLDOWN);
+        // 1.20.1: the glowstone's light reaches the herbs a few ticks after placing, and growth needs light
+        h.runAfterDelay(10, () -> pollinatesLit(h, level, crop, far, lab, snout));
+    }
+
+    private static void pollinatesLit(GameTestHelper h, ServerLevel level, HerbCropBlock crop, BlockPos far, BlockPos lab, CaveGrazer snout) {
         h.assertTrue(lab.equals(snout.findHerb(level)), "it finds the herb 4 blocks off: " + snout.findHerb(level));
         int dusts = 0;
         while (!crop.isMaxAge(level.getBlockState(lab)) && dusts < 200) {
@@ -154,9 +160,9 @@ final class CaveGrazerTests {
 
     /** A young herb on wet farmland with a light by it; its absolute position. */
     private static BlockPos herb(GameTestHelper h, BlockPos rel, HerbCropBlock crop) {
+        h.setBlock(rel.offset(0, 0, 1), Blocks.GLOWSTONE);
         h.setBlock(rel.below(), Blocks.FARMLAND.defaultBlockState().setValue(BlockStateProperties.MOISTURE, 7));
         h.setBlock(rel, crop.getStateForAge(0));
-        h.setBlock(rel.offset(0, 0, 1), Blocks.GLOWSTONE);
         return h.absolutePos(rel);
     }
 }

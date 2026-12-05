@@ -15,7 +15,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -29,7 +29,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -43,8 +43,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -68,15 +67,15 @@ public class CrimsonBehemoth extends WildMob {
     private static final EntityDataAccessor<Boolean> FLARE = SynchedEntityData.defineId(CrimsonBehemoth.class, EntityDataSerializers.BOOLEAN);
     /** Ticks its cracks take to light at phase 3, and to flare up and die back. */
     private static final float CRACKS_EASE = 20F, FLARE_UP = 3F, FLARE_DOWN = 8F;
-    static final Identifier PARTY = FloraFerox.id("behemoth_party"), RAGE_DAMAGE = FloraFerox.id("behemoth_rage_damage"),
-            RAGE_SPEED = FloraFerox.id("behemoth_rage_speed");
+    static final java.util.UUID PARTY = Port120.uuid("behemoth_party"), RAGE_DAMAGE = Port120.uuid("behemoth_rage_damage"),
+            RAGE_SPEED = Port120.uuid("behemoth_rage_speed");
     /** The player tag that says they have had their first-kill Heart. */
     public static final String HEART_TAG = "floraferox.behemoth_heart";
-    private static final DustParticleOptions RED_DUST = new DustParticleOptions(0xB0182A, 1.6F);
+    private static final DustParticleOptions RED_DUST = new DustParticleOptions(Port120.dust(0xB0182A), 1.6F);
 
     public final BossStateMachine<Phase> phase = new BossStateMachine<>(Phase.class, Phase.WAKE)
             .allow((from, to) -> from != Phase.DYING).onChange((from, to) -> entered(from, to));
-    private final ServerBossEvent bar = new ServerBossEvent(Mth.createInsecureUUID(random), getDisplayName(), BossEvent.BossBarColor.RED,
+    private final ServerBossEvent bar = new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.RED,
             BossEvent.BossBarOverlay.NOTCHED_10);
 
     private Moves move = Moves.IDLE;
@@ -97,10 +96,10 @@ public class CrimsonBehemoth extends WildMob {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder b) {
-        super.defineSynchedData(b);
-        b.define(PHASE, 0);
-        b.define(FLARE, false);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(PHASE, 0);
+        this.entityData.define(FLARE, false);
     }
 
     @Override
@@ -143,7 +142,7 @@ public class CrimsonBehemoth extends WildMob {
     /** Wakes from a mound's core: the arena rises round it and it keeps to it. */
     public void wakeAt(ServerLevel level, BlockPos at) {
         core = at;
-        setHomeTo(at, RING_RADIUS - 2);
+        restrictTo(at, RING_RADIUS - 2);
         raise(level);
     }
 
@@ -353,7 +352,7 @@ public class CrimsonBehemoth extends WildMob {
     private void stamp(ServerLevel level) {
         getNavigation().stop();
         double r = STAMP_RADIUS * moveTicks / STAMP_TICKS, was = STAMP_RADIUS * (moveTicks - 1) / STAMP_TICKS;
-        if (moveTicks == 1) playSound(SoundEvents.GENERIC_EXPLODE.value(), 1.2F, 0.5F);
+        if (moveTicks == 1) playSound(SoundEvents.GENERIC_EXPLODE, 1.2F, 0.5F);
         ring(level, r, (int) (8 + r * 5), ParticleTypes.CRIMSON_SPORE);
         for (LivingEntity e : foes(level, getBoundingBox().inflate(STAMP_RADIUS + 1, 2, STAMP_RADIUS + 1))) {
             double d = Math.sqrt(e.distanceToSqr(getX(), e.getY(), getZ()));
@@ -389,7 +388,7 @@ public class CrimsonBehemoth extends WildMob {
                 cloud.setDuration(MORTAR_CLOUD_TICKS);
                 cloud.setWaitTime(0);
                 cloud.setRadiusPerTick(0F);
-                cloud.setCustomParticle(ParticleTypes.CRIMSON_SPORE);
+                cloud.setParticle(ParticleTypes.CRIMSON_SPORE);
                 cloud.addEffect(new MobEffectInstance(MobEffects.POISON, 60, 0));
                 level.addFreshEntity(cloud);
             }
@@ -459,7 +458,7 @@ public class CrimsonBehemoth extends WildMob {
         if (health == null) return;
         health.removeModifier(PARTY);
         if (players > 1)
-            health.addPermanentModifier(new AttributeModifier(PARTY, EXTRA_PLAYER_HEALTH * (players - 1), AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+            health.addPermanentModifier(new AttributeModifier(PARTY, "floraferox:boss_party", EXTRA_PLAYER_HEALTH * (players - 1), AttributeModifier.Operation.MULTIPLY_BASE));
         setHealth(getMaxHealth());
     }
 
@@ -483,7 +482,7 @@ public class CrimsonBehemoth extends WildMob {
         called = true;
         for (int i = 0; i < LURKERS; i++) {
             Vec3 at = position().add((random.nextDouble() - 0.5) * 8, 0, (random.nextDouble() - 0.5) * 8);
-            WildMob m = VerdureEntities.wild(Wild.NYLIUM_LURKER).spawn(level, BlockPos.containing(ground(level, at)), EntitySpawnReason.MOB_SUMMONED);
+            WildMob m = VerdureEntities.wild(Wild.NYLIUM_LURKER).spawn(level, BlockPos.containing(ground(level, at)), MobSpawnType.MOB_SUMMONED);
             if (m != null && getTarget() != null) m.setTarget(getTarget());
         }
     }
@@ -497,13 +496,13 @@ public class CrimsonBehemoth extends WildMob {
 
     public boolean enraged() {
         AttributeInstance a = getAttribute(Attributes.ATTACK_DAMAGE);
-        return a != null && a.hasModifier(RAGE_DAMAGE);
+        return a != null && a.getModifier(RAGE_DAMAGE) != null;
     }
 
-    private void modifier(net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute, Identifier id, double amount, boolean on) {
+    private void modifier(net.minecraft.world.entity.ai.attributes.Attribute attribute, java.util.UUID id, double amount, boolean on) {
         AttributeInstance a = getAttribute(attribute);
-        if (a == null || a.hasModifier(id) == on) return;
-        if (on) a.addTransientModifier(new AttributeModifier(id, amount, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        if (a == null || (a.getModifier(id) != null) == on) return;
+        if (on) a.addTransientModifier(new AttributeModifier(id, "floraferox:behemoth_rage", amount, AttributeModifier.Operation.MULTIPLY_BASE));
         else a.removeModifier(id);
     }
 
@@ -585,7 +584,7 @@ public class CrimsonBehemoth extends WildMob {
     /** One blow of attack, a share of its attack damage. */
     private boolean hit(ServerLevel level, LivingEntity e, Attack attack, double share) {
         boolean[] hurt = new boolean[1];
-        as(attack, () -> hurt[0] = e.hurtServer(level, damageSources().mobAttack(this), (float) (getAttributeValue(Attributes.ATTACK_DAMAGE) * share)));
+        as(attack, () -> hurt[0] = e.hurt(damageSources().mobAttack(this), (float) (getAttributeValue(Attributes.ATTACK_DAMAGE) * share)));
         if (hurt[0]) strikes++;
         return hurt[0];
     }
@@ -620,11 +619,11 @@ public class CrimsonBehemoth extends WildMob {
     }
 
     @Override
-    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+    public boolean hurt(DamageSource source, float amount) {
         if (phase.isAny(Phase.WAKE, Phase.ROAR, Phase.DYING) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
         if (flaring()) amount *= FLARE_BONUS;                                       // its cracks flare: any hit bites deeper
         boolean coated = ElementAuras.find(this, VerdureElements.SPORE) != null && VerdureElements.FIRE.matches(source);
-        boolean hurt = super.hurtServer(level, source, amount);
+        boolean hurt = super.hurt(source, amount);
         if (coated && hurt && ElementAuras.find(this, VerdureElements.SPORE) == null && isAlive()) stun(FLASH_STUN_TICKS);   // the spore flash staggers it
         return hurt;
     }
@@ -681,12 +680,12 @@ public class CrimsonBehemoth extends WildMob {
     }
 
     @Override
-    public boolean checkSpawnRules(net.minecraft.world.level.LevelAccessor level, EntitySpawnReason reason) {
-        return reason != EntitySpawnReason.NATURAL && reason != EntitySpawnReason.CHUNK_GENERATION && super.checkSpawnRules(level, reason);
+    public boolean checkSpawnRules(net.minecraft.world.level.LevelAccessor level, MobSpawnType reason) {
+        return reason != MobSpawnType.NATURAL && reason != MobSpawnType.CHUNK_GENERATION && super.checkSpawnRules(level, reason);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput out) {
+    public void addAdditionalSaveData(CompoundTag out) {
         super.addAdditionalSaveData(out);
         phase.save(out, "phase");
         out.putInt("Roared", roared);
@@ -697,25 +696,25 @@ public class CrimsonBehemoth extends WildMob {
         out.putInt("StormCooldown", stormCooldown);
         if (core != null) {
             out.putLong("Core", core.asLong());
-            out.store("Ring", BlockPos.CODEC.listOf(), ring);
-            out.store("Pillars", BlockPos.CODEC.listOf(), pillars);
+            Port120.putPositions(out, "Ring", ring);
+            Port120.putPositions(out, "Pillars", pillars);
         }
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput in) {
+    public void readAdditionalSaveData(CompoundTag in) {
         super.readAdditionalSaveData(in);
         phase.load(in, "phase");
-        roared = in.getIntOr("Roared", 0);
-        called = in.getBooleanOr("Called", false);
-        alone = in.getIntOr("Alone", 0);
-        mortarCooldown = in.getIntOr("MortarCooldown", 0);
-        eruptCooldown = in.getIntOr("EruptCooldown", 0);
-        stormCooldown = in.getIntOr("StormCooldown", 0);
-        core = in.getLong("Core").map(BlockPos::of).orElse(null);
-        ring = new ArrayList<>(in.read("Ring", BlockPos.CODEC.listOf()).orElse(List.of()));
-        pillars = new ArrayList<>(in.read("Pillars", BlockPos.CODEC.listOf()).orElse(List.of()));
-        if (core != null) setHomeTo(core, RING_RADIUS - 2);
+        roared = NbtOr.intOr(in, "Roared", 0);
+        called = NbtOr.boolOr(in, "Called", false);
+        alone = NbtOr.intOr(in, "Alone", 0);
+        mortarCooldown = NbtOr.intOr(in, "MortarCooldown", 0);
+        eruptCooldown = NbtOr.intOr(in, "EruptCooldown", 0);
+        stormCooldown = NbtOr.intOr(in, "StormCooldown", 0);
+        core = (in.contains("Core") ? BlockPos.of(in.getLong("Core")) : null);
+        ring = new ArrayList<>(Port120.positions(in, "Ring"));
+        pillars = new ArrayList<>(Port120.positions(in, "Pillars"));
+        if (core != null) restrictTo(core, RING_RADIUS - 2);
         if (hasCustomName()) bar.setName(getDisplayName());
     }
 

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "floraferox:emberbark_cowl"
+    },
+    {
+      "item": "floraferox:moonrime"
+    },
+    {
+      "item": "floraferox:moonrime"
+    },
+    {
+      "item": "floraferox:rime_graft"
+    },
+    {
+      "tag": "floraferox:trophies/lunar"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "item": "floraferox:rimebark_cowl"
+  }
+}

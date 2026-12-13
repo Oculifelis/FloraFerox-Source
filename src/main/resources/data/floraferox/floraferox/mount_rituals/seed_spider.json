@@ -1,0 +1,13 @@
+{
+  "entity": "floraferox:seed_spider",
+  "saddle": "floraferox:emberbark_saddle",
+  "grown": {
+    "item": "floraferox:bloomstar",
+    "count": 4
+  },
+  "third": {
+    "item": "floraferox:ember_graft",
+    "count": 1
+  },
+  "bond": "floraferox:seed_spider_bond"
+}

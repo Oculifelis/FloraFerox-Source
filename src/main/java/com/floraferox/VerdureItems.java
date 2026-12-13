@@ -76,6 +76,47 @@ public final class VerdureItems {
     public static final RegistryObject<SpawnEggItem> GLOWGILL_EGG = egg("glowgill", VerdureEntities.GLOWGILL);
     public static final RegistryObject<SpawnEggItem> DRIPLEAF_TOAD_EGG = egg("dripleaf_toad", VerdureEntities.DRIPLEAF_TOAD);
     public static final RegistryObject<SpawnEggItem> COIL_SNAIL_EGG = egg("coil_snail", VerdureEntities.COIL_SNAIL);
+    public static final RegistryObject<SpawnEggItem> THORNLING_EGG = egg("thornling", VerdureEntities.THORNLING);
+    // 1.24: the Thornling's rods, worn in Fundamentum's summon slot; one per look
+    public static final RegistryObject<Item> THORNLING_ROD = rod("thornling_rod");
+    public static final RegistryObject<Item> BURR_THORNLING_ROD = rod("burr_thornling_rod");
+    public static final RegistryObject<Item> MOONTHORN_THORNLING_ROD = rod("moonthorn_thornling_rod");
+    // 1.24: the Ember Gnats' hives (the Crimson Behemoth drops the first), worn in the summon slot; one per look
+    public static final RegistryObject<SpawnEggItem> EMBER_GNAT_EGG = egg("ember_gnat", VerdureEntities.EMBER_GNAT);
+    public static final RegistryObject<SpawnEggItem> RIME_MOTH_EGG = egg("rime_moth", VerdureEntities.RIME_MOTH);
+    public static final RegistryObject<Item> EMBER_HIVE = rod("ember_hive");
+    public static final RegistryObject<Item> RIME_COCOON = rod("rime_cocoon");
+    public static final RegistryObject<Item> CRYSTAL_RIME_COCOON = rod("crystal_rime_cocoon");
+    public static final RegistryObject<Item> LONG_TAIL_RIME_COCOON = rod("long_tail_rime_cocoon");
+    public static final RegistryObject<Item> CINDER_SEED_HIVE = rod("cinder_seed_hive");
+    public static final RegistryObject<Item> FLAME_TAIL_HIVE = rod("flame_tail_hive");
+
+    // 1.24: the mounts' saddles, bardings, bonds (worn in Fundamentum's mount slot) and the two Weedwarden reagents
+    public static final RegistryObject<Item> LEAFGUARD_SADDLE = rod("leafguard_saddle");
+    public static final RegistryObject<Item> EMBERBARK_SADDLE = rod("emberbark_saddle");
+    public static final RegistryObject<Item> RIMEBARK_SADDLE = rod("rimebark_saddle");
+    public static final RegistryObject<MountGear.BardingItem> LEAFGUARD_BARDING = registerItem("leafguard_barding", MountGear.BardingItem::new,
+            () -> new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
+    public static final RegistryObject<MountGear.BardingItem> EMBERBARK_BARDING = registerItem("emberbark_barding", MountGear.BardingItem::new,
+            () -> new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
+    public static final RegistryObject<MountGear.BardingItem> RIMEBARK_BARDING = registerItem("rimebark_barding", MountGear.BardingItem::new,
+            () -> new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
+    public static final RegistryObject<Item> BONDING_TWINE = registerSimpleItem("bonding_twine");
+    public static final RegistryObject<Item> CROWNSEED = registerSimpleItem("crownseed", () -> new Item.Properties().rarity(Rarity.UNCOMMON));
+    public static final java.util.Map<FeroxMount.Kind, RegistryObject<MountGear.BondItem>> BONDS = new java.util.EnumMap<>(FeroxMount.Kind.class);
+    public static final java.util.Map<FeroxMount.Kind, RegistryObject<SpawnEggItem>> MOUNT_EGGS = new java.util.EnumMap<>(FeroxMount.Kind.class);
+
+    static {
+        for (FeroxMount.Kind k : FeroxMount.Kind.values()) {
+            BONDS.put(k, registerItem(k.id + "_bond", MountGear.BondItem::new,
+                    () -> new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
+            MOUNT_EGGS.put(k, egg(k.id, () -> VerdureEntities.mount(k)));
+        }
+    }
+
+    private static RegistryObject<Item> rod(String name) {
+        return registerSimpleItem(name, () -> new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
+    }
     /** 1.2's six's eggs. */
     public static final java.util.Map<VerdureRules.Ferox, RegistryObject<SpawnEggItem>> FEROX_EGGS = new java.util.EnumMap<>(VerdureRules.Ferox.class);
 
@@ -110,6 +151,7 @@ public final class VerdureItems {
     public static final RegistryObject<BlockItem> COIL_YAM = registerItem("coil_yam",
             p -> new ItemNameBlockItem(VerdureBlocks.COIL_YAMS.get(), p.food(net.minecraft.world.food.Foods.CARROT)));
     public static final RegistryObject<BlockItem> GRAFTING_BENCH = registerSimpleBlockItem(VerdureBlocks.GRAFTING_BENCH);
+    public static final RegistryObject<BlockItem> BONDING_STUMP = registerSimpleBlockItem(VerdureBlocks.BONDING_STUMP);
     public static final RegistryObject<BlockItem> HOPPER_DEN = registerSimpleBlockItem(VerdureBlocks.HOPPER_DEN);
     public static final RegistryObject<Item> EMBER_GRAFT = registerSimpleItem("ember_graft", () -> new Item.Properties().rarity(Rarity.UNCOMMON));
     public static final RegistryObject<Item> RIME_GRAFT = registerSimpleItem("rime_graft", () -> new Item.Properties().rarity(Rarity.UNCOMMON));
@@ -123,12 +165,15 @@ public final class VerdureItems {
     public static final RegistryObject<BlockItem> BEHEMOTH_MOUND = registerSimpleBlockItem(VerdureBlocks.BEHEMOTH_MOUND);
     public static final RegistryObject<RottingOfferingItem> ROTTING_OFFERING = registerItem("rotting_offering", RottingOfferingItem::new,
             () -> new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
+    public static final RegistryObject<ThawingOfferingItem> THAWING_OFFERING = registerItem("thawing_offering", ThawingOfferingItem::new,
+            () -> new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
     public static final RegistryObject<Item> BEHEMOTH_HIDE = registerSimpleItem("behemoth_hide", () -> new Item.Properties().rarity(Rarity.UNCOMMON));
     public static final RegistryObject<Item> BEHEMOTH_HEART = registerSimpleItem("behemoth_heart", () -> new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
 
     // ---- the three summoned bosses (docs/DESIGN.md section 15) ---------------------------------------------------------
     public static final RegistryObject<BlockItem> BRIAR_THRONE = registerSimpleBlockItem(VerdureBlocks.BRIAR_THRONE);
     public static final RegistryObject<BlockItem> CARRION_BUD = registerSimpleBlockItem(VerdureBlocks.CARRION_BUD);
+    public static final RegistryObject<BlockItem> FROZEN_COCOON = registerSimpleBlockItem(VerdureBlocks.FROZEN_COCOON);
     public static final RegistryObject<SummonItem> ROYAL_NECTAR = registerItem("royal_nectar", p -> new SummonItem(p,
             SummonItem.on((l, at) -> l.getBlockState(at).getBlock() instanceof HopperDenBlock), HopperDenBlock::wake), () -> new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
     public static final RegistryObject<SummonItem> THORNED_ROSE = registerItem("thorned_rose", p -> new SummonItem(p,

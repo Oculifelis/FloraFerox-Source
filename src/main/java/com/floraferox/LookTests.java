@@ -43,7 +43,7 @@ final class LookTests {
 
     /** Each look has its texture, glow and model. Glowgill, Dripleaf Toad, Coil Snail and the grotto bosses have base models only. */
     static void everyLookIsThere(GameTestHelper h) {
-        h.assertTrue(mobs().size() == 39, "expected 39 mobs, got " + mobs().size());
+        h.assertTrue(mobs().size() == 40, "expected 40 mobs, got " + mobs().size());
         for (String mob : mobs()) {
             Look[] looks = Looks.of(mob);
             h.assertTrue(looks[0].kind().equals("base"), mob + "'s first look is its base");
@@ -66,6 +66,9 @@ final class LookTests {
             if (mob.equals("glowgill") || mob.equals("dripleaf_toad") || GrottoModels.BOSSES.contains(mob)) {
                 h.assertTrue(looks.length == 1, mob + " has just its own base look");
                 h.assertTrue(GrottoModels.clips(mob) != null, mob + " has its own motion");
+            } else if (mob.equals("hoarfrost_bloom")) {
+                h.assertTrue(looks.length == 1, mob + " has just its own base look");
+                h.assertTrue(VerdureModels.clips(mob) != null, mob + " has its own motion");
             } else if (mob.equals("coil_snail")) {
                 // its green body is the base; the first brown body is a common look on the same model, with no herb strains
                 h.assertTrue(looks.length == 2 && looks[1].id().equals("x_brown") && looks[1].kind().equals("common") && !looks[1].model(),

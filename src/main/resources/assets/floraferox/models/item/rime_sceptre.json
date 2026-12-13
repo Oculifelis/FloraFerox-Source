@@ -1,6 +1,20 @@
 {
-  "parent": "minecraft:item/handheld",
+  "loader": "forge:separate_transforms",
   "textures": {
-    "layer0": "floraferox:item/rime_sceptre"
+    "particle": "floraferox:item/rime_sceptre"
+  },
+  "base": {
+    "parent": "floraferox:item/rime_sceptre_held"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "floraferox:item/rime_sceptre_icon"
+    },
+    "ground": {
+      "parent": "floraferox:item/rime_sceptre_icon"
+    },
+    "fixed": {
+      "parent": "floraferox:item/rime_sceptre_icon"
+    }
   }
 }

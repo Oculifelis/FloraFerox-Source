@@ -65,7 +65,8 @@ public final class VerdureTrades {
             new Trade("floraferox:orchid_blade", 3, null, 0, "minecraft:emerald", 1, 16, 5, 0.05F),
             new Trade("floraferox:cattail_fluff", 3, null, 0, "minecraft:emerald", 1, 16, 5, 0.05F),
             new Trade("floraferox:sundew_glue", 3, null, 0, "minecraft:emerald", 1, 16, 5, 0.05F),
-            new Trade("minecraft:emerald", 3, null, 0, "floraferox:burr_pellet", 16, 12, 5, 0.05F))),
+            new Trade("minecraft:emerald", 3, null, 0, "floraferox:burr_pellet", 16, 12, 5, 0.05F),
+            new Trade("minecraft:emerald", 4, "minecraft:string", 4, "floraferox:bonding_twine", 1, 8, 5, 0.05F))),
         // level 3: 3 of these
         new Level(3, List.of(
             new Trade("minecraft:emerald", 5, null, 0, "floraferox:growers_almanac_3", 1, 4, 10, 0.05F),
@@ -106,7 +107,8 @@ public final class VerdureTrades {
             new Trade("floraferox:moonwisp_token", 16, "minecraft:emerald", 16, "floraferox:moonrime_whip", 1, 1, 30, 0.05F),
             new Trade("floraferox:mirecap_token", 3, null, 0, "floraferox:mirerime_seeds", 2, 12, 30, 0.05F),
             new Trade("floraferox:mirecap_token", 10, "minecraft:emerald", 8, "floraferox:flare_cleaver", 1, 2, 30, 0.05F),
-            new Trade("floraferox:mirecap_token", 16, "minecraft:emerald", 16, "floraferox:rime_cleaver", 1, 1, 30, 0.05F))));
+            new Trade("floraferox:mirecap_token", 16, "minecraft:emerald", 16, "floraferox:rime_cleaver", 1, 1, 30, 0.05F),
+            new Trade("minecraft:emerald", 24, "floraferox:moonwisp_token", 4, "floraferox:crownseed", 1, 3, 30, 0.05F))));
 
     /** One level's draw: the first offers go straight onto the villager, the last is the listing's own. */
     static VillagerTrades.ItemListing listing(Level lvl) {

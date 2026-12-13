@@ -4,6 +4,7 @@ import com.floraferox.VerdureRules.Wild;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Difficulty;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
@@ -41,11 +42,12 @@ public class BehemothCoreBlock extends Block {
     /** Wakes the Behemoth from the core at pos, in the given look (or as its biome rolls it); null if it couldn't. */
     public static CrimsonBehemoth wake(ServerLevel level, BlockPos pos, String look) {
         BlockState s = level.getBlockState(pos);
-        if (!(s.getBlock() instanceof BehemothCoreBlock) || s.getValue(SPENT)) return null;
-        clear(level, pos);
-        level.setBlock(pos, s.setValue(SPENT, true), Block.UPDATE_ALL);
+        if (!(s.getBlock() instanceof BehemothCoreBlock) || s.getValue(SPENT) || level.getDifficulty() == Difficulty.PEACEFUL
+                || !VerdureConfig.boss(Wild.CRIMSON_BEHEMOTH)) return null;
         var b = VerdureEntities.wild(Wild.CRIMSON_BEHEMOTH).spawn(level, pos.above(), MobSpawnType.TRIGGERED);
         if (!(b instanceof CrimsonBehemoth boss)) return null;
+        clear(level, pos);
+        level.setBlock(pos, s.setValue(SPENT, true), Block.UPDATE_ALL);
         VerdureLooks.Look l = look == null ? null : Looks.ofKind("crimson_behemoth", look);
         if (l != null) Looks.set(boss, l.id());
         boss.wakeAt(level, pos);
@@ -116,6 +118,7 @@ public class BehemothCoreBlock extends Block {
 
         @Override
         public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
+            if (!VerdureConfig.boss(Wild.CRIMSON_BEHEMOTH)) return false;
             var level = ctx.level();
             BlockPos at = ctx.origin();
             if (!level.getBlockState(at.below()).is(BlockTags.NYLIUM)) return false;

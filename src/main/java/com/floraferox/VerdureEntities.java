@@ -53,6 +53,25 @@ public final class VerdureEntities {
     public static final RegistryObject<EntityType<CaveGrazer>> DRIPLEAF_TOAD = grazer("dripleaf_toad", CaveGrazer.DripleafToad::new);
     public static final RegistryObject<EntityType<CaveGrazer>> COIL_SNAIL = grazer("coil_snail", CaveGrazer.CoilSnail::new);
 
+    // ---- 1.24: the summons (Pets) ----
+    public static final RegistryObject<EntityType<Thornling>> THORNLING = register("thornling", Thornling::new, MobCategory.CREATURE,
+            0.6F, 0.6F, 0.4F, b -> b.clientTrackingRange(10));
+    public static final RegistryObject<EntityType<EmberGnat>> EMBER_GNAT = register("ember_gnat", EmberGnat::new, MobCategory.CREATURE,
+            0.7F, 0.6F, 0.3F, b -> b.fireImmune().clientTrackingRange(10));
+    public static final RegistryObject<EntityType<RimeMoth>> RIME_MOTH = register("rime_moth", RimeMoth::new, MobCategory.CREATURE,
+            0.7F, 0.6F, 0.3F, b -> b.clientTrackingRange(10));
+
+    // ---- 1.24: the mounts (FeroxMount, MountRules), one type per kind; the seat height is FeroxMount's riding offset ----
+    public static final Map<FeroxMount.Kind, RegistryObject<EntityType<FeroxMount>>> MOUNTS = new EnumMap<>(FeroxMount.Kind.class);
+
+    static {
+        for (FeroxMount.Kind k : FeroxMount.Kind.values())
+            MOUNTS.put(k, register(k.id, (t, l) -> new FeroxMount(t, l, k), MobCategory.CREATURE,
+                    k.width, k.height, k.height * 0.85F, b -> b.clientTrackingRange(10)));
+    }
+
+    public static EntityType<FeroxMount> mount(FeroxMount.Kind k) { return MOUNTS.get(k).get(); }
+
     private static RegistryObject<EntityType<CaveGrazer>> grazer(String id, EntityType.EntityFactory<CaveGrazer> factory) {
         return register(id, factory, MobCategory.CREATURE, 1.05F, 1.1F, 0.8F, b -> b.clientTrackingRange(10));
     }
@@ -89,6 +108,7 @@ public final class VerdureEntities {
             EntityType.EntityFactory<WildMob> make = w == Wild.CRIMSON_BEHEMOTH ? (t, l) -> new CrimsonBehemoth(t, l)
                     : w == Wild.THORN_MATRIARCH ? (t, l) -> new ThornMatriarch(t, l) : w == Wild.BRIAR_KING ? (t, l) -> new BriarKing(t, l)
                     : w == Wild.CARRION_BLOOM ? (t, l) -> new CarrionBloom(t, l)
+                    : w == Wild.HOARFROST_BLOOM ? (t, l) -> new HoarfrostBloom(t, l)
                     : GrottoBeetle.is(w) ? (t, l) -> new GrottoBeetle(t, l, w)
                     : w.move == Move.FLY ? (t, l) -> new WildFlier(t, l, w) : (t, l) -> new WildMob(t, l, w);
             WILD.put(w, register(w.id, make, MobCategory.MONSTER, w.width, w.height, w.height * 0.8F, b -> {

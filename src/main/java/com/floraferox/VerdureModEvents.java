@@ -48,6 +48,10 @@ public final class VerdureModEvents {
         e.put(VerdureEntities.GLOWGILL.get(), CaveGrazer.createAttributes().build());
         e.put(VerdureEntities.DRIPLEAF_TOAD.get(), CaveGrazer.createAttributes().build());
         e.put(VerdureEntities.COIL_SNAIL.get(), CaveGrazer.createAttributes().build());
+        e.put(VerdureEntities.THORNLING.get(), Thornling.createAttributes().build());
+        e.put(VerdureEntities.EMBER_GNAT.get(), EmberGnat.createAttributes().build());
+        e.put(VerdureEntities.RIME_MOTH.get(), RimeMoth.createAttributes().build());
+        for (FeroxMount.Kind k : FeroxMount.Kind.values()) e.put(VerdureEntities.mount(k), FeroxMount.createAttributes().build());
         for (Ferox f : Ferox.values()) e.put(VerdureEntities.ferox(f), FeroxMob.createAttributes(f).build());
         for (Wild w : Wild.values()) e.put(VerdureEntities.wild(w), WildMob.createAttributes(w).build());
     }
@@ -66,6 +70,8 @@ public final class VerdureModEvents {
         e.register(VerdureEntities.COIL_SNAIL.get(), SpawnPlacements.Type.ON_GROUND, h, CaveGrazer::checkSpawn, op);
         for (Ferox f : Ferox.values()) ferox(e, VerdureEntities.ferox(f), f);
         for (Wild w : Wild.values()) wild(e, VerdureEntities.wild(w), w);
+        for (FeroxMount.Kind k : FeroxMount.Kind.values())
+            e.register(VerdureEntities.mount(k), SpawnPlacements.Type.ON_GROUND, h, FeroxMount::checkSpawn, op);
     }
 
     private static <T extends FeroxMob> void ferox(SpawnPlacementRegisterEvent e, EntityType<T> type, Ferox f) {
@@ -90,6 +96,10 @@ public final class VerdureModEvents {
             e.accept(VerdureItems.GLOWGILL_EGG.get());
             e.accept(VerdureItems.DRIPLEAF_TOAD_EGG.get());
             e.accept(VerdureItems.COIL_SNAIL_EGG.get());
+            e.accept(VerdureItems.THORNLING_EGG.get());
+            e.accept(VerdureItems.EMBER_GNAT_EGG.get());
+            e.accept(VerdureItems.RIME_MOTH_EGG.get());
+            for (FeroxMount.Kind k : FeroxMount.Kind.values()) e.accept(VerdureItems.MOUNT_EGGS.get(k).get());
             for (Ferox f : Ferox.values()) e.accept(VerdureItems.FEROX_EGGS.get(f).get());
             for (Wild w : Wild.values()) e.accept(VerdureItems.WILD_EGGS.get(w).get());
         }

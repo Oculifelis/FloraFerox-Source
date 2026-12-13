@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Difficulty;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -43,7 +44,8 @@ public class CarrionBudBlock extends Block {
     /** The bait is taken: the bud drops and the Bloom roots on the floor below it (null if it couldn't). */
     public static CarrionBloom wake(ServerLevel level, BlockPos pos) {
         BlockState s = level.getBlockState(pos);
-        if (!(s.getBlock() instanceof CarrionBudBlock) || s.getValue(SPENT)) return null;
+        if (!(s.getBlock() instanceof CarrionBudBlock) || s.getValue(SPENT) || level.getDifficulty() == Difficulty.PEACEFUL
+                || !VerdureConfig.boss(Wild.CARRION_BLOOM)) return null;
         BlockPos floor = floor(level, pos);
         if (floor == null) return null;
         var b = VerdureEntities.wild(Wild.CARRION_BLOOM).spawn(level, floor, MobSpawnType.TRIGGERED);
@@ -102,6 +104,7 @@ public class CarrionBudBlock extends Block {
 
         @Override
         public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
+            if (!VerdureConfig.boss(Wild.CARRION_BLOOM)) return false;
             var level = ctx.level();
             BlockPos at = ctx.origin();
             if (!level.getBlockState(at).isAir()) return false;

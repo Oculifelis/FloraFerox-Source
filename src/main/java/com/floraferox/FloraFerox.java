@@ -16,6 +16,7 @@ public final class FloraFerox {
 
     public FloraFerox() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
+        net.minecraftforge.fml.ModLoadingContext.get().registerConfig(net.minecraftforge.fml.config.ModConfig.Type.COMMON, VerdureConfig.SPEC);   // 1.26: on/off switches by group
         GrottoData.init();                               // 1.21: the deep grottoes' tables, blocks and items (section 18)
         GrottoBlocks.init();
         GrottoItems.init();
@@ -35,6 +36,8 @@ public final class FloraFerox {
         VerdureSets.LOOT_MODIFIERS.register(modBus);         // 1.20.1: Smelter's Touch
         GunTrigger.register();
         VerdureWeapons.Whip.register();                  // 1.6: the whips are Fundamentum cord whips
+        Pets.init();
+        MountRules.init();                               // 1.24: mount tables, the bond's look and health                                     // 1.24: pet table and the summon look hook
     }
 
     public static ResourceLocation id(String path) {

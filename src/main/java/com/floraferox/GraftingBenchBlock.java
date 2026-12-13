@@ -22,7 +22,10 @@ public class GraftingBenchBlock extends Block {
 
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
-        if (!level.isClientSide()) player.openMenu(state.getMenuProvider(level, pos));
+        if (!level.isClientSide()) {
+            if (VerdureConfig.on("features.grafting_bench")) player.openMenu(state.getMenuProvider(level, pos));
+            else player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.floraferox.switched_off"), true);
+        }
         return InteractionResult.SUCCESS;
     }
 

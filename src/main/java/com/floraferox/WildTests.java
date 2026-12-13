@@ -165,6 +165,55 @@ public final class WildTests {
         });
     }
 
+    /** 1.25: the Hoarfrost Bloom throws icicles at range and, hurt below half, breathes its spore cloud. */
+    static void hoarfrostBloomThrowsAndBreathes(GameTestHelper h) {
+        Pig pig = VerdureGameTests.prey(h, Vec3.ZERO);
+        pig.setHealth(pig.getMaxHealth());
+        HoarfrostBloom b = (HoarfrostBloom) VerdureGameTests.spawn(h, VerdureEntities.wild(Wild.HOARFROST_BLOOM), new Vec3(8, 0, 0));
+        h.assertTrue(Math.abs(b.getMaxHealth() - 300F) < 0.01F, "it has 300 health, not " + b.getMaxHealth());
+        b.setHealth(b.getMaxHealth() * 0.4F);
+        b.setTarget(pig);
+        h.succeedWhen(() -> {
+            h.assertTrue(b.fans > 0, "it threw an icicle fan");
+            b.discard();
+            pig.discard();
+        });
+    }
+
+    /** The warning stays on its marked ground. Walls and high ledges shelter nearby targets. */
+    static void hoarfrostCloudSlowsAndFreezes(GameTestHelper h) {
+        HoarfrostBloom b = (HoarfrostBloom) VerdureGameTests.spawn(h, VerdureEntities.wild(Wild.HOARFROST_BLOOM), Vec3.ZERO);
+        Pig inside = VerdureGameTests.prey(h, new Vec3(5.75, 0, 0));
+        Pig outside = VerdureGameTests.prey(h, new Vec3(-6.25, 0, 0));
+        Pig behindWall = VerdureGameTests.prey(h, new Vec3(0, 0, 4));
+        Pig onLedge = VerdureGameTests.prey(h, new Vec3(0, 3, -4));
+        BlockPos wall = b.blockPosition().offset(0, 0, 2);
+        h.getLevel().setBlock(wall, Blocks.STONE.defaultBlockState(), 3);
+        h.getLevel().setBlock(wall.above(), Blocks.STONE.defaultBlockState(), 3);
+        b.setNoAi(true);
+        b.setTarget(inside);
+        for (int i = 0; i < HoarfrostBloom.CLOUD_EVERY + 24; i++) b.customServerAiStep();
+        h.assertTrue(b.clouds == 0, "the cloud stays off at full health");
+        b.setHealth(b.getMaxHealth() * 0.4F);
+        b.customServerAiStep();
+        b.setPos(b.getX() - 4, b.getY(), b.getZ());
+        for (int i = 0; i < 23; i++) b.customServerAiStep();
+        h.assertTrue(b.clouds == 0, "the warning gives players time to move");
+        b.customServerAiStep();
+        var chill = inside.getEffect(MobEffects.MOVEMENT_SLOWDOWN);
+        h.assertTrue(b.clouds == 1 && chill != null && chill.getAmplifier() == 2
+                && inside.getTicksFrozen() >= inside.getTicksRequiredToFreeze(), "the cloud slows and freezes a target inside its ring");
+        h.assertTrue(!outside.hasEffect(MobEffects.MOVEMENT_SLOWDOWN) && outside.getTicksFrozen() == 0, "the cloud leaves a target outside its ring alone");
+        h.assertTrue(behindWall.getTicksFrozen() == 0, "a solid wall blocks the frost");
+        h.assertTrue(onLedge.getTicksFrozen() == 0, "a ledge above the warning is outside the burst");
+        behindWall.discard();
+        onLedge.discard();
+        b.discard();
+        inside.discard();
+        outside.discard();
+        h.succeed();
+    }
+
     /** Only what data.py DROPS lists: a loot table each, and something in 400 kills. */
     static void eachDropsItsOwn(GameTestHelper h) {
         ServerLevel level = h.getLevel();
@@ -179,9 +228,20 @@ public final class WildTests {
             for (int i = 0; i < 400; i++) {
                 LootParams p = new LootParams.Builder(level).withParameter(LootContextParams.THIS_ENTITY, m).withParameter(LootContextParams.ORIGIN, m.position())
                         .withParameter(LootContextParams.DAMAGE_SOURCE, level.damageSources().generic()).create(LootContextParamSets.ENTITY);
-                for (ItemStack s : table.getRandomItems(p)) if (ItemStack.isSameItem(s, token)) tokens += s.getCount();
+                var drops = table.getRandomItems(p);
+                if (w == Wild.HOARFROST_BLOOM) {
+                    List<Spoil> frost = List.of(new Spoil(VerdureItems.RIME_COCOON.get(), 1, 1), new Spoil(Items.SNOWBALL, 8, 16),
+                            new Spoil(Items.PACKED_ICE, 4, 8), new Spoil(Items.BLUE_ICE, 2, 4));
+                    h.assertTrue(drops.size() == frost.size(), "the Bloom drops its four frost rewards");
+                    for (Spoil reward : frost) {
+                        int count = drops.stream().filter(s -> s.is(reward.item())).mapToInt(ItemStack::getCount).sum();
+                        h.assertTrue(count >= reward.lo() && count <= reward.hi(), "Bloom reward " + reward.item() + " count " + count);
+                    }
+                } else {
+                    for (ItemStack s : drops) if (ItemStack.isSameItem(s, token)) tokens += s.getCount();
+                }
             }
-            h.assertTrue(tokens > 120, w + " drops its family's token: " + tokens + " in 400");
+            if (w != Wild.HOARFROST_BLOOM) h.assertTrue(tokens > 120, w + " drops its family's token: " + tokens + " in 400");
             m.discard();
         }
         h.succeed();

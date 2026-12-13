@@ -577,6 +577,7 @@ public class WildMob extends Monster implements Looks.Wearer {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
+        if (dead || isDeadOrDying()) return false;                                     // already dying: nothing more to hurt
         if (act == Act.BURROW && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;   // safe under the ground
         boolean hurt = super.hurt(source, VerdureDamage.scale(profile.kind, source, amount));
         if (!hurt || !(source.getEntity() instanceof LivingEntity a) || a == this) return hurt;
@@ -624,6 +625,7 @@ public class WildMob extends Monster implements Looks.Wearer {
             case TUBERHORN -> SoundEvents.ROOTED_DIRT_BREAK;
             case BLOOMBACK -> SoundEvents.AZALEA_LEAVES_BREAK;
             case SNAREMAW -> SoundEvents.BIG_DRIPLEAF_TILT_DOWN;
+            case HOARFROST_BLOOM -> SoundEvents.POWDER_SNOW_BREAK;
         };
     }
 

@@ -1,0 +1,14 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": [
+    "minecraft:swamp",
+    "minecraft:river",
+    "minecraft:savanna"
+  ],
+  "spawners": {
+    "type": "floraferox:stilt_strider",
+    "weight": 3,
+    "minCount": 1,
+    "maxCount": 1
+  }
+}

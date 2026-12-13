@@ -1,0 +1,13 @@
+{
+  "entity": "floraferox:vinewyrm",
+  "saddle": "floraferox:leafguard_saddle",
+  "grown": {
+    "item": "floraferox:lanterncup",
+    "count": 4
+  },
+  "third": {
+    "item": "floraferox:bonding_twine",
+    "count": 1
+  },
+  "bond": "floraferox:vinewyrm_bond"
+}

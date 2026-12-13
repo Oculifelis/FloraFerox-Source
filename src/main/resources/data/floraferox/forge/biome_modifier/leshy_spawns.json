@@ -1,0 +1,25 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": [
+    "minecraft:forest",
+    "minecraft:flower_forest",
+    "minecraft:plains",
+    "minecraft:meadow",
+    "minecraft:sunflower_plains",
+    "minecraft:birch_forest",
+    "minecraft:old_growth_birch_forest",
+    "minecraft:taiga",
+    "minecraft:snowy_plains",
+    "minecraft:snowy_taiga",
+    "minecraft:grove",
+    "minecraft:savanna",
+    "minecraft:badlands",
+    "floraferox:flower_grotto"
+  ],
+  "spawners": {
+    "type": "floraferox:leshy",
+    "weight": 1,
+    "minCount": 1,
+    "maxCount": 1
+  }
+}

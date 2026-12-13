@@ -36,6 +36,10 @@ public final class VerdureBlocks {
     public static final RegistryObject<GraftingBenchBlock> GRAFTING_BENCH = BLOCKS.register("grafting_bench", () -> new GraftingBenchBlock(
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD)));
 
+    /** 1.24: turns a tamed mount into its bond (MountRules). */
+    public static final RegistryObject<BondingStumpBlock> BONDING_STUMP = BLOCKS.register("bonding_stump", () -> new BondingStumpBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0F).sound(SoundType.WOOD).noOcclusion()));
+
     public static final RegistryObject<HopperDenBlock> HOPPER_DEN = BLOCKS.register("thorn_hopper_den", () -> new HopperDenBlock(
             BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(0.6F).randomTicks().sound(SoundType.ROOTED_DIRT)));
 
@@ -59,12 +63,16 @@ public final class VerdureBlocks {
     public static final RegistryObject<CarrionBudBlock> CARRION_BUD = BLOCKS.register("carrion_bud", () -> new CarrionBudBlock(
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_MAGENTA).noCollission().noOcclusion().strength(-1F, 3600000F).sound(SoundType.SPORE_BLOSSOM)
                     .lightLevel(s -> s.getValue(CarrionBudBlock.SPENT) ? 0 : 6).noLootTable()));
+    public static final RegistryObject<FrozenCocoonBlock> FROZEN_COCOON = BLOCKS.register("frozen_cocoon", () -> new FrozenCocoonBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.ICE).noOcclusion().strength(-1F, 3600000F).sound(SoundType.GLASS)
+                    .lightLevel(s -> s.getValue(FrozenCocoonBlock.SPENT) ? 0 : 5).noLootTable()));
 
     public static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(Registries.FEATURE, FloraFerox.MODID);
     public static final RegistryObject<HopperDenBlock.DenFeature> DEN_FEATURE = FEATURES.register("thorn_hopper_den", HopperDenBlock.DenFeature::new);
     public static final RegistryObject<BehemothCoreBlock.MoundFeature> MOUND_FEATURE = FEATURES.register("behemoth_mound", BehemothCoreBlock.MoundFeature::new);
     public static final RegistryObject<BriarThroneBlock.ThroneFeature> THRONE_FEATURE = FEATURES.register("briar_throne", BriarThroneBlock.ThroneFeature::new);
     public static final RegistryObject<CarrionBudBlock.BudFeature> BUD_FEATURE = FEATURES.register("carrion_bud", CarrionBudBlock.BudFeature::new);
+    public static final RegistryObject<FrozenCocoonBlock.CocoonFeature> COCOON_FEATURE = FEATURES.register("frozen_cocoon", FrozenCocoonBlock.CocoonFeature::new);
 
     public static final RegistryObject<MenuType<GraftingMenu>> GRAFTING_MENU = MENUS.register("grafting_bench",
             () -> new MenuType<>(GraftingMenu::new, FeatureFlags.DEFAULT_FLAGS));

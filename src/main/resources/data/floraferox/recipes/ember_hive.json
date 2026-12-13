@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "tag": "floraferox:ember_hives"
+    },
+    {
+      "item": "floraferox:pulseroot"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "item": "floraferox:ember_hive"
+  }
+}

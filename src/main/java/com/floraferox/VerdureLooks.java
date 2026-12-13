@@ -283,6 +283,25 @@ public final class VerdureLooks {
             case "coil_snail" -> new Look[] { BASE,
                 new Look("x_brown", "common", new String[] {  }, null, false, false),
             };
+            case "thornling" -> new Look[] { BASE,
+                new Look("e_burr", "item", new String[] {  }, null, false, true),
+                new Look("f_moonthorn", "item", new String[] {  }, null, false, true),
+            };
+            case "ember_gnat" -> new Look[] { BASE,
+                new Look("b2_cinder_seeds", "item", new String[] {  }, null, false, true),
+                new Look("d2_flame_tails", "item", new String[] {  }, null, false, true),
+            };
+            case "rime_moth" -> new Look[] { BASE,
+                new Look("b2_crystal", "item", new String[] {  }, null, false, true),
+                new Look("c2_long_tail", "item", new String[] {  }, null, false, true),
+            };
+            case "leshy" -> new Look[] { BASE,
+                new Look("c8_sunbloom", "biome", new String[] { "minecraft:plains", "minecraft:meadow", "minecraft:sunflower_plains" }, null, false, true),
+                new Look("c8_bluebell", "biome", new String[] { "minecraft:birch_forest", "minecraft:old_growth_birch_forest", "minecraft:taiga", "minecraft:old_growth_pine_taiga", "minecraft:old_growth_spruce_taiga" }, null, false, true),
+                new Look("c8_frostblossom", "biome", new String[] { "#c:is_snowy" }, null, false, true),
+                new Look("c8_emberlily", "biome", new String[] { "minecraft:savanna", "minecraft:savanna_plateau", "minecraft:windswept_savanna", "minecraft:badlands", "minecraft:eroded_badlands", "minecraft:wooded_badlands" }, null, false, true),
+                new Look("c8_crown", "rare", new String[] { "floraferox:flower_grotto" }, null, false, true),
+            };
             default -> new Look[] { BASE };
         };
     }

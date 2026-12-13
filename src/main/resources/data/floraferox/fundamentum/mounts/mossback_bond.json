@@ -1,0 +1,11 @@
+{
+  "item": "floraferox:mossback_bond",
+  "entity": "floraferox:mossback",
+  "speed": 0.253,
+  "jump": 0.66,
+  "step_height": 1.0,
+  "health": 26.0,
+  "invulnerable": false,
+  "death_cooldown": 2400,
+  "climbs": true
+}

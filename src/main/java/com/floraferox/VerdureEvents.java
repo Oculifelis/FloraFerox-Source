@@ -45,9 +45,36 @@ public final class VerdureEvents {
         };
     }
 
+    /**
+     * 1.26, the common config: creatures whose group is off get no new spawns (natural, chunk generation, spawners, eggs),
+     * and natural spawns skip the optional biome mods' biomes while those modules are off.
+     */
+    @SubscribeEvent
+    public static void finalizeSpawn(net.minecraftforge.event.entity.living.MobSpawnEvent.FinalizeSpawn e) {
+        if (!VerdureConfig.entityOn(e.getEntity().getType())) {
+            e.setSpawnCancelled(true);
+            return;
+        }
+        net.minecraft.world.entity.MobSpawnType why = e.getSpawnType();
+        if ((why == net.minecraft.world.entity.MobSpawnType.NATURAL || why == net.minecraft.world.entity.MobSpawnType.CHUNK_GENERATION)
+                && FloraFerox.MODID.equals(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getEntity().getType()).getNamespace())) {
+            var biome = e.getLevel().getBiome(BlockPos.containing(e.getX(), e.getY(), e.getZ())).unwrapKey();
+            if (biome.isPresent() && !VerdureConfig.biomeOn(biome.get().location().getNamespace())) e.setSpawnCancelled(true);
+        }
+    }
+
+    /**
+     * The catch-all for the same rule: summons, herbs and code that adds a creature without a spawn check. Creatures
+     * loaded from a saved world are left alone, so switching a group off never deletes anything.
+     */
+    @SubscribeEvent
+    public static void joinLevel(net.minecraftforge.event.entity.EntityJoinLevelEvent e) {
+        if (!e.loadedFromDisk() && !e.getLevel().isClientSide() && !VerdureConfig.entityOn(e.getEntity().getType())) e.setCanceled(true);
+    }
+
     @SubscribeEvent
     public static void harvest(BlockEvent.BreakEvent e) {
-        if (!(e.getLevel() instanceof ServerLevel level) || e.getPlayer().isSpectator()) return;
+        if (!(e.getLevel() instanceof ServerLevel level) || e.getPlayer().isSpectator() || !VerdureConfig.on("features.flower_ambush")) return;
         if (e.getState().getBlock() instanceof HerbCropBlock crop) {
             if (crop.isMaxAge(e.getState()) && level.getRandom().nextInt(VerdureRules.CROP_WAKE_ONE_IN) == 0) wake(level, e.getPos(), crop.herb);
             return;

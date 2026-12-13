@@ -27,7 +27,10 @@ final class CompatTests {
     static void bossChecklistEntriesResolve(GameTestHelper h) {
         JsonObject lang = json(h, "/assets/floraferox/lang/en_us.json").getAsJsonObject();
         h.assertTrue(lang.has("boss_checklist.mod.floraferox"), "the checklist names the mod");
-        int n = 0;
+        var expected = new java.util.HashSet<String>();
+        for (VerdureRules.Wild boss : VerdureRules.Wild.values())
+            if (boss.is(VerdureRules.BOSS)) expected.add("floraferox:" + boss.id);
+        var clientIds = new java.util.HashSet<String>();
         for (JsonElement e : json(h, "/assets/boss_checklist/bosses.json").getAsJsonArray()) {
             JsonObject b = e.getAsJsonObject();
             ResourceLocation id = new ResourceLocation(b.get("id").getAsString());
@@ -39,23 +42,26 @@ final class CompatTests {
                 String item = d.getAsString().split("#")[0];
                 h.assertTrue(BuiltInRegistries.ITEM.containsKey(new ResourceLocation(item)), id + " drop " + item + " is a real item");
             }
-            n++;
+            h.assertTrue(clientIds.add(id.toString()), "duplicate checklist boss " + id);
         }
-        h.assertTrue(n == 4, "four bosses listed, not " + n);
-        int ids = json(h, "/data/boss_checklist/server_bosses_ids.json").getAsJsonArray().size();
-        h.assertTrue(ids == 4, "four server ids, not " + ids);
-        // With Boss Checklist in the run (-PextraModsDir=...), its server side must have read our four ids.
+        h.assertTrue(clientIds.equals(expected), "the checklist lists every Flora Ferox boss: " + clientIds);
+        var serverIds = new java.util.HashSet<String>();
+        for (JsonElement e : json(h, "/data/boss_checklist/server_bosses_ids.json").getAsJsonArray()) {
+            String id = e.getAsJsonObject().get("id").getAsString();
+            h.assertTrue(serverIds.add(id), "duplicate defeat tracking id " + id);
+        }
+        h.assertTrue(serverIds.equals(expected), "defeat tracking covers every Flora Ferox boss: " + serverIds);
         if (net.minecraftforge.fml.ModList.get().isLoaded("boss_checklist")) {
             try {
                 java.lang.reflect.Method isBoss = Class.forName("com.yori3o.boss_checklist.common.server.data.ServerBossIdsLoader")
                         .getMethod("isBoss", String.class);
-                for (String b : new String[] { "thorn_matriarch", "briar_king", "carrion_bloom", "crimson_behemoth" })
-                    h.assertTrue((Boolean) isBoss.invoke(null, "floraferox:" + b), "Boss Checklist counts floraferox:" + b + " as a boss");
+                for (String id : expected)
+                    h.assertTrue((Boolean) isBoss.invoke(null, id), "Boss Checklist counts " + id + " as a boss");
             } catch (ReflectiveOperationException e) {
                 throw new IllegalStateException("Boss Checklist's id loader changed shape", e);
             }
-            com.mojang.logging.LogUtils.getLogger().info("Boss Checklist present: it counts all four Flora Ferox bosses");
         }
         h.succeed();
     }
+
 }

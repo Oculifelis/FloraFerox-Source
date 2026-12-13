@@ -83,5 +83,85 @@
     "health": 420,
     "armor": 10,
     "type": 1
+  },
+  {
+    "id": "floraferox:hoarfrost_bloom",
+    "drops": [
+      "floraferox:rime_cocoon",
+      "minecraft:snowball",
+      "minecraft:packed_ice",
+      "minecraft:blue_ice"
+    ],
+    "scale": 9,
+    "y_offset": 0,
+    "broken_model": false,
+    "additional_info": true,
+    "position": 41,
+    "health": 300,
+    "armor": 8,
+    "type": 1
+  },
+  {
+    "id": "floraferox:tuberhorn",
+    "drops": [
+      "floraferox:tuberhorn_horn",
+      "floraferox:coil_yam",
+      "minecraft:hanging_roots",
+      "floraferox:yam_log",
+      "floraferox:mirecap_token",
+      "floraferox:mirecap_seeds",
+      "floraferox:ember_graft#50%",
+      "floraferox:rime_graft#35%"
+    ],
+    "scale": 11,
+    "y_offset": 0,
+    "broken_model": false,
+    "additional_info": true,
+    "position": 50,
+    "health": 360,
+    "armor": 8,
+    "type": 1
+  },
+  {
+    "id": "floraferox:bloomback",
+    "drops": [
+      "floraferox:bloomback_petal",
+      "floraferox:bloomstar",
+      "floraferox:lanterncup",
+      "floraferox:grotto_lily",
+      "floraferox:duskpetal_token",
+      "floraferox:duskpetal_seeds",
+      "floraferox:ember_graft#50%",
+      "floraferox:rime_graft#35%"
+    ],
+    "scale": 12,
+    "y_offset": 0,
+    "broken_model": false,
+    "additional_info": true,
+    "position": 60,
+    "health": 320,
+    "armor": 6,
+    "type": 1
+  },
+  {
+    "id": "floraferox:snaremaw",
+    "drops": [
+      "floraferox:snaremaw_fang",
+      "floraferox:bog_sundew",
+      "minecraft:slime_ball",
+      "minecraft:mud",
+      "floraferox:moonwisp_token",
+      "floraferox:moonwisp_seeds",
+      "floraferox:ember_graft#50%",
+      "floraferox:rime_graft#35%"
+    ],
+    "scale": 11,
+    "y_offset": 0,
+    "broken_model": false,
+    "additional_info": true,
+    "position": 70,
+    "health": 340,
+    "armor": 7,
+    "type": 1
   }
 ]

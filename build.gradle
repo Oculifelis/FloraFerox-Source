@@ -4,11 +4,11 @@ plugins {
     id 'net.minecraftforge.gradle' version '[6.0.24,6.2)'
 }
 
-version = "${mod_version}+${minecraft_version}-forge"
+version = mod_version
 group = mod_group_id
 
 base {
-    archivesName = mod_id
+    archivesName = "${mod_id}-${minecraft_version}"
 }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
@@ -89,13 +89,12 @@ repositories {
     // Fundamentum for Forge 1.20.1 (the shared core mod), from its local maven repo
     maven {
         name = 'Fundamentum (local)'
-        url = uri(providers.gradleProperty('fundamentum_repo').getOrElse('repo'))
+        url = project.findProperty('fundamentum_repo') ?: 'repo'
         content { includeGroup 'com.fundamentum' }
     }
-    // Older Fundamentum jars can be supplied in libs/ or through -Pfundamentum_libs.
+    // a local copy in libs/
     flatDir {
         dirs 'libs'
-        if (project.hasProperty('fundamentum_libs')) dirs project.property('fundamentum_libs')
     }
 }
 

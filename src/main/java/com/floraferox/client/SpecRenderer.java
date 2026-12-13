@@ -83,6 +83,28 @@ public class SpecRenderer<T extends Mob> extends MobRenderer<T, EntityModel<T>> 
                 m.renderToBuffer(pose, buffers.getBuffer(glowType(look)), 0xF000F0, OverlayTexture.NO_OVERLAY, g / 255F, g / 255F, g / 255F, 1F);
             }
         });
+        // a worn barding: the mount's own paint again in a tinted, see-through shell a little larger, scaled from its feet
+        addLayer(new RenderLayer<T, EntityModel<T>>(this) {
+            @Override
+            public void render(PoseStack pose, MultiBufferSource buffers, int light, T entity, float limbSwing, float limbAmount,
+                               float partial, float age, float headYaw, float headPitch) {
+                int tint = bardingOf(entity);
+                if (tint == 0 || entity.isInvisible()) return;
+                pose.pushPose();
+                pose.translate(0F, 1.501F, 0F);
+                pose.scale(1.06F, 1.04F, 1.06F);
+                pose.translate(0F, -1.501F, 0F);
+                getParentModel().renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucent(getTextureLocation(entity))), light,
+                        OverlayTexture.NO_OVERLAY, (tint >> 16 & 0xFF) / 255F, (tint >> 8 & 0xFF) / 255F, (tint & 0xFF) / 255F, (tint >>> 24) / 255F);
+                pose.popPose();
+            }
+        });
+    }
+
+    /** The worn barding's tint (alpha included), 0 for none. */
+    private static int bardingOf(Mob entity) {
+        com.floraferox.MountRules.Barding b = entity instanceof com.floraferox.FeroxMount m ? com.floraferox.MountRules.barding(m.getBodyArmorItem()) : null;
+        return b == null ? 0 : 0x9A000000 | b.tint() & 0xFFFFFF;
     }
 
     /** The emissive pass; a creature with several forms picks one per render state. */

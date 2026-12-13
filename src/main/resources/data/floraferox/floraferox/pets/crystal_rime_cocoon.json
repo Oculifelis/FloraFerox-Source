@@ -1,0 +1,10 @@
+{
+  "item": "floraferox:crystal_rime_cocoon",
+  "look": "b2_crystal",
+  "whip_tier": 2,
+  "whip_speed_ticks": 60,
+  "whip_speed_level": 1,
+  "bite_interval": 20,
+  "leap_range": 0.0,
+  "leap_cooldown": 0
+}

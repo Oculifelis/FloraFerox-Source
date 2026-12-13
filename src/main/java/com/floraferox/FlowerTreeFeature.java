@@ -36,6 +36,7 @@ public class FlowerTreeFeature extends Feature<FlowerTreeFeature.Config> {
 
     @Override
     public boolean place(FeaturePlaceContext<Config> ctx) {
+        if (!VerdureConfig.on("worldgen.giant_flower_trees")) return false;
         WorldGenLevel level = ctx.level();
         RandomSource random = ctx.random();
         BlockPos base = ctx.origin();

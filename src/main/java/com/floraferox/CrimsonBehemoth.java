@@ -76,7 +76,7 @@ public class CrimsonBehemoth extends WildMob {
 
     public final BossStateMachine<Phase> phase = new BossStateMachine<>(Phase.class, Phase.WAKE)
             .allow((from, to) -> from != Phase.DYING).onChange((from, to) -> entered(from, to));
-    private final ServerBossEvent bar = new ServerBossEvent(Mth.createInsecureUUID(random), getDisplayName(), BossEvent.BossBarColor.RED,
+    private final ServerBossEvent bar = new ServerBossEvent(Mth.createInsecureUUID(random), BossBarNames.of(this), BossEvent.BossBarColor.RED,
             BossEvent.BossBarOverlay.NOTCHED_10);
 
     private Moves move = Moves.IDLE;
@@ -453,6 +453,7 @@ public class CrimsonBehemoth extends WildMob {
 
     /** Party scaling at the end of its wake: +EXTRA_PLAYER_HEALTH health for each player in the ring past the first. */
     private void party(ServerLevel level) {
+        if (isDeadOrDying()) return;                                                   // killed before its wake ended: stay dead
         Vec3 c = core != null ? Vec3.atBottomCenterOf(core) : position();
         long players = level.players().stream().filter(p -> !p.isSpectator() && p.distanceToSqr(c) <= RING_RADIUS * RING_RADIUS).count();
         AttributeInstance health = getAttribute(Attributes.MAX_HEALTH);
@@ -566,10 +567,25 @@ public class CrimsonBehemoth extends WildMob {
 
     /** No one came back: it sinks into its mound, healed, and the ring falls; the mound can be woken again. */
     public void sink(ServerLevel level) {
+        settled = true;
         fall(level);
         if (level.getBlockState(core).getBlock() instanceof BehemothCoreBlock) BehemothCoreBlock.ready(level, core);
         level.sendParticles(ParticleTypes.CRIMSON_SPORE, getX(), getY() + 1, getZ(), 80, 2, 1, 2, 0.05);
         discard();
+    }
+
+    /** Whether it already sank (so a discard after that leaves the core alone). */
+    private boolean settled;
+
+    /** Taken away some other way (Peaceful, a command): the ring and pillars fall and the core can be woken again. */
+    @Override
+    public void remove(Entity.RemovalReason reason) {
+        if (reason == Entity.RemovalReason.DISCARDED && !settled && core != null && !isDeadOrDying() && level() instanceof ServerLevel level) {
+            settled = true;
+            fall(level);
+            if (level.getBlockState(core).getBlock() instanceof BehemothCoreBlock) BehemothCoreBlock.ready(level, core);
+        }
+        super.remove(reason);
     }
 
     /** The ring and the pillars go. */
@@ -621,6 +637,7 @@ public class CrimsonBehemoth extends WildMob {
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (dead || isDeadOrDying()) return false;
         if (phase.isAny(Phase.WAKE, Phase.ROAR, Phase.DYING) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
         if (flaring()) amount *= FLARE_BONUS;                                       // its cracks flare: any hit bites deeper
         boolean coated = ElementAuras.find(this, VerdureElements.SPORE) != null && VerdureElements.FIRE.matches(source);
@@ -716,12 +733,12 @@ public class CrimsonBehemoth extends WildMob {
         ring = new ArrayList<>(in.read("Ring", BlockPos.CODEC.listOf()).orElse(List.of()));
         pillars = new ArrayList<>(in.read("Pillars", BlockPos.CODEC.listOf()).orElse(List.of()));
         if (core != null) setHomeTo(core, RING_RADIUS - 2);
-        if (hasCustomName()) bar.setName(getDisplayName());
+        if (hasCustomName()) bar.setName(BossBarNames.of(this));
     }
 
     @Override
     public void setCustomName(net.minecraft.network.chat.Component name) {
         super.setCustomName(name);
-        bar.setName(getDisplayName());
+        bar.setName(BossBarNames.of(this));
     }
 }

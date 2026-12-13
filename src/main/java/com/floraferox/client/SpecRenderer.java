@@ -84,6 +84,20 @@ public class SpecRenderer<T extends Mob> extends MobRenderer<T, SpecRenderState,
             @Override
             public RenderType renderType() { return glow; }
         });
+        // a worn barding: the mount's own paint again in a tinted, see-through shell a little larger, scaled from its feet
+        addLayer(new net.minecraft.client.renderer.entity.layers.RenderLayer<>(this) {
+            @Override
+            public void submit(PoseStack pose, SubmitNodeCollector collector, int light, SpecRenderState state, float yRot, float xRot) {
+                if (state.barding == 0 || state.isInvisible) return;
+                pose.pushPose();
+                pose.translate(0F, 1.501F, 0F);
+                pose.scale(1.06F, 1.04F, 1.06F);
+                pose.translate(0F, -1.501F, 0F);
+                collector.order(2).submitModel(getParentModel(), state, pose, RenderTypes.entityTranslucent(getTextureLocation(state)),
+                        light, OverlayTexture.NO_OVERLAY, state.barding, null, state.outlineColor, null);
+                pose.popPose();
+            }
+        });
     }
 
     /** The emissive pass; a creature with several forms picks one per render state. */
@@ -124,6 +138,8 @@ public class SpecRenderer<T extends Mob> extends MobRenderer<T, SpecRenderState,
         if (entity.hurtTime > 0) a.hurt = Math.min(1F, (10 - entity.hurtTime + partial) / 10F);
         if (entity.deathTime > 0) a.death = Math.min(1F, (entity.deathTime + partial) / 20F);
         state.look = index.getOrDefault(entity.getData(Looks.LOOK), 0);
+        com.floraferox.MountRules.Barding b = entity instanceof com.floraferox.FeroxMount ? com.floraferox.MountRules.barding(entity.getBodyArmorItem()) : null;
+        state.barding = b == null ? 0 : 0x9A000000 | b.tint() & 0xFFFFFF;
     }
 
     @Override

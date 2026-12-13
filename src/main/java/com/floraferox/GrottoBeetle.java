@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -45,6 +46,7 @@ public class GrottoBeetle extends WildMob {
     @Override
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
+        BossBarNames.refreshDataName(this);
         if (tickCount % 20 != 0) return;
         Boss boss = Bosses.get(this);
         GrottoData.Lair lair = GrottoData.lair(FloraFerox.id(profile.id));
@@ -68,6 +70,14 @@ public class GrottoBeetle extends WildMob {
     public void die(DamageSource source) {
         super.die(source);
         if (level() instanceof ServerLevel level && mound != null) LairMoundBlock.cleared(level, mound, this);
+    }
+
+    /** Taken away without dying (Peaceful, a command): its mound is ready again. */
+    @Override
+    public void remove(Entity.RemovalReason reason) {
+        if (reason == Entity.RemovalReason.DISCARDED && mound != null && !isDeadOrDying() && level() instanceof ServerLevel level)
+            LairMoundBlock.released(level, mound);
+        super.remove(reason);
     }
 
     @Override

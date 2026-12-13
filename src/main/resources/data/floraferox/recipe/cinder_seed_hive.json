@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "#floraferox:ember_hives",
+    "floraferox:duskpetal"
+  ],
+  "result": {
+    "count": 1,
+    "id": "floraferox:cinder_seed_hive"
+  }
+}

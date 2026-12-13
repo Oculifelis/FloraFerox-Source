@@ -1,0 +1,28 @@
+{
+  "entity": "floraferox:thorn_boar",
+  "offering": "floraferox:pulseflare",
+  "calm_ticks": 300,
+  "buck_chance": 0.25,
+  "gore": {
+    "damage": 6.0,
+    "reach": 2.0,
+    "cooldown": 15,
+    "type": "floraferox:mount_gore"
+  },
+  "ability": {
+    "kind": "charge",
+    "power": 0.5,
+    "duration": 12,
+    "damage": 4.0,
+    "damage_max": 8.0,
+    "cooldown": 40
+  },
+  "armor": 4.0,
+  "knockback_resistance": 0.8,
+  "regen_ticks": 600,
+  "wild": {
+    "speed": 0.22,
+    "health": 30.0,
+    "jump": 0.5
+  }
+}

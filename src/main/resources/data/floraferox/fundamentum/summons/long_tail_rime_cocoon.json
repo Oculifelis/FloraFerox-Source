@@ -1,0 +1,10 @@
+{
+  "item": "floraferox:long_tail_rime_cocoon",
+  "entity": "floraferox:rime_moth",
+  "count": 1,
+  "health": 16.0,
+  "damage": 3.0,
+  "speed": 0.35,
+  "respawn": 100,
+  "leash": 24.0
+}

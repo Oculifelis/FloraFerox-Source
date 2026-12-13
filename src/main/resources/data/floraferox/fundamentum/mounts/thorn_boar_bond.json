@@ -1,0 +1,10 @@
+{
+  "item": "floraferox:thorn_boar_bond",
+  "entity": "floraferox:thorn_boar",
+  "speed": 0.22,
+  "jump": 0.5,
+  "step_height": 1.0,
+  "health": 30.0,
+  "invulnerable": false,
+  "death_cooldown": 2400
+}

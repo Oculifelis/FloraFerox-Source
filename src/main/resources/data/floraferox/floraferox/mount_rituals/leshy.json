@@ -1,0 +1,13 @@
+{
+  "entity": "floraferox:leshy",
+  "saddle": "floraferox:rimebark_saddle",
+  "grown": {
+    "item": "floraferox:moonrime",
+    "count": 8
+  },
+  "third": {
+    "item": "floraferox:crownseed",
+    "count": 1
+  },
+  "bond": "floraferox:leshy_bond"
+}

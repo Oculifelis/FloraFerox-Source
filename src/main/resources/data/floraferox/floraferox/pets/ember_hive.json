@@ -1,0 +1,10 @@
+{
+  "item": "floraferox:ember_hive",
+  "look": "base",
+  "whip_tier": 2,
+  "whip_speed_ticks": 60,
+  "whip_speed_level": 1,
+  "bite_interval": 15,
+  "leap_range": 0.0,
+  "leap_cooldown": 0
+}

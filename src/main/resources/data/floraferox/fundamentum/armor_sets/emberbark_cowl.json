@@ -1,0 +1,20 @@
+{
+  "name": "armor_set.floraferox.emberbark_cowl",
+  "pieces": {
+    "head": "floraferox:emberbark_cowl",
+    "chest": "floraferox:emberbark_plate",
+    "legs": "floraferox:emberbark_leggings",
+    "feet": "floraferox:emberbark_boots"
+  },
+  "tiers": [
+    {
+      "pieces": 4,
+      "attributes": [
+        {
+          "attribute": "fundamentum:summon_count",
+          "amount": 1
+        }
+      ]
+    }
+  ]
+}

@@ -212,7 +212,7 @@
         "y": 270
       }
     ],
-    "spent=true": [
+    "spent=true,regrowing=false": [
       {
         "model": "floraferox:block/snaremaw_lair_spent"
       },
@@ -421,6 +421,218 @@
       },
       {
         "model": "floraferox:block/snaremaw_lair_14_spent",
+        "y": 270
+      }
+    ],
+    "spent=true,regrowing=true": [
+      {
+        "model": "floraferox:block/snaremaw_lair_regrowing"
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_regrowing",
+        "y": 90
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_regrowing",
+        "y": 180
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_regrowing",
+        "y": 270
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_2_regrowing"
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_2_regrowing",
+        "y": 90
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_2_regrowing",
+        "y": 180
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_2_regrowing",
+        "y": 270
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_3_regrowing"
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_3_regrowing",
+        "y": 90
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_3_regrowing",
+        "y": 180
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_3_regrowing",
+        "y": 270
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_4_regrowing"
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_4_regrowing",
+        "y": 90
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_4_regrowing",
+        "y": 180
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_4_regrowing",
+        "y": 270
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_5_regrowing"
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_5_regrowing",
+        "y": 90
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_5_regrowing",
+        "y": 180
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_5_regrowing",
+        "y": 270
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_6_regrowing"
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_6_regrowing",
+        "y": 90
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_6_regrowing",
+        "y": 180
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_6_regrowing",
+        "y": 270
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_7_regrowing"
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_7_regrowing",
+        "y": 90
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_7_regrowing",
+        "y": 180
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_7_regrowing",
+        "y": 270
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_8_regrowing"
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_8_regrowing",
+        "y": 90
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_8_regrowing",
+        "y": 180
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_8_regrowing",
+        "y": 270
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_9_regrowing"
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_9_regrowing",
+        "y": 90
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_9_regrowing",
+        "y": 180
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_9_regrowing",
+        "y": 270
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_10_regrowing"
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_10_regrowing",
+        "y": 90
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_10_regrowing",
+        "y": 180
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_10_regrowing",
+        "y": 270
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_11_regrowing"
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_11_regrowing",
+        "y": 90
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_11_regrowing",
+        "y": 180
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_11_regrowing",
+        "y": 270
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_12_regrowing"
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_12_regrowing",
+        "y": 90
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_12_regrowing",
+        "y": 180
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_12_regrowing",
+        "y": 270
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_13_regrowing"
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_13_regrowing",
+        "y": 90
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_13_regrowing",
+        "y": 180
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_13_regrowing",
+        "y": 270
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_14_regrowing"
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_14_regrowing",
+        "y": 90
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_14_regrowing",
+        "y": 180
+      },
+      {
+        "model": "floraferox:block/snaremaw_lair_14_regrowing",
         "y": 270
       }
     ]

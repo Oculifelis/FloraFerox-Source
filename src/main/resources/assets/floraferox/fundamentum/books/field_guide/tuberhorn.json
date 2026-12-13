@@ -5,7 +5,7 @@
   "entity": "floraferox:tuberhorn",
   "order": 100,
   "facts": [
-    "Strikes at close range.",
+    "Lunges forward to gore its prey. Step sideways to dodge.",
     "Its hits slow.",
     "Takes full damage only from melee weapons."
   ],

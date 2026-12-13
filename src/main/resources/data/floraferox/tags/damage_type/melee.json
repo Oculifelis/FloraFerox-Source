@@ -1,6 +1,9 @@
 {
   "values": [
     "floraferox:slash",
-    "floraferox:lash"
+    "floraferox:lash",
+    "floraferox:mount_gore",
+    "floraferox:mount_gore_scorch",
+    "floraferox:mount_gore_frost"
   ]
 }

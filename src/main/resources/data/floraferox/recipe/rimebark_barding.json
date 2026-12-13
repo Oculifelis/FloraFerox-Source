@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "floraferox:rimebark_plate",
+    "minecraft:leather",
+    "minecraft:leather",
+    "#floraferox:herbs/tier3",
+    "#floraferox:herbs/tier3",
+    "floraferox:rime_graft"
+  ],
+  "result": {
+    "count": 1,
+    "id": "floraferox:rimebark_barding"
+  }
+}

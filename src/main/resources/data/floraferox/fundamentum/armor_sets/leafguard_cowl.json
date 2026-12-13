@@ -1,0 +1,20 @@
+{
+  "name": "armor_set.floraferox.leafguard_cowl",
+  "pieces": {
+    "head": "floraferox:leafguard_cowl",
+    "chest": "floraferox:leafguard_plate",
+    "legs": "floraferox:leafguard_leggings",
+    "feet": "floraferox:leafguard_boots"
+  },
+  "tiers": [
+    {
+      "pieces": 4,
+      "attributes": [
+        {
+          "attribute": "fundamentum:summon_count",
+          "amount": 1
+        }
+      ]
+    }
+  ]
+}

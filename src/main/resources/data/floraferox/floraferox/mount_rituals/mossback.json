@@ -1,0 +1,13 @@
+{
+  "entity": "floraferox:mossback",
+  "saddle": "floraferox:rimebark_saddle",
+  "grown": {
+    "item": "floraferox:grotto_foxglove",
+    "count": 4
+  },
+  "third": {
+    "item": "floraferox:orchid_blade",
+    "count": 2
+  },
+  "bond": "floraferox:mossback_bond"
+}

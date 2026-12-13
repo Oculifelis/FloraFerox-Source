@@ -1,0 +1,26 @@
+{
+  "entity": "floraferox:seed_spider",
+  "offering": "floraferox:bloomstar",
+  "calm_ticks": 300,
+  "buck_chance": 0.25,
+  "gore": {
+    "damage": 6.0,
+    "reach": 2.0,
+    "cooldown": 15,
+    "type": "floraferox:mount_gore"
+  },
+  "ability": {
+    "kind": "vine",
+    "radius": 16.0,
+    "power": 1.0,
+    "cooldown": 40
+  },
+  "armor": 0.0,
+  "knockback_resistance": 0.0,
+  "regen_ticks": 600,
+  "wild": {
+    "speed": 0.22,
+    "health": 20.0,
+    "jump": 0.6
+  }
+}

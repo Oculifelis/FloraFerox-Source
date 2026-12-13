@@ -50,6 +50,48 @@ public final class VerdureItems {
     public static final DeferredItem<SpawnEggItem> GLOWGILL_EGG = egg("glowgill", VerdureEntities.GLOWGILL);
     public static final DeferredItem<SpawnEggItem> DRIPLEAF_TOAD_EGG = egg("dripleaf_toad", VerdureEntities.DRIPLEAF_TOAD);
     public static final DeferredItem<SpawnEggItem> COIL_SNAIL_EGG = egg("coil_snail", VerdureEntities.COIL_SNAIL);
+    public static final DeferredItem<SpawnEggItem> THORNLING_EGG = egg("thornling", VerdureEntities.THORNLING);
+    // 1.24: the Thornling's rods, worn in Fundamentum's summon slot; one per look
+    public static final DeferredItem<Item> THORNLING_ROD = rod("thornling_rod");
+    public static final DeferredItem<Item> BURR_THORNLING_ROD = rod("burr_thornling_rod");
+    public static final DeferredItem<Item> MOONTHORN_THORNLING_ROD = rod("moonthorn_thornling_rod");
+    // 1.24: the Ember Gnats' hives (the Crimson Behemoth drops the first), worn in the summon slot; one per look
+    public static final DeferredItem<SpawnEggItem> EMBER_GNAT_EGG = egg("ember_gnat", VerdureEntities.EMBER_GNAT);
+    public static final DeferredItem<Item> EMBER_HIVE = rod("ember_hive");
+    public static final DeferredItem<Item> CINDER_SEED_HIVE = rod("cinder_seed_hive");
+    public static final DeferredItem<Item> FLAME_TAIL_HIVE = rod("flame_tail_hive");
+    // 1.25: the Rime Moth's cocoons, worn in the summon slot; one per look
+    public static final DeferredItem<SpawnEggItem> RIME_MOTH_EGG = egg("rime_moth", VerdureEntities.RIME_MOTH);
+    public static final DeferredItem<Item> RIME_COCOON = rod("rime_cocoon");
+    public static final DeferredItem<Item> CRYSTAL_RIME_COCOON = rod("crystal_rime_cocoon");
+    public static final DeferredItem<Item> LONG_TAIL_RIME_COCOON = rod("long_tail_rime_cocoon");
+
+    // 1.24: the mounts' saddles, bardings, bonds (worn in Fundamentum's mount slot) and the two Weedwarden reagents
+    public static final DeferredItem<Item> LEAFGUARD_SADDLE = rod("leafguard_saddle");
+    public static final DeferredItem<Item> EMBERBARK_SADDLE = rod("emberbark_saddle");
+    public static final DeferredItem<Item> RIMEBARK_SADDLE = rod("rimebark_saddle");
+    public static final DeferredItem<MountGear.BardingItem> LEAFGUARD_BARDING = ITEMS.registerItem("leafguard_barding", MountGear.BardingItem::new,
+            () -> new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<MountGear.BardingItem> EMBERBARK_BARDING = ITEMS.registerItem("emberbark_barding", MountGear.BardingItem::new,
+            () -> new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<MountGear.BardingItem> RIMEBARK_BARDING = ITEMS.registerItem("rimebark_barding", MountGear.BardingItem::new,
+            () -> new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<Item> BONDING_TWINE = ITEMS.registerSimpleItem("bonding_twine");
+    public static final DeferredItem<Item> CROWNSEED = ITEMS.registerSimpleItem("crownseed", () -> new Item.Properties().rarity(Rarity.UNCOMMON));
+    public static final java.util.Map<FeroxMount.Kind, DeferredItem<MountGear.BondItem>> BONDS = new java.util.EnumMap<>(FeroxMount.Kind.class);
+    public static final java.util.Map<FeroxMount.Kind, DeferredItem<SpawnEggItem>> MOUNT_EGGS = new java.util.EnumMap<>(FeroxMount.Kind.class);
+
+    static {
+        for (FeroxMount.Kind k : FeroxMount.Kind.values()) {
+            BONDS.put(k, ITEMS.registerItem(k.id + "_bond", MountGear.BondItem::new,
+                    () -> new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
+            MOUNT_EGGS.put(k, egg(k.id, () -> VerdureEntities.mount(k)));
+        }
+    }
+
+    private static DeferredItem<Item> rod(String name) {
+        return ITEMS.registerSimpleItem(name, () -> new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
+    }
     /** 1.2's six's eggs. */
     public static final java.util.Map<VerdureRules.Ferox, DeferredItem<SpawnEggItem>> FEROX_EGGS = new java.util.EnumMap<>(VerdureRules.Ferox.class);
 
@@ -83,6 +125,7 @@ public final class VerdureItems {
     public static final DeferredItem<BlockItem> COIL_YAM = ITEMS.registerItem("coil_yam",
             p -> new BlockItem(VerdureBlocks.COIL_YAMS.get(), p.food(net.minecraft.world.food.Foods.CARROT).useItemDescriptionPrefix()));
     public static final DeferredItem<BlockItem> GRAFTING_BENCH = ITEMS.registerSimpleBlockItem(VerdureBlocks.GRAFTING_BENCH);
+    public static final DeferredItem<BlockItem> BONDING_STUMP = ITEMS.registerSimpleBlockItem(VerdureBlocks.BONDING_STUMP);
     public static final DeferredItem<BlockItem> HOPPER_DEN = ITEMS.registerSimpleBlockItem(VerdureBlocks.HOPPER_DEN);
     public static final DeferredItem<Item> EMBER_GRAFT = ITEMS.registerSimpleItem("ember_graft", () -> new Item.Properties().rarity(Rarity.UNCOMMON));
     public static final DeferredItem<Item> RIME_GRAFT = ITEMS.registerSimpleItem("rime_graft", () -> new Item.Properties().rarity(Rarity.UNCOMMON));
@@ -102,6 +145,9 @@ public final class VerdureItems {
     // ---- the three summoned bosses (docs/DESIGN.md section 15) ---------------------------------------------------------
     public static final DeferredItem<BlockItem> BRIAR_THRONE = ITEMS.registerSimpleBlockItem(VerdureBlocks.BRIAR_THRONE);
     public static final DeferredItem<BlockItem> CARRION_BUD = ITEMS.registerSimpleBlockItem(VerdureBlocks.CARRION_BUD);
+    public static final DeferredItem<BlockItem> FROZEN_COCOON = ITEMS.registerSimpleBlockItem(VerdureBlocks.FROZEN_COCOON);
+    public static final DeferredItem<ThawingOfferingItem> THAWING_OFFERING = ITEMS.registerItem("thawing_offering", ThawingOfferingItem::new,
+            () -> new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
     public static final DeferredItem<SummonItem> ROYAL_NECTAR = ITEMS.registerItem("royal_nectar", p -> new SummonItem(p,
             SummonItem.on((l, at) -> l.getBlockState(at).getBlock() instanceof HopperDenBlock), HopperDenBlock::wake), () -> new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
     public static final DeferredItem<SummonItem> THORNED_ROSE = ITEMS.registerItem("thorned_rose", p -> new SummonItem(p,

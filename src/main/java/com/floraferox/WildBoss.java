@@ -62,7 +62,7 @@ public abstract class WildBoss extends WildMob {
         this.ringRadius = ringRadius;
         this.leash = leash;
         this.trophyTag = trophyTag(w);
-        bar = new ServerBossEvent(Mth.createInsecureUUID(random), getDisplayName(), color, BossEvent.BossBarOverlay.NOTCHED_10);
+        bar = new ServerBossEvent(Mth.createInsecureUUID(random), BossBarNames.of(this), color, BossEvent.BossBarOverlay.NOTCHED_10);
         xpReward = xp;
     }
 
@@ -153,10 +153,25 @@ public abstract class WildBoss extends WildMob {
 
     /** No one came back (or the sun rose): it goes home, healed, and the ring falls; it can be woken there again. */
     public void goHome(ServerLevel level) {
+        settled = true;
         fall(level);
         homeReady(level);
         level.sendParticles(dust(), getX(), getY() + 1, getZ(), 80, 2, 1, 2, 0.05);
         discard();
+    }
+
+    /** Whether it already went home (so a discard after that leaves its home alone). */
+    private boolean settled;
+
+    /** Taken away some other way (Peaceful, a command): the ring falls and its home can be woken again. */
+    @Override
+    public void remove(Entity.RemovalReason reason) {
+        if (reason == Entity.RemovalReason.DISCARDED && !settled && home != null && !isDeadOrDying() && level() instanceof ServerLevel level) {
+            settled = true;
+            fall(level);
+            homeReady(level);
+        }
+        super.remove(reason);
     }
 
     /** The ring (and whatever else it raised) goes. */
@@ -191,6 +206,7 @@ public abstract class WildBoss extends WildMob {
 
     /** Party scaling at the end of its wake: +EXTRA_PLAYER_HEALTH health for each player near past the first. */
     protected void party(ServerLevel level) {
+        if (isDeadOrDying()) return;                                                   // killed before its wake ended: stay dead
         Vec3 c = home != null ? Vec3.atBottomCenterOf(home) : position();
         long players = level.players().stream().filter(p -> !p.isSpectator() && p.distanceToSqr(c) <= ringRadius * ringRadius).count();
         AttributeInstance health = getAttribute(Attributes.MAX_HEALTH);
@@ -293,6 +309,7 @@ public abstract class WildBoss extends WildMob {
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (dead || isDeadOrDying()) return false;
         if (immune() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
         return super.hurtServer(level, source, amount);
     }
@@ -376,12 +393,12 @@ public abstract class WildBoss extends WildMob {
         home = in.getLong("Home").map(BlockPos::of).orElse(null);
         ring = new ArrayList<>(in.read("Ring", BlockPos.CODEC.listOf()).orElse(List.of()));
         if (home != null) setHomeTo(home, ringRadius - 2);
-        if (hasCustomName()) bar.setName(getDisplayName());
+        if (hasCustomName()) bar.setName(BossBarNames.of(this));
     }
 
     @Override
     public void setCustomName(net.minecraft.network.chat.Component name) {
         super.setCustomName(name);
-        if (bar != null) bar.setName(getDisplayName());
+        if (bar != null) bar.setName(BossBarNames.of(this));
     }
 }

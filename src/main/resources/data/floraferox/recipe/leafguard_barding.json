@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "floraferox:leafguard_plate",
+    "minecraft:leather",
+    "minecraft:leather",
+    "#floraferox:herbs/tier1",
+    "#floraferox:herbs/tier1"
+  ],
+  "result": {
+    "count": 1,
+    "id": "floraferox:leafguard_barding"
+  }
+}

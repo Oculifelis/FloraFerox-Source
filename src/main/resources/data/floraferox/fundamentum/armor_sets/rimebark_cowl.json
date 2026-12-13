@@ -1,0 +1,20 @@
+{
+  "name": "armor_set.floraferox.rimebark_cowl",
+  "pieces": {
+    "head": "floraferox:rimebark_cowl",
+    "chest": "floraferox:rimebark_plate",
+    "legs": "floraferox:rimebark_leggings",
+    "feet": "floraferox:rimebark_boots"
+  },
+  "tiers": [
+    {
+      "pieces": 4,
+      "attributes": [
+        {
+          "attribute": "fundamentum:summon_count",
+          "amount": 2
+        }
+      ]
+    }
+  ]
+}

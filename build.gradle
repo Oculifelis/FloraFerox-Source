@@ -109,7 +109,7 @@ repositories {
     }
     maven {
         name = 'Fundamentum (the shared core mod, local repo)'
-        url = uri(providers.gradleProperty('fundamentum_repo').getOrElse('repo'))
+        url = project.findProperty('fundamentum_repo') ?: 'repo'
         content { includeGroup 'com.fundamentum' }
     }
 }
@@ -122,6 +122,8 @@ dependencies {
     compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
     localRuntime "top.theillusivec4.curios:curios-neoforge:${curios_version}"
     // -PextraModsDir=<folder>: dev runs also load every jar there (e.g. Boss Checklist for its GameTest)
+    // -PwithKubeJS: dev runs also load KubeJS, and the GameTest server gets the test scripts (src/gametest/kubejs)
+    if (providers.gradleProperty('withKubeJS').isPresent()) localRuntime fileTree('libs/kubejs') { include '*.jar' }  // kubejs, rhino, better-advanced-tooltips (not committed)
     if (providers.gradleProperty('extraModsDir').isPresent()) localRuntime fileTree(providers.gradleProperty('extraModsDir').get()) { include '*.jar' }
 }
 
@@ -134,4 +136,12 @@ tasks.named('jar') {
     from([file('LICENSE'), file('COPYING'), file('CREDITS.md')]) {
         into 'META-INF'
     }
+}
+
+tasks.register('syncTestKubeJS', Copy) {
+    from 'src/gametest/kubejs'
+    into 'run-gametest/kubejs'
+}
+if (providers.gradleProperty('withKubeJS').isPresent()) {
+    tasks.matching { it.name.startsWith('prepare') && it.name.endsWith('Run') }.configureEach { dependsOn 'syncTestKubeJS' }
 }

@@ -2,6 +2,7 @@ package com.floraferox;
 
 import com.floraferox.VerdureRules.DamageClass;
 import com.floraferox.VerdureRules.Kind;
+import com.floraferox.VerdureRules.Wild;
 import java.util.UUID;
 import java.util.function.IntUnaryOperator;
 import com.mojang.authlib.GameProfile;
@@ -124,6 +125,8 @@ public final class VerdureGameTests {
                     new Test("briar_king_charges", AiTests::briarKingCharges, 300),
                     new Test("behemoth_roars_into_its_phases", WildTests::behemothRoarsIntoItsPhases, 60),
                     new Test("behemoth_flare_takes_more", WildTests::behemothFlareTakesMore, 120),
+                    new Test("hoarfrost_bloom_throws_and_breathes", WildTests::hoarfrostBloomThrowsAndBreathes, 300),
+                    new Test("hoarfrost_cloud_slows_and_freezes", WildTests::hoarfrostCloudSlowsAndFreezes, 30),
                     new Test("neutral_ones_call_their_kind", AiTests::neutralOnesCallTheirKind, 20),
                     new Test("bell_stalker_knows_when_watched", AiTests::bellStalkerKnowsWhenWatched, 20),
                     // 1.5.3: the Thorn Hopper's den
@@ -144,6 +147,7 @@ public final class VerdureGameTests {
                     new Test("coil_snail_hides_then_rams", CaveGrazerTests::snailHides, 300),
                     new Test("summoned_bosses_drop_their_spoils", WildTests::bossesDropTheirSpoils, 20),
                     new Test("boss_checklist_entries_resolve", CompatTests::bossChecklistEntriesResolve, 20),
+                    new Test("kubejs_tweaks_apply", CompatTests::kubejsTweaksApply, 20),
                     // 1.8: the seed guns' enchantments (GunEnchantTests)
                     new Test("gun_enchantments_are_data", GunEnchantTests::gunEnchantmentsAreData, 20),
                     new Test("gun_enchantments_change_the_shot", GunEnchantTests::gunEnchantmentsChangeTheShot, 20),
@@ -156,7 +160,44 @@ public final class VerdureGameTests {
                     new Test("grotto_bosses_spawn", GrottoTests::bossesSpawn, 20),
                     new Test("grotto_offering_wakes_the_boss", GrottoTests::offeringWakesTheBoss, 20),
                     new Test("grotto_bags_hold_their_spoils", GrottoTests::bagsHoldTheirSpoils, 20),
-                    new Test("grotto_bone_meal_grows_the_tree", GrottoTests::boneMealGrowsTheTree, 20)))
+                    new Test("grotto_bone_meal_grows_the_tree", GrottoTests::boneMealGrowsTheTree, 20),
+                    // odd cases (EdgeTests)
+                    new Test("peaceful_sends_monsters_away", EdgeTests::peacefulSendsMonstersAway, 20),
+                    new Test("summons_refuse_on_peaceful", EdgeTests::summonsRefuseOnPeaceful, 20),
+                    new Test("discarded_bosses_free_their_homes", EdgeTests::discardedBossesFreeTheirHomes, 20),
+                    new Test("every_block_handled_every_way", EdgeTests::everyBlockHandledEveryWay, 20),
+                    new Test("every_item_used_every_way", EdgeTests::everyItemUsedEveryWay, 20),
+                    // 1.24: the summons (PetTests)
+                    new Test("thornling_leaps_and_bites", PetTests::thornlingLeapsAndBites, 200),
+                    new Test("thornling_takes_no_fall_damage", PetTests::thornlingTakesNoFallDamage, 100),
+                    new Test("rods_call_thornlings", PetTests::rodsCallThornlings, 20),
+                    new Test("ember_hives_drop_and_craft", PetTests::emberHivesDropAndCraft, 20),
+                    new Test("ember_gnat_stings_and_ignites", PetTests::emberGnatStingsAndIgnites, 200),
+                    // 1.25: the Frozen Cocoon (EdgeTests)
+                    new Test("frozen_cocoon_wakes_and_rests", EdgeTests::frozenCocoonWakesAndRests, 20),
+                    // 1.25: the Rime Moth (PetTests)
+                    new Test("rime_cocoons_craft_and_call", PetTests::rimeCocoonsCraftAndCall, 20),
+                    new Test("rime_moth_stings_and_slows", PetTests::rimeMothStingsAndSlows, 200),
+                    new Test("rime_moth_freezes_the_marked", PetTests::rimeMothFreezesTheMarked, 320),
+                    // 1.26: every boss keeps its own bar look, name tags too
+                    new Test("boss_bars_keep_their_look", VerdureGameTests::bossBarsKeepTheirLook, 20),
+                    new Test("dead_bosses_stay_dead", VerdureGameTests::deadBossesStayDead, 20),
+                    // 1.24: the mounts (MountTests)
+                    new Test("offering_then_riding_tames", MountTests::offeringThenRidingTames, 400),
+                    new Test("stump_makes_the_bond", MountTests::stumpMakesTheBond, 20),
+                    new Test("wounded_mount_reloads", MountTests::woundedMountReloads, 20),
+                    new Test("bond_keeps_health", MountTests::bondKeepsHealth, 20),
+                    new Test("gore_types_follow_the_look", MountTests::goreTypesFollowTheLook, 20),
+                    new Test("boar_charge_gores", MountTests::boarChargeGores, 100),
+                    new Test("vinewyrm_bursts_in_water", MountTests::vinewyrmBurstsInWater, 40),
+                    new Test("leshy_stomp_slows",MountTests::leshyStompSlows, 100),
+                    new Test("beetle_shell_blocks", MountTests::beetleShellBlocks, 20),
+                    new Test("tier_stats_spread", MountTests::tierStatsSpread, 20),
+                    new Test("barding_adds_armor", MountTests::bardingAddsArmor, 20),
+                    new Test("bond_keeps_barding", MountTests::bondKeepsBarding, 20),
+                    new Test("stump_and_barding_recipes", MountTests::stumpAndBardingRecipes, 20)),
+            java.util.Arrays.stream(EdgeTests.Ground.values()).map(g -> new Test("every_mob_on_" + g.name().toLowerCase(java.util.Locale.ROOT),
+                    h -> EdgeTests.everyMobOnOddGround(h, g), 200)))
             .flatMap(x -> x).toList();
 
     static {
@@ -378,6 +419,74 @@ public final class VerdureGameTests {
                 }
             }
             h.assertTrue(drops > 60, k + " drops a little of its plant: " + drops + " in 400");
+            m.discard();
+        }
+        h.succeed();
+    }
+
+    private static void bossBarsKeepTheirLook(GameTestHelper h) {
+        for (String id : BossBarNames.BOSSES) {
+            h.assertTrue(id.equals(BossBarNames.keyFor(net.minecraft.network.chat.Component.translatable("entity.floraferox." + id))), id + " is found by its type key");
+            java.util.List<String> parts = new java.util.ArrayList<>(List.of("frame", "background", "progress"));
+            if (BossBarNames.ENRAGED.contains(id)) {
+                h.assertTrue((id + "_enraged").equals(BossBarNames.keyFor(net.minecraft.network.chat.Component.translatable("boss.floraferox." + id + ".enraged"))), id + " enraged is found");
+                parts.addAll(List.of("enraged_background", "enraged_progress"));
+            }
+            for (String part : parts) {
+                String path = "/assets/floraferox/textures/gui/sprites/boss_bar/" + id + "_" + part + ".png";
+                h.assertTrue(FloraFerox.class.getResource(path) != null, path + " ships");
+            }
+        }
+        h.assertTrue(BossBarNames.keyFor(net.minecraft.network.chat.Component.translatable("entity.minecraft.wither")) == null, "other bosses keep vanilla bars");
+        h.assertTrue(BossBarNames.keyFor(net.minecraft.network.chat.Component.literal("Briar King")) == null, "a plain name is not a key");
+        WildBoss king = (WildBoss) spawn(h, VerdureEntities.wild(Wild.BRIAR_KING), new Vec3(0, 0, 0));
+        h.assertTrue("briar_king".equals(BossBarNames.keyFor(king.bar.getName())), "the Briar King's bar carries its key");
+        king.setCustomName(net.minecraft.network.chat.Component.literal("Thornrex"));
+        h.assertTrue("briar_king".equals(BossBarNames.keyFor(king.bar.getName())), "a name tag keeps the look");
+        h.assertTrue(king.bar.getName().getString().contains("Thornrex") || king.bar.getName().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
+                && t.getArgs()[0] instanceof net.minecraft.network.chat.Component c && c.getString().equals("Thornrex"), "the bar shows the name tag");
+        king.discard();
+
+        WildMob tuberhorn = spawn(h, VerdureEntities.wild(Wild.TUBERHORN), Vec3.ZERO);
+        var dataBoss = com.fundamentum.boss.Bosses.get(tuberhorn);
+        h.assertTrue(dataBoss != null, "the spawned Tuberhorn has a data boss bar");
+        var tag = net.minecraft.network.chat.Component.literal("Rootrex");
+        var baseName = dataBoss.bar().getName();
+        tuberhorn.setCustomName(tag);
+        BossBarNames.refreshDataName(tuberhorn);
+        h.assertTrue(dataBoss.bar().getName().equals(net.minecraft.network.chat.Component.translatable(BossBarNames.NAMED, tag, baseName)),
+                "Tuberhorn shows the name tag and keeps its base look");
+        tuberhorn.setHealth(tuberhorn.getMaxHealth() / 4);
+        dataBoss.tick(List.of());
+        var phaseName = dataBoss.bar().getName();
+        BossBarNames.refreshDataName(tuberhorn);
+        h.assertTrue("tuberhorn_enraged".equals(BossBarNames.keyFor(dataBoss.bar().getName()))
+                && dataBoss.bar().getName().equals(net.minecraft.network.chat.Component.translatable(BossBarNames.NAMED,
+                        net.minecraft.network.chat.Component.translatable("boss_bar.floraferox.named_enraged", tag), phaseName)),
+                "a named Tuberhorn keeps its enraged title and look");
+        tuberhorn.setCustomName(null);
+        BossBarNames.refreshDataName(tuberhorn);
+        h.assertTrue(dataBoss.bar().getName().equals(phaseName), "clearing the name tag restores the phase name");
+        tuberhorn.discard();
+        h.succeed();
+    }
+
+    /** Every boss killed (even before its wake ends) stays dead: not alive, not selectable, and a second kill is harmless. */
+    private static void deadBossesStayDead(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        for (Wild w : Wild.values()) {
+            if (!w.is(VerdureRules.BOSS)) continue;
+            WildMob m = spawn(h, VerdureEntities.wild(w), new Vec3(0, 0, 0));
+            m.kill(level);
+            h.assertTrue(m.isDeadOrDying() && !m.isAlive(), w + " is dead after a kill, health " + m.getHealth());
+            try {
+                m.kill(level);
+                m.hurtServer(level, level.damageSources().genericKill(), Float.MAX_VALUE);
+                m.hurtServer(level, level.damageSources().generic(), 10F);
+            } catch (RuntimeException e) {
+                throw new IllegalStateException(w + " threw when hit again after death: " + e, e);
+            }
+            h.assertTrue(m.isDeadOrDying() && !m.isAlive(), w + " stays dead after a second kill");
             m.discard();
         }
         h.succeed();

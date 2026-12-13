@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "floraferox:moonwisp",
+    "floraferox:moonwisp_token",
+    "minecraft:stick"
+  ],
+  "result": {
+    "count": 1,
+    "id": "floraferox:thornling_rod"
+  }
+}

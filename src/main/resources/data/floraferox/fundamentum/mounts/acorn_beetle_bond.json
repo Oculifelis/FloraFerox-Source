@@ -1,0 +1,10 @@
+{
+  "item": "floraferox:acorn_beetle_bond",
+  "entity": "floraferox:acorn_beetle",
+  "speed": 0.22,
+  "jump": 0.5,
+  "step_height": 1.0,
+  "health": 30.0,
+  "invulnerable": false,
+  "death_cooldown": 2400
+}

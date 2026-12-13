@@ -1,0 +1,10 @@
+{
+  "item": "floraferox:thornling_rod",
+  "entity": "floraferox:thornling",
+  "count": 1,
+  "health": 14.0,
+  "damage": 3.0,
+  "speed": 0.3,
+  "respawn": 100,
+  "leash": 24.0
+}

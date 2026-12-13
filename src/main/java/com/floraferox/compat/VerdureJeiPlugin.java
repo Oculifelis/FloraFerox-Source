@@ -43,6 +43,8 @@ public final class VerdureJeiPlugin implements IModPlugin {
     public record Splice(List<ItemStack> first, List<ItemStack> second, ItemStack result) { }
 
     private static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
+    /** 1.26: the common config's compat.jei switch, read when the categories register. */
+    private static boolean enabled = true;
     public static final IRecipeType<Splice> SPLICING = IRecipeType.create(FloraFerox.id("splicing"), Splice.class);
 
     @Override
@@ -52,16 +54,20 @@ public final class VerdureJeiPlugin implements IModPlugin {
 
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
+        enabled = com.floraferox.VerdureConfig.on("compat.jei");   // read once per load so categories and pages agree
+        if (!enabled) return;
         registration.addRecipeCategories(new SplicingCategory(registration.getJeiHelpers().getGuiHelper()));
     }
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
+        if (!enabled) return;
         registration.addCraftingStation(SPLICING, VerdureItems.GRAFTING_BENCH.get());
     }
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
+        if (!enabled) return;
         List<Splice> splices = splices();
         registration.addRecipes(SPLICING, splices);
         LOGGER.info("Flora Ferox: {} Grafting Bench splices for JEI", splices.size());

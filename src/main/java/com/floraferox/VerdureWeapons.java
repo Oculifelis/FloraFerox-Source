@@ -302,6 +302,7 @@ public final class VerdureWeapons {
                 public void swingStart(ServerPlayer player, ItemStack stack, WhipDefinition whip) {
                     float factor = VerdureGear.lashFactor(player);
                     if (factor != 1F) player.getCooldowns().addCooldown(stack.getItem(), Math.max(1, Math.round(whip.tuning.cooldownTicks() * factor)));
+                    Pets.lash(player, tier);                     // 1.24: the pets of this whip's tier run faster
                 }
 
                 @Override
@@ -320,7 +321,7 @@ public final class VerdureWeapons {
         }
 
         static boolean isMine(Entity e, Player player) {
-            return e instanceof OwnableEntity o && o.getOwner() == player;
+            return Pets.ownedBy(e, player);
         }
     }
 }

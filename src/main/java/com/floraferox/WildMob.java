@@ -560,6 +560,7 @@ public class WildMob extends Monster {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
+        if (dead || isDeadOrDying()) return false;                                     // already dying: nothing more to hurt
         if (!(level() instanceof net.minecraft.server.level.ServerLevel level)) return false;
         if (act == Act.BURROW && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;   // safe under the ground
         boolean hurt = super.hurt(source, VerdureDamage.scale(profile.kind, source, amount));
@@ -608,6 +609,7 @@ public class WildMob extends Monster {
             case TUBERHORN -> SoundEvents.ROOTED_DIRT_BREAK;
             case BLOOMBACK -> SoundEvents.AZALEA_LEAVES_BREAK;
             case SNAREMAW -> SoundEvents.BIG_DRIPLEAF_TILT_DOWN;
+            case HOARFROST_BLOOM -> SoundEvents.POWDER_SNOW_BREAK;
         };
     }
 

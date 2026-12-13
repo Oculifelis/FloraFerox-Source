@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "floraferox:leafguard_saddle"
+    },
+    {
+      "tag": "floraferox:herbs/tier2"
+    },
+    {
+      "tag": "floraferox:herbs/tier2"
+    },
+    {
+      "item": "floraferox:ember_graft"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "floraferox:emberbark_saddle"
+  }
+}

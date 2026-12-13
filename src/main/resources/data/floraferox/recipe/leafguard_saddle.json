@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "minecraft:leather"
+    },
+    {
+      "item": "minecraft:leather"
+    },
+    {
+      "item": "minecraft:leather"
+    },
+    {
+      "tag": "floraferox:herbs/tier1"
+    },
+    {
+      "tag": "floraferox:herbs/tier1"
+    },
+    {
+      "tag": "floraferox:tokens"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "floraferox:leafguard_saddle"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "spent=false": { "model": "floraferox:block/frozen_cocoon" },
+    "spent=true": { "model": "floraferox:block/frozen_cocoon_spent" }
+  }
+}

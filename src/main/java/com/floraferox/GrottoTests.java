@@ -54,18 +54,24 @@ final class GrottoTests {
             BlockPos at = h.absolutePos(new BlockPos(6 + i * 10, 0, 16));
             LairMoundBlock mound = GrottoBlocks.LAIRS.get(w).get();
             level.setBlock(at, mound.defaultBlockState(), Block.UPDATE_ALL);
-            level.setBlock(at.above(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-            level.setBlock(at.above(2), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            clearLairSpace(level, at);
             ResourceLocation right = GrottoItems.OFFERINGS.get(w).getId();
             ResourceLocation wrong = GrottoItems.OFFERINGS.get(BOSSES.get((i + 1) % BOSSES.size())).getId();
             h.assertTrue(right.equals(LairMoundBlock.offeringOf(mound)), w + "'s mound takes " + right);
             h.assertTrue(LairMoundBlock.offer(level, at, wrong) == LairMoundBlock.Outcome.NONE, w + "'s mound ignores another boss's offering");
+            h.assertTrue(LairMoundBlock.fits(level, at, w), w + " fits in the cleared space");
+            BlockPos wall = at.offset(1, 1, 0);
+            level.setBlock(wall, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
+            h.assertTrue(!LairMoundBlock.fits(level, at, w), w + " does not fit beside the wall");
+            h.assertTrue(LairMoundBlock.offer(level, at, right) == LairMoundBlock.Outcome.NONE
+                    && !level.getBlockState(at).getValue(LairMoundBlock.SPENT), w + " does not wake or spend the mound into rock");
+            level.setBlock(wall, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
             h.assertTrue(LairMoundBlock.offer(level, at, right) == LairMoundBlock.Outcome.WOKE, w + " wakes to its offering");
             h.assertTrue(level.getBlockState(at).getValue(LairMoundBlock.SPENT), w + "'s mound is spent");
             var woke = level.getEntitiesOfClass(GrottoBeetle.class, new AABB(at).inflate(4), b -> b.profile == w && at.equals(b.mound()));
             h.assertTrue(woke.size() == 1, w + " rose from its mound, found " + woke.size());
             h.assertTrue(LairMoundBlock.offer(level, at, right) == LairMoundBlock.Outcome.NONE, w + "'s mound takes nothing while it lives");
-            woke.forEach(b -> b.discard());
+            woke.forEach(b -> b.kill());
             BlockState spent = level.getBlockState(at);
             spent.randomTick(level, at, level.getRandom());
             h.assertTrue(level.getBlockState(at).getValue(LairMoundBlock.SPENT), w + "'s cleared mound does not regrow by itself");
@@ -78,6 +84,13 @@ final class GrottoTests {
             level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         }
         h.succeed();
+    }
+
+    // Leave room for the largest grotto boss in tests that expect a clear spawn.
+    static void clearLairSpace(ServerLevel level, BlockPos mound) {
+        for (BlockPos p : BlockPos.betweenClosed(mound.offset(-2, 1, -2), mound.offset(2, 3, 2))) {
+            level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        }
     }
 
     /** Each boss's bag entry reads its own loot table, which gives its trophy material; a bag names its boss. */

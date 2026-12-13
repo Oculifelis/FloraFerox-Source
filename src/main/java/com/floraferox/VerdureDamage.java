@@ -83,6 +83,7 @@ public final class VerdureDamage {
 
     public static boolean isSummon(Entity e) {
         if (e instanceof OwnableEntity o && o.getOwnerUUID() != null) return true;
+        if (Pets.isPet(e)) return true;                      // 1.24: Fundamentum's minions and summoned mounts
         if (e instanceof IronGolem g && g.isPlayerCreated()) return true;
         return e instanceof SnowGolem;
     }

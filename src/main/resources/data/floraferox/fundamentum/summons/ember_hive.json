@@ -1,0 +1,11 @@
+{
+  "item": "floraferox:ember_hive",
+  "entity": "floraferox:ember_gnat",
+  "count": 1,
+  "health": 12.0,
+  "damage": 2.5,
+  "speed": 0.35,
+  "respawn": 60,
+  "leash": 24.0,
+  "fire_immune": true
+}

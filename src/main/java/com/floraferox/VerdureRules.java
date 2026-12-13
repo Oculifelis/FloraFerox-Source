@@ -282,9 +282,11 @@ public final class VerdureRules {
         BLIGHTCAP("blightcap", Kind.DUSK_SPRIG, Move.GROUND, Style.BURST, 18, 3, 2, 0.22, 14, 6, 16, 36, 2.8, 3.2, Mark.POISON, When.ANY, 0.75F, 1.2F, NEUTRAL),
         GLISTERLURE("glisterlure", Kind.MIRE_GHAST, Move.GROUND, Style.LUNGE, 20, 5, 2, 0.24, 12, 8, 14, 26, 4.0, 2.4, Mark.NONE, When.ANY, 0.9F, 1.55F, 0),
         // The deep grotto bosses (docs/DESIGN.md section 18): summoned only, by an offering at their lair mound.
-        TUBERHORN("tuberhorn", Kind.MIRE_GHAST, Move.GROUND, Style.MELEE, 360, 9, 8, 0.22, 18, 6, 20, 32, 3.4, 4.0, Mark.SLOW, When.ANY, 3.2F, 2.4F, BOSS),
+        TUBERHORN("tuberhorn", Kind.MIRE_GHAST, Move.GROUND, Style.LUNGE, 360, 9, 8, 0.22, 18, 6, 20, 32, 3.4, 4.0, Mark.SLOW, When.ANY, 3.2F, 2.4F, BOSS),
         BLOOMBACK("bloomback", Kind.DUSK_SPRIG, Move.GROUND, Style.BURST, 320, 7, 6, 0.24, 16, 6, 18, 30, 3.2, 3.8, Mark.WEAKNESS, When.ANY, 3.0F, 2.2F, BOSS),
-        SNAREMAW("snaremaw", Kind.MOON_TICK, Move.GROUND, Style.LUNGE, 340, 8, 7, 0.26, 14, 8, 16, 28, 4.0, 3.6, Mark.POISON, When.ANY, 3.4F, 2.0F, BOSS);
+        SNAREMAW("snaremaw", Kind.MOON_TICK, Move.GROUND, Style.LUNGE, 340, 8, 7, 0.26, 14, 8, 16, 28, 4.0, 3.6, Mark.POISON, When.ANY, 3.4F, 2.0F, BOSS),
+        // 1.25: the ice boss, summoned only; one phase, frost drops
+        HOARFROST_BLOOM("hoarfrost_bloom", Kind.MOON_TICK, Move.GROUND, Style.LUNGE, 300, 9, 8, 0.25, 16, 8, 18, 30, 5.0, 4.0, Mark.SLOW, When.ANY, 3.4F, 3.8F, BOSS);
 
         public final String id;
         public final Kind kind;

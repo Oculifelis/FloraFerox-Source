@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "tag": "floraferox:rime_cocoons"
+    },
+    {
+      "item": "floraferox:duskrime"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "floraferox:long_tail_rime_cocoon"
+  }
+}

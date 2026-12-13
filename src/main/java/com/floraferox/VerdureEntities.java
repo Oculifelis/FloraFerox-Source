@@ -39,6 +39,26 @@ public final class VerdureEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<CaveGrazer>> DRIPLEAF_TOAD = grazer("dripleaf_toad", CaveGrazer.DripleafToad::new);
     public static final DeferredHolder<EntityType<?>, EntityType<CaveGrazer>> COIL_SNAIL = grazer("coil_snail", CaveGrazer.CoilSnail::new);
 
+    // ---- 1.24: the summons (Pets) ----
+    public static final DeferredHolder<EntityType<?>, EntityType<Thornling>> THORNLING = ENTITIES.registerEntityType("thornling", Thornling::new, MobCategory.CREATURE,
+            b -> b.sized(0.6F, 0.6F).eyeHeight(0.4F).clientTrackingRange(10));
+    public static final DeferredHolder<EntityType<?>, EntityType<EmberGnat>> EMBER_GNAT = ENTITIES.registerEntityType("ember_gnat", EmberGnat::new, MobCategory.CREATURE,
+            b -> b.sized(0.7F, 0.6F).eyeHeight(0.3F).fireImmune().clientTrackingRange(10));
+    // 1.25: the Rime Moth, the ice boss's summon
+    public static final DeferredHolder<EntityType<?>, EntityType<RimeMoth>> RIME_MOTH = ENTITIES.registerEntityType("rime_moth", RimeMoth::new, MobCategory.CREATURE,
+            b -> b.sized(0.7F, 0.6F).eyeHeight(0.3F).clientTrackingRange(10));
+
+    // ---- 1.24: the mounts (FeroxMount, MountRules), one type per kind, the seat at its saddle ----
+    public static final Map<FeroxMount.Kind, DeferredHolder<EntityType<?>, EntityType<FeroxMount>>> MOUNTS = new EnumMap<>(FeroxMount.Kind.class);
+
+    static {
+        for (FeroxMount.Kind k : FeroxMount.Kind.values())
+            MOUNTS.put(k, ENTITIES.registerEntityType(k.id, (t, l) -> new FeroxMount(t, l, k), MobCategory.CREATURE,
+                    b -> b.sized(k.width, k.height).eyeHeight(k.height * 0.85F).passengerAttachments(k.seat).clientTrackingRange(10)));
+    }
+
+    public static EntityType<FeroxMount> mount(FeroxMount.Kind k) { return MOUNTS.get(k).get(); }
+
     private static DeferredHolder<EntityType<?>, EntityType<CaveGrazer>> grazer(String id, EntityType.EntityFactory<CaveGrazer> factory) {
         return ENTITIES.registerEntityType(id, factory, MobCategory.CREATURE,
                 b -> b.sized(1.05F, 1.1F).eyeHeight(0.8F).clientTrackingRange(10));
@@ -77,6 +97,7 @@ public final class VerdureEntities {
             EntityType.EntityFactory<WildMob> make = w == Wild.CRIMSON_BEHEMOTH ? (t, l) -> new CrimsonBehemoth(t, l)
                     : w == Wild.THORN_MATRIARCH ? (t, l) -> new ThornMatriarch(t, l) : w == Wild.BRIAR_KING ? (t, l) -> new BriarKing(t, l)
                     : w == Wild.CARRION_BLOOM ? (t, l) -> new CarrionBloom(t, l)
+                    : w == Wild.HOARFROST_BLOOM ? (t, l) -> new HoarfrostBloom(t, l)
                     : GrottoBeetle.is(w) ? (t, l) -> new GrottoBeetle(t, l, w)
                     : w.move == Move.FLY ? (t, l) -> new WildFlier(t, l, w) : (t, l) -> new WildMob(t, l, w);
             WILD.put(w, ENTITIES.registerEntityType(w.id, make, MobCategory.MONSTER, b -> {

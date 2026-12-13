@@ -8,11 +8,11 @@ tasks.named('wrapper', Wrapper).configure {
     distributionType = Wrapper.DistributionType.BIN
 }
 
-version = "${mod_version}+${minecraft_version}-neoforge"
+version = mod_version
 group = mod_group_id
 
 base {
-    archivesName = "${mod_id}"
+    archivesName = "${mod_id}-${minecraft_version}"
 }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
@@ -109,7 +109,7 @@ repositories {
     }
     maven {
         name = 'Fundamentum (the shared core mod, local repo)'
-        url = uri(providers.gradleProperty('fundamentum_repo').getOrElse('repo'))
+        url = project.findProperty('fundamentum_repo') ?: 'repo'
         content { includeGroup 'com.fundamentum' }
     }
 }

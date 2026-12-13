@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "tag": "floraferox:rime_cocoons"
+    },
+    {
+      "item": "floraferox:pulserime"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "floraferox:crystal_rime_cocoon"
+  }
+}

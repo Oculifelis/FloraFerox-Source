@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "floraferox:emberbark_saddle"
+    },
+    {
+      "tag": "floraferox:herbs/tier3"
+    },
+    {
+      "tag": "floraferox:herbs/tier3"
+    },
+    {
+      "item": "floraferox:rime_graft"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "floraferox:rimebark_saddle"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "tag": "floraferox:ember_hives"
+    },
+    {
+      "item": "floraferox:moonflare"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "floraferox:flame_tail_hive"
+  }
+}

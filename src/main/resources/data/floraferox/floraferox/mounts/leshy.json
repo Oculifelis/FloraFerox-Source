@@ -1,0 +1,31 @@
+{
+  "entity": "floraferox:leshy",
+  "offering": "floraferox:moonrime",
+  "calm_ticks": 400,
+  "buck_chance": 0.25,
+  "gore": {
+    "damage": 7.0,
+    "reach": 2.0,
+    "cooldown": 15,
+    "type": "floraferox:mount_gore"
+  },
+  "ability": {
+    "kind": "stomp",
+    "damage": 7.0,
+    "radius": 3.0,
+    "duration": 40,
+    "cooldown": 60
+  },
+  "armor": 2.0,
+  "knockback_resistance": 0.4,
+  "regen_ticks": 600,
+  "wild": {
+    "speed": 0.322,
+    "health": 34.0,
+    "jump": 0.88
+  },
+  "look_gore": {
+    "c8_emberlily": "floraferox:mount_gore_scorch",
+    "c8_frostblossom": "floraferox:mount_gore_frost"
+  }
+}

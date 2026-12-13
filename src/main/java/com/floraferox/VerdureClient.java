@@ -41,7 +41,8 @@ public final class VerdureClient {
     private VerdureClient() { }
 
     private static final String[] MOBS = { "pulse_gnat", "mire_ghast", "dusk_sprig", "moon_tick",
-            "snap_drake", "reed_wretch", "lantern_leech", "burr_crawler", "orchid_mantis", "dew_crab", "bloomsprout", "glowgill", "dripleaf_toad", "coil_snail" };
+            "snap_drake", "reed_wretch", "lantern_leech", "burr_crawler", "orchid_mantis", "dew_crab", "bloomsprout", "glowgill", "dripleaf_toad", "coil_snail", "thornling", "ember_gnat", "rime_moth",
+            "mire_skater", "stilt_strider", "vinewyrm", "bog_stump", "thorn_boar", "acorn_beetle", "seed_spider", "leshy", "mossback" };
 
     /** The mod-bus half (1.21.1 posts these on the mod bus): layers, renderers, screens. */
     @EventBusSubscriber(modid = FloraFerox.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
@@ -119,6 +120,23 @@ public final class VerdureClient {
             grazer(e, VerdureEntities.GLOWGILL.get(), "glowgill");
             grazer(e, VerdureEntities.DRIPLEAF_TOAD.get(), "dripleaf_toad");
             grazer(e, VerdureEntities.COIL_SNAIL.get(), "coil_snail");
+            model(e, VerdureEntities.THORNLING.get(), "thornling", (m, s) -> brain(m.anim(), m.onGround(), s), key -> {
+                VerdureAnimations.WildRig rig = new VerdureAnimations.WildRig(GrottoModels.get(key), key, Thornling.TIMING, false, true);
+                return (p, s) -> VerdureAnimations.wild(rig, p, s);
+            }, 0.35F);
+            model(e, VerdureEntities.EMBER_GNAT.get(), "ember_gnat", (m, s) -> brain(m.anim(), m.onGround(), s), key -> {
+                VerdureAnimations.WildRig rig = new VerdureAnimations.WildRig(GrottoModels.get(key), key, EmberGnat.TIMING, true, false);
+                return (p, s) -> VerdureAnimations.wild(rig, p, s);
+            }, 0.3F);
+            model(e, VerdureEntities.RIME_MOTH.get(), "rime_moth", (m, s) -> brain(m.anim(), m.onGround(), s), key -> {
+                VerdureAnimations.WildRig rig = new VerdureAnimations.WildRig(GrottoModels.get(key), key, RimeMoth.TIMING, true, false);
+                return (p, s) -> VerdureAnimations.wild(rig, p, s);
+            }, 0.3F);
+            for (FeroxMount.Kind k : FeroxMount.Kind.values())
+                model(e, VerdureEntities.mount(k), k.id, (m, s) -> brain(m.anim(), m.onGround(), s), key -> {
+                    VerdureAnimations.WildRig rig = new VerdureAnimations.WildRig(GrottoModels.get(key), key, FeroxMount.TIMING, false, true);
+                    return (p, s) -> VerdureAnimations.wild(rig, p, s);
+                }, k.width * 0.45F);
             for (Ferox f : Ferox.values()) ferox(e, VerdureEntities.ferox(f), f);
             for (Wild w : Wild.values()) wild(e, VerdureEntities.wild(w), w);
             e.registerEntityRenderer(VerdureEntities.SHOT.get(), ShotFxRenderer::new);

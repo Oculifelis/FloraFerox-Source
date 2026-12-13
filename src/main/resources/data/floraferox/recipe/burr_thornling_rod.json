@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "tag": "floraferox:thornling_rods"
+    },
+    {
+      "item": "floraferox:hookburr"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "floraferox:burr_thornling_rod"
+  }
+}

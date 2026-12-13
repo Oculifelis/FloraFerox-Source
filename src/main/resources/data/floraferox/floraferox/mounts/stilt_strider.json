@@ -1,0 +1,25 @@
+{
+  "entity": "floraferox:stilt_strider",
+  "offering": "floraferox:coil_yam",
+  "calm_ticks": 200,
+  "buck_chance": 0.25,
+  "gore": {
+    "damage": 4.0,
+    "reach": 2.0,
+    "cooldown": 20,
+    "type": "floraferox:mount_gore"
+  },
+  "ability": {
+    "kind": "leap",
+    "power": 1.4,
+    "cooldown": 80
+  },
+  "armor": 0.0,
+  "knockback_resistance": 0.0,
+  "regen_ticks": 600,
+  "wild": {
+    "speed": 0.216,
+    "health": 22.0,
+    "jump": 0.855
+  }
+}

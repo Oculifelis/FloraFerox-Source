@@ -51,6 +51,7 @@ public final class VerdureElements {
             case "warped_stilt", "blightcap" -> "spore";
             case "soulwick" -> "soul_scorch";
             case "cinder_thistle", "lanternpuff" -> "scorch";
+            case "rime_moth", "hoarfrost_bloom" -> "frost";
             default -> null;
         };
     }

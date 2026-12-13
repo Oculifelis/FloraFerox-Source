@@ -1,0 +1,44 @@
+{
+  "category": "moonwisp",
+  "title": "Hoarfrost Bloom",
+  "subtitle": "Boss of the Moonwisp family",
+  "entity": "floraferox:hoarfrost_bloom",
+  "order": 100,
+  "facts": [
+    "Find the closed Frozen Cocoon underground beneath snowy plains, taiga and mountain biomes. Look for a patch of blue ice and frost-covered plants.",
+    "Craft a Thawing Offering from Behemoth Hide, blue ice and a snowball. Use it on the closed bud and give its petals room to open.",
+    "When its halo gathers snow, sidestep the three icicles. Below half health, leave the marked frost ring or get behind solid cover before the cloud bursts.",
+    "Summons deal full damage. The Rime Cocoon calls a moth that stings and slows foes and freezes a whip-marked target."
+  ],
+  "health": 300,
+  "armor": 8,
+  "drops": [
+    {
+      "item": "floraferox:rime_cocoon"
+    },
+    {
+      "item": "minecraft:snowball"
+    },
+    {
+      "item": "minecraft:packed_ice"
+    },
+    {
+      "item": "minecraft:blue_ice"
+    }
+  ],
+  "stamps": [
+    {
+      "kind": "seen",
+      "label": "Seen"
+    },
+    {
+      "kind": "kill",
+      "label": "Beaten"
+    },
+    {
+      "kind": "kill",
+      "label": "Mastered",
+      "count": 3
+    }
+  ]
+}

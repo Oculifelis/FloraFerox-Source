@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Difficulty;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
@@ -49,7 +50,8 @@ public class BriarThroneBlock extends Block {
     /** The Thorned Rose's call: by night, on a throne not spent, the King rises (null if he couldn't). */
     public static BriarKing wake(ServerLevel level, BlockPos pos) {
         BlockState s = level.getBlockState(pos);
-        if (!(s.getBlock() instanceof BriarThroneBlock) || s.getValue(SPENT) || level.isDay()) return null;
+        if (!(s.getBlock() instanceof BriarThroneBlock) || s.getValue(SPENT) || level.isDay()
+                || level.getDifficulty() == Difficulty.PEACEFUL || !VerdureConfig.boss(Wild.BRIAR_KING)) return null;
         var k = VerdureEntities.wild(Wild.BRIAR_KING).spawn(level, pos.above(), MobSpawnType.TRIGGERED);
         if (!(k instanceof BriarKing king)) return null;
         rest(level, pos, true);
@@ -84,6 +86,7 @@ public class BriarThroneBlock extends Block {
 
         @Override
         public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
+            if (!VerdureConfig.boss(Wild.BRIAR_KING)) return false;
             var level = ctx.level();
             RandomSource r = ctx.random();
             BlockPos at = ctx.origin();

@@ -83,6 +83,28 @@ public class SpecRenderer<T extends Mob> extends MobRenderer<T, SpecModel<T>> {
             @Override
             public RenderType renderType() { return glow; }
         });
+        // a worn barding: the mount's own paint again in a tinted, see-through shell a little larger, scaled from its feet
+        addLayer(new net.minecraft.client.renderer.entity.layers.RenderLayer<T, SpecModel<T>>(this) {
+            @Override
+            public void render(PoseStack pose, MultiBufferSource buffers, int light, T entity, float limbSwing, float limbAmount,
+                               float partial, float age, float headYaw, float headPitch) {
+                int tint = bardingOf(entity);
+                if (tint == 0 || entity.isInvisible()) return;
+                pose.pushPose();
+                pose.translate(0F, 1.501F, 0F);
+                pose.scale(1.06F, 1.04F, 1.06F);
+                pose.translate(0F, -1.501F, 0F);
+                getParentModel().renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucent(getTextureLocation(entity))), light,
+                        OverlayTexture.NO_OVERLAY, tint);
+                pose.popPose();
+            }
+        });
+    }
+
+    /** A worn barding's overlay colour (ARGB, 0: none). */
+    private static int bardingOf(Mob entity) {
+        com.floraferox.MountRules.Barding b = entity instanceof com.floraferox.FeroxMount ? com.floraferox.MountRules.barding(entity.getBodyArmorItem()) : null;
+        return b == null ? 0 : 0x9A000000 | b.tint() & 0xFFFFFF;
     }
 
     /** The emissive pass; a creature with several forms picks one per entity. */

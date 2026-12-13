@@ -1,0 +1,13 @@
+{
+  "entity": "floraferox:acorn_beetle",
+  "saddle": "floraferox:emberbark_saddle",
+  "grown": {
+    "item": "floraferox:yam_sapling",
+    "count": 4
+  },
+  "third": {
+    "item": "floraferox:briar_heartwood",
+    "count": 1
+  },
+  "bond": "floraferox:acorn_beetle_bond"
+}

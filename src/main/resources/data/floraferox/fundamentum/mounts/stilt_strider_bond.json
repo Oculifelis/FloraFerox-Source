@@ -1,0 +1,10 @@
+{
+  "item": "floraferox:stilt_strider_bond",
+  "entity": "floraferox:stilt_strider",
+  "speed": 0.216,
+  "jump": 0.855,
+  "step_height": 1.0,
+  "health": 22.0,
+  "invulnerable": false,
+  "death_cooldown": 2400
+}

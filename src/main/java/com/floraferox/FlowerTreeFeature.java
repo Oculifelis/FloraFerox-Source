@@ -35,6 +35,7 @@ public record FlowerTreeFeature(String shape, BlockStateProvider stalk, BlockSta
 
     @Override
     public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource random, BlockPos origin) {
+        if (!VerdureConfig.on("worldgen.giant_flower_trees")) return false;
         BlockPos base = origin;
         FlowerTreeFeature c = this;
         if (!level.getBlockState(base.below()).isFaceSturdy(level, base.below(), Direction.UP)) return false;

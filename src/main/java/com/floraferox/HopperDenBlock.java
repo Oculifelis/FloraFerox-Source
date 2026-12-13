@@ -47,7 +47,8 @@ public class HopperDenBlock extends Block {
     /** The Royal Nectar's call: by day, from a den not spent, the Matriarch bursts out (null if she couldn't). */
     public static ThornMatriarch wake(ServerLevel level, BlockPos pos) {
         BlockState s = level.getBlockState(pos);
-        if (!(s.getBlock() instanceof HopperDenBlock) || s.getValue(SPENT) || !level.isBrightOutside()) return null;
+        if (!(s.getBlock() instanceof HopperDenBlock) || s.getValue(SPENT) || !level.isBrightOutside()
+                || level.getDifficulty() == Difficulty.PEACEFUL || !VerdureConfig.boss(Wild.THORN_MATRIARCH)) return null;
         var m = VerdureEntities.wild(Wild.THORN_MATRIARCH).spawn(level, pos.above(), EntitySpawnReason.TRIGGERED);
         if (!(m instanceof ThornMatriarch boss)) return null;
         rest(level, pos, true);
@@ -124,6 +125,7 @@ public class HopperDenBlock extends Block {
 
         @Override
         public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource random, BlockPos origin) {
+            if (!VerdureConfig.on("worldgen.thorn_hopper_dens")) return false;
             RandomSource r = random;
             BlockPos ground = origin.below();
             if (!level.getBlockState(ground).is(Blocks.GRASS_BLOCK) || !clear(level, origin)) return false;

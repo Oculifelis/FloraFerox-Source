@@ -2,7 +2,9 @@ package com.floraferox;
 
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 
 /**
  * Flora Ferox (docs/DESIGN.md), inspired by Violent Verdure, the Terraria mod by Violytta Ran: the Pulse Gnat, the Mire
@@ -13,7 +15,8 @@ import net.neoforged.fml.common.Mod;
 public final class FloraFerox {
     public static final String MODID = "floraferox";
 
-    public FloraFerox(IEventBus modBus) {
+    public FloraFerox(IEventBus modBus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.LOCAL, VerdureConfig.SPEC, "floraferox-common.toml");   // 1.26: on/off switches by group (LOCAL replaced COMMON in FML 12)
         GrottoData.init();                               // 1.21: the deep grottoes' tables, blocks and items (section 18)
         GrottoBlocks.init();
         GrottoItems.init();
@@ -32,6 +35,8 @@ public final class FloraFerox {
         VerdureModEvents.TABS.register(modBus);
         VerdureGameTests.FUNCTIONS.register(modBus);
         VerdureWeapons.Whip.register();                  // 1.6: the whips are Fundamentum cord whips
+        Pets.init();
+        MountRules.init();                               // 1.24: mount tables, the bond's look and health                                     // 1.24: pet table and the summon look hook
     }
 
     public static Identifier id(String path) {

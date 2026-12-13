@@ -23,7 +23,7 @@ final class ElementTests {
     /** Each mob's main blow, in its base look: the element tag its type is in, or null for physical. */
     private static final Map<String, String> MAIN = Map.ofEntries(
             Map.entry("mire_ghast", "water"), Map.entry("dew_crab", "water"), Map.entry("pitcher_spitter", "water"),
-            Map.entry("pollen_puff", "air"), Map.entry("graft_twin", "fire"), Map.entry("bell_stalker", "shadow"),
+            Map.entry("pollen_puff", "air"), Map.entry("graft_twin", "fire"), Map.entry("hoarfrost_bloom", "ice"), Map.entry("bell_stalker", "shadow"),
             Map.entry("pearl_pod", "arcane"), Map.entry("void_jelly", "poison"), Map.entry("warped_stilt", "poison"),
             Map.entry("blightcap", "poison"), Map.entry("soulwick", "fire"), Map.entry("cinder_thistle", "fire"),
             Map.entry("lanternpuff", "fire"), Map.entry("bloomsprout", "air"),

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "floraferox:behemoth_hide",
+    "minecraft:blue_ice",
+    "minecraft:snowball"
+  ],
+  "result": { "count": 1, "id": "floraferox:thawing_offering" }
+}

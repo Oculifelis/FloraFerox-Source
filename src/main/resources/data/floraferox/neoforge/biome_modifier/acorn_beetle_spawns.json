@@ -1,0 +1,13 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "minecraft:forest",
+    "minecraft:birch_forest",
+    "minecraft:dark_forest"
+  ],
+  "spawners": {
+    "type": "floraferox:acorn_beetle",
+    "weight": 3,
+    "count": 1
+  }
+}

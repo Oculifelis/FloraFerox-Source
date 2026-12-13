@@ -181,7 +181,7 @@ public final class VerdureGear {
 
     /** A player's pets within their whips' command range. */
     static java.util.List<Mob> petsOf(Player p) {
-        return p.level().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(LASH_COMMAND_RANGE), m -> m instanceof OwnableEntity o && o.getOwner() == p);
+        return p.level().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(LASH_COMMAND_RANGE), m -> Pets.ownedBy(m, p));
     }
 
     static void pets(Player p, net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> effect) {

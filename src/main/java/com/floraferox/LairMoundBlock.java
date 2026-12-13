@@ -10,6 +10,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Difficulty;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -71,7 +72,7 @@ public class LairMoundBlock extends Block {
     /** The boss rises from the mound; the mound is spent. */
     private static boolean wake(ServerLevel level, BlockPos pos, LairMoundBlock mound) {
         BlockPos top = pos.above();
-        if (!level.getBlockState(top).getCollisionShape(level, top).isEmpty()) return false;
+        if (level.getDifficulty() == Difficulty.PEACEFUL || !VerdureConfig.boss(mound.boss) || !fits(level, pos, mound.boss)) return false;
         var e = VerdureEntities.wild(mound.boss).spawn(level, top, EntitySpawnReason.TRIGGERED);
         if (!(e instanceof GrottoBeetle b)) return false;
         b.setMound(pos);
@@ -79,6 +80,12 @@ public class LairMoundBlock extends Block {
         level.playSound(null, top, SoundEvents.ROOTED_DIRT_BREAK, SoundSource.HOSTILE, 3F, 0.5F);
         level.sendParticles(ParticleTypes.SPORE_BLOSSOM_AIR, top.getX() + 0.5, top.getY() + 0.5, top.getZ() + 0.5, 60, 1.2, 0.6, 1.2, 0);
         return true;
+    }
+
+    static boolean fits(net.minecraft.world.level.CollisionGetter level, BlockPos home, Wild boss) {
+        AABB box = VerdureEntities.wild(boss).getDimensions()
+                .makeBoundingBox(net.minecraft.world.phys.Vec3.atBottomCenterOf(home.above()));
+        return !level.getBlockCollisions(null, box).iterator().hasNext();
     }
 
     /** The mound starts to regrow; it is ready again after the lair's regrow time. */
@@ -95,6 +102,13 @@ public class LairMoundBlock extends Block {
         if (!(s.getBlock() instanceof LairMoundBlock mound) || !s.getValue(SPENT) || s.getValue(REGROWING)) return;
         GrottoData.Lair lair = mound.lair();
         if (lair != null && !lair.needsOffering()) regrow(level, pos, lair);
+    }
+
+    /** Its boss was taken away without dying: the mound is ready to wake again. */
+    public static void released(ServerLevel level, BlockPos pos) {
+        BlockState s = level.getBlockState(pos);
+        if (!(s.getBlock() instanceof LairMoundBlock) || !s.getValue(SPENT) || s.getValue(REGROWING)) return;
+        level.setBlock(pos, s.setValue(SPENT, false), Block.UPDATE_ALL);
     }
 
     private static boolean bossAlive(ServerLevel level, BlockPos pos, LairMoundBlock mound) {
@@ -138,6 +152,7 @@ public class LairMoundBlock extends Block {
             for (int dy = 0; dy < 12 && !level.getBlockState(at.below()).isFaceSturdy(level, at.below(), Direction.UP); dy++) at = at.below();
             if (!level.getBlockState(at.below()).isFaceSturdy(level, at.below(), Direction.UP)) return false;
             for (int dy = 0; dy <= 4; dy++) if (!level.getBlockState(at.above(dy)).isAir()) return false;
+            if (!(state.getBlock() instanceof LairMoundBlock mound) || !VerdureConfig.boss(mound.boss) || !fits(level, at, mound.boss)) return false;
             level.setBlock(at, state, 2);
             return true;
         }

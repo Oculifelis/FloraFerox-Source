@@ -102,6 +102,38 @@
       "entries": [
         {
           "type": "minecraft:item",
+          "name": "floraferox:ember_hive",
+          "modifier": [
+            {
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 1
+              },
+              "type": "minecraft:set_count"
+            },
+            {
+              "enchantment": "minecraft:looting",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 0,
+                "max": 1
+              },
+              "type": "minecraft:enchanted_count_increase"
+            }
+          ]
+        }
+      ],
+      "condition": {
+        "chance": 1.0,
+        "type": "minecraft:random_chance"
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
           "name": "floraferox:mirecap_token",
           "modifier": [
             {

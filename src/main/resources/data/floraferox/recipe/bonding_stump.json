@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TMT",
+    "LLL"
+  ],
+  "key": {
+    "T": "floraferox:bonding_twine",
+    "M": "minecraft:moss_block",
+    "L": "#minecraft:logs"
+  },
+  "result": {
+    "count": 1,
+    "id": "floraferox:bonding_stump"
+  }
+}

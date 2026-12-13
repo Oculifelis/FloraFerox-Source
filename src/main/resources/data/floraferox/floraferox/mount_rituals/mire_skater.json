@@ -1,0 +1,13 @@
+{
+  "entity": "floraferox:mire_skater",
+  "saddle": "floraferox:leafguard_saddle",
+  "grown": {
+    "item": "floraferox:mirecap",
+    "count": 8
+  },
+  "third": {
+    "item": "floraferox:seed_pellet",
+    "count": 24
+  },
+  "bond": "floraferox:mire_skater_bond"
+}

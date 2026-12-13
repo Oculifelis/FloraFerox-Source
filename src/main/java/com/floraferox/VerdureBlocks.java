@@ -38,6 +38,10 @@ public final class VerdureBlocks {
     public static final DeferredBlock<GraftingBenchBlock> GRAFTING_BENCH = BLOCKS.registerBlock("grafting_bench", GraftingBenchBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD));
 
+    /** 1.24: turns a tamed mount into its bond (MountRules). */
+    public static final DeferredBlock<BondingStumpBlock> BONDING_STUMP = BLOCKS.registerBlock("bonding_stump", BondingStumpBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0F).sound(SoundType.WOOD).noOcclusion());
+
     public static final DeferredBlock<HopperDenBlock> HOPPER_DEN = BLOCKS.registerBlock("thorn_hopper_den", HopperDenBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(0.6F).randomTicks().sound(SoundType.ROOTED_DIRT));
 
@@ -61,12 +65,16 @@ public final class VerdureBlocks {
     public static final DeferredBlock<CarrionBudBlock> CARRION_BUD = BLOCKS.registerBlock("carrion_bud", CarrionBudBlock::new,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_MAGENTA).noCollision().noOcclusion().strength(-1F, 3600000F).sound(SoundType.SPORE_BLOSSOM)
                     .lightLevel(s -> s.getValue(CarrionBudBlock.SPENT) ? 0 : 6).noLootTable());
+    public static final DeferredBlock<FrozenCocoonBlock> FROZEN_COCOON = BLOCKS.registerBlock("frozen_cocoon", FrozenCocoonBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.ICE).noOcclusion().strength(-1F, 3600000F).sound(SoundType.GLASS)
+                    .lightLevel(s -> s.getValue(FrozenCocoonBlock.SPENT) ? 0 : 5).noLootTable());
 
     public static final DeferredRegister<MapCodec<? extends Feature>> FEATURES = DeferredRegister.create(Registries.FEATURE_TYPE, FloraFerox.MODID);
     public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<HopperDenBlock.DenFeature>> DEN_FEATURE = FEATURES.register("thorn_hopper_den", () -> HopperDenBlock.DenFeature.CODEC);
     public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<BehemothCoreBlock.MoundFeature>> MOUND_FEATURE = FEATURES.register("behemoth_mound", () -> BehemothCoreBlock.MoundFeature.CODEC);
     public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<BriarThroneBlock.ThroneFeature>> THRONE_FEATURE = FEATURES.register("briar_throne", () -> BriarThroneBlock.ThroneFeature.CODEC);
     public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<CarrionBudBlock.BudFeature>> BUD_FEATURE = FEATURES.register("carrion_bud", () -> CarrionBudBlock.BudFeature.CODEC);
+    public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<FrozenCocoonBlock.CocoonFeature>> COCOON_FEATURE = FEATURES.register("frozen_cocoon", () -> FrozenCocoonBlock.CocoonFeature.CODEC);
 
     public static final DeferredHolder<MenuType<?>, MenuType<GraftingMenu>> GRAFTING_MENU = MENUS.register("grafting_bench",
             () -> new MenuType<>(GraftingMenu::new, FeatureFlags.DEFAULT_FLAGS));

@@ -1,0 +1,13 @@
+{
+  "entity": "floraferox:stilt_strider",
+  "saddle": "floraferox:leafguard_saddle",
+  "grown": {
+    "item": "floraferox:coil_yam",
+    "count": 8
+  },
+  "third": {
+    "item": "floraferox:cattail_fluff",
+    "count": 4
+  },
+  "bond": "floraferox:stilt_strider_bond"
+}

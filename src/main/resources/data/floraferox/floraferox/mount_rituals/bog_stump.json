@@ -1,0 +1,13 @@
+{
+  "entity": "floraferox:bog_stump",
+  "saddle": "floraferox:emberbark_saddle",
+  "grown": {
+    "item": "floraferox:pitcher_sprout",
+    "count": 4
+  },
+  "third": {
+    "item": "floraferox:sundew_glue",
+    "count": 2
+  },
+  "bond": "floraferox:bog_stump_bond"
+}

@@ -1,0 +1,13 @@
+{
+  "entity": "floraferox:thorn_boar",
+  "saddle": "floraferox:emberbark_saddle",
+  "grown": {
+    "item": "floraferox:pulseflare",
+    "count": 8
+  },
+  "third": {
+    "item": "floraferox:hookburr",
+    "count": 3
+  },
+  "bond": "floraferox:thorn_boar_bond"
+}
